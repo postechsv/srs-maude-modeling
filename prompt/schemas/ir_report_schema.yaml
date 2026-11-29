@@ -1,0 +1,5 @@
+# Canonical format of the IR report.
+- id: DEC-STATIC(or DYNAMIC)-01
+  target: [<IR id>]
+  issue: <the problem: what the SRS does not determine>
+  decision: <how you judged to resolve the issue>

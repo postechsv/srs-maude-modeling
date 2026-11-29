@@ -1,0 +1,29 @@
+rules:
+  - id: RULE-01
+    precondition:
+      msgs:
+        The messages required for this rule are [messages declared in static_comp.yaml].
+        Match [their recipients and parameters],
+        binding [the matched values] to [variables].
+      objects:
+        The objects required for this rule are [objects and their classes].
+        Match [their identities, relevant attributes, and relationships],
+        binding [the matched values] to [variables].
+    guard:
+      This transition is enabled when [conditions that must hold for this rule to apply].
+      Any calculations or predicates used are defined by [their expressions and criteria].
+    postcondition:
+      msgs:
+        The matched messages that remain are [their names, recipients, and carried values, as applicable].
+        The consumed messages are [messages no longer present].
+        The newly created messages are [messages declared in static_comp.yaml],
+        with [their recipients and the value of each parameter].
+      objects:
+        The matched objects that remain are [their identities, classes,
+        and resulting relevant attributes and relationships].
+        The objects or relationships no longer present are [removed objects or relationships].
+        The newly created objects are [their identities, classes, attributes, and relationships].
+      common:
+        Any calculated values are defined by [how each value is calculated].
+        # Objects, messages, attributes, and relationships not changed or removed by this rule remain unchanged.
+    trace: [S-01]

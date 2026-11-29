@@ -1,0 +1,5 @@
+# Canonical format of the ML TC report.
+- id: DEC-MLTC-01
+  target: [<test case id>]
+  issue: <the problem: what the high-level test case does not determine>
+  decision: <how you judged to resolve the issue>
