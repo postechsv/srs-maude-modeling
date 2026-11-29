@@ -10,7 +10,7 @@ relationships:
   - id: REL-01
     from: <Class name declared in classes>
     to: <Class name declared in classes>
-    type: associate               # associate | contain | inherit
+    type: associate               # associate | inherit
     from_mult: '1'                  # 1 | 0..1 | * | 1..*
     to_mult: '*'                    # 1 | 0..1 | * | 1..*
     trace: [S-01]
