@@ -38,6 +38,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 5. Distinguish the following two kinds of conditions, and declare only constraints in constraints.
    - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation.
    - rule condition: any other condition, such as a limit on a value supplied by a request or a restriction on how objects may be related to each other. It is checked only when a request is accepted and is written in the Dynamic IR, not in constraints.
+6. The recipient of a request is an existing object that the request identifies through its parameters. Only a request that identifies no existing object, such as one that creates an object, is received by the object that creates it.
 
 # Generation
 1. Build the Static IR from the SRS.
