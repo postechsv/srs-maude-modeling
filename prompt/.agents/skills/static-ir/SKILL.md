@@ -23,15 +23,19 @@ runs/static_comp.yaml — follows the format of static_comp_schema.yaml.
 runs/ir_report.yaml — written according to the ir-report-writing skill.
 
 # Common Conditions
+
+## Format
 1. Number ids so that no id is duplicated within the file.
 2. In trace, list the SRS sentences that directly support the element.
-3. Whatever cannot be determined from the SRS alone, decide it yourself, explicitly reflect the decision in the IR, including the declarations it requires, and record it according to the ir-report-writing skill.
-4. Put one blank line between the top-level keys (classes, relationships, enumerations, messages, constraints).
-5. When a type name alone does not fully specify its meaning or representation, include the missing details in parentheses after the type name in the type field. (ex. Date (YYYY-MM-DD))
-6. List the recipient as the first parameter of each message.
-7. Values that the system needs to perform the behaviors in the SRS are declared: values obtained from outside are received as parameters of the request message, and values kept internally are declared as attributes; nothing is supplied by an execution environment outside the IR.
-8. Do not declare results or records that the SRS does not require.
-9. Distinguish the following two kinds of conditions, and declare only constraints in constraints.
+3. Put one blank line between the top-level keys (classes, relationships, enumerations, messages, constraints).
+4. List the recipient as the first parameter of each message.
+
+## Content
+1. Whatever cannot be determined from the SRS alone, decide it yourself, explicitly reflect the decision in the IR, including the declarations it requires, and record it according to the ir-report-writing skill.
+2. When a type name alone does not fully specify its meaning or representation, include the missing details in parentheses after the type name in the type field. (ex. Date (YYYY-MM-DD))
+3. Values that the system needs to perform the behaviors in the SRS are declared: values obtained from outside are received as parameters of the request message, and values kept internally are declared as attributes; nothing is supplied by an execution environment outside the IR.
+4. Do not declare results or records that the SRS does not require.
+5. Distinguish the following two kinds of conditions, and declare only constraints in constraints.
    - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation.
    - rule condition: any other condition, such as a limit on a value supplied by a request or a restriction on how objects may be related to each other. It is checked only when a request is accepted and is written in the Dynamic IR, not in constraints.
 
