@@ -12,7 +12,7 @@ Mode:
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-inputs/srs_numbered.yaml, runs/static_comp.yaml, schemas/dynamic_comp_schema.yaml, schemas/ir_report_schema.yaml, the ir-report-writing skill, feedback/ir.yaml
+inputs/srs_numbered.yaml, runs/static_comp.yaml, schemas/static_comp_schema.yaml, schemas/dynamic_comp_schema.yaml, schemas/ir_report_schema.yaml, the ir-report-writing skill, feedback/ir.yaml
 - feedback/ir.yaml lists problems found in previous IRs. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 - The latest history/vN/ is the one with the largest N.
 - For revision, also: dynamic_comp.yaml and ir_report.yaml in the latest history/vN/.
@@ -20,6 +20,7 @@ inputs/srs_numbered.yaml, runs/static_comp.yaml, schemas/dynamic_comp_schema.yam
 
 # Output
 runs/dynamic_comp.yaml — follows the format of dynamic_comp_schema.yaml.
+runs/static_comp.yaml — updated only when Content 2 adds a message.
 runs/ir_report.yaml — written according to the ir-report-writing skill.
 
 # Common Conditions
@@ -36,7 +37,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 
 ## Content
 1. Each rule must describe one atomic state transition. Keep all effects that must occur together within the same rule. For the same message, use separate rules when different conditions lead to different effects.
-2. Use only the classes, attributes, relationships, enumerations, and messages declared in static_comp.yaml. Do not introduce new ones.
+2. Use only the classes, attributes, relationships, enumerations, and messages declared in static_comp.yaml. Do not introduce new ones, except messages: when a rule needs a message that static_comp.yaml does not declare, add its declaration to runs/static_comp.yaml following static_comp_schema.yaml, with an id not used in that file, and record the decision according to the ir-report-writing skill.
    - Within these elements, resolve any ambiguity in the SRS and make all additional decisions needed to translate the IR into Maude without further design decisions. Explicitly reflect these decisions in the IR and record them according to the ir-report-writing skill.
 3. Using the definitions in static_comp.yaml, write each field in natural language following the sentence templates in dynamic_comp_schema.yaml. Replace every bracketed placeholder with concrete information. Write precondition, guard, and postcondition in sufficient detail to construct the Maude LHS, condition, and RHS, respectively, without inferring missing information from the other fields.
 4. For each object, mention only the attributes the rule reads or changes. Attributes not mentioned remain unchanged.
