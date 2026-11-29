@@ -23,6 +23,14 @@ For revision, also:
 runs/model.maude — a Maude object-oriented module.
 
 # Common Conditions
+
+## Format
+1. Order the module as follows: sorts and constructors, classes, messages, operations, variables, equations, rules. Write all rules at the end.
+2. Group the equations by purpose, and put a comment line naming the group before each group.
+3. Write each rule as follows: the label line; the left-hand side with messages first and then objects, one message or object per line; => on its own line; the right-hand side in the same way; and, for crl, the condition on its own line starting with if.
+4. When an equation does not fit on one line, start = on a new line. For ceq, put the condition on its own line starting with if.
+
+## Content
 1. Read docs/maude_oo_rule_form.md first and follow it with priority. For any other syntax you need, refer to the maude-reference skill.
 2. Convert each rule so that precondition.msgs and precondition.objects become the left-hand side, guard becomes the condition, and postcondition.msgs, postcondition.objects, and postcondition.common become the right-hand side. Use rl when guard is empty, and crl otherwise.
 4. Use the rule id as the rule label.
