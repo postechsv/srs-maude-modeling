@@ -30,6 +30,10 @@ runs/model.maude — a Maude object-oriented module.
 6. Represent the messages declared in static_comp.yaml as Maude messages of sort Msg.
 7. Do not define an initial state. It is written separately.
 8. At the top level of each side of a rule, write only objects and messages; do not wrap them in a function call. Inside attribute values and conditions, functions may be used.
+   - Exception: for objects whose number is not fixed, which the Dynamic IR does not list in one rule, declare a whole-state operator {_} : Configuration -> State and use it only in equations, never in rules.
+     - For a rule that sends a notice, put on its right-hand side an auxiliary message that carries the notice's parameters without a recipient. Write an equation on {_} that replaces it with the declared notice message, one for each affected object, with that object as the recipient.
+     - For a request that only reads such objects, write an equation on {_} instead of a rule, as an exception to condition 2. The equation replaces the request with its result message, calculated as postcondition.common describes.
+     - You may declare auxiliary messages and operations that static_comp.yaml does not declare, as long as no rule receives them; only equations may consume them.
 10. Write the constraints declared in static_comp.yaml as one operation valid : Configuration -> Bool defined only by equations, so that valid of a configuration is false exactly when the configuration violates one of the constraints. Do not use valid in any rule.
 
 # Generation
