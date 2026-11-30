@@ -38,7 +38,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 3. Values that the system needs to perform the behaviors in the SRS are declared: values obtained from outside are received as parameters of the request message, and values kept internally are declared as attributes; nothing is supplied by an execution environment outside the IR.
 4. Do not declare results or records that the SRS does not require.
 5. Distinguish the following two kinds of conditions, and declare only constraints in constraints.
-   - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation.
+   - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation; the Dynamic IR keeps it with guards.
    - rule condition: any other condition, such as a limit on a value supplied by a request or a restriction on how objects may be related to each other. It is checked only when a request is accepted and is written in the Dynamic IR, not in constraints.
 6. The recipient of a request is an existing object that the request identifies through its parameters. Only a request that identifies no existing object, such as one that creates an object, is received by the object that creates it.
 7. Give every class an identity.
@@ -49,9 +49,9 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
    - An identity attribute never changes after the object is created.
 8. Record each relationship that some rule needs in reference attributes, and list them in held_by. A reference attribute has a class name as its type ('<Class> or none' when it may refer to no object, 'Set of <Class>' when it refers to several).
    - Declare a reference attribute on the side whose behavior must find, check, or reach the other side, for example to identify it, to check a condition on it, or to send a message to every object related to it.
-   - When behavior must check whether a related object exists, or reach every related object, the object that checks or reaches them holds their identities in a set.
+   - When behavior must check whether a related object exists, or reach every related object, the object that checks or reaches them holds their identities in a set. This includes the object that creates objects whose identity must be unique: it holds the identities of the objects it has created and that still exist, so that a rule can refuse a duplicate.
    - Do not declare a relationship only to express that an object belongs to, or is created or managed by, another object.
-9. Each attribute belongs to the object whose state it describes. An object that represents the whole system holds only values about the system as a whole, such as the current date or a counter for numbering new objects. Do not move the values of individual objects into it, and do not make it the recipient of requests that identify an existing object.
+9. Each attribute belongs to the object whose state it describes. An object that represents the whole system holds only values about the system as a whole, such as the current date, a counter for numbering new objects, or the identities of the objects it creates. Do not move the values of individual objects into it, and do not make it the recipient of requests that identify an existing object.
 10. When behavior reads or changes separate parts of one thing independently, such as entries of a table or slots of a container, declare each part as its own class, identified by its owner and its key within the owner, instead of one attribute that holds all the parts.
 11. When behavior chooses one object among many by their attribute values, such as the one with the highest value, give the object that makes the choice an attribute holding, for each candidate, the values the choice needs (for example, the set of candidate identities for each value), so that the choice reads only that object.
 

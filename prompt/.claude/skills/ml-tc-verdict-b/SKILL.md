@@ -25,3 +25,4 @@ results:
 2. Check every test case of hl_tc.yaml in order.
 3. A test case is supported if everything its scenario and expected state semantically matches what the statements for that test case state. List all the statements it matches in evidence. If any part of the test case matches no statement, set supported to false.
 4. If no statement matches the test case, write evidence: [] and set supported to false.
+5. Check only the parts of a test case that state what the system keeps, what it does, or what must hold. A part that only gives the purpose or background of something, a name the test case uses for it (such as a method or type name), or the role of whoever makes a request, and states nothing about the data or behavior, is not checked. Write in reason which parts are not checked and why. A test case whose every part is not checked is supported, with evidence: [], in place of Condition 4.
