@@ -6,10 +6,10 @@
 #   [] [a, b] (lists), L ++ M, first(L), rest(L), length(L),
 #   <Class name>(<identity values>) (the identity of the object of that class with those identity values),
 #   <identity>.<identity attribute> (an identity value carried by an identity, usable anywhere),
+#   {<expression> for <variable> in <set> if <condition>} (the set of values built from the elements that satisfy the condition),
 #   calls of functions declared under functions,
 #   and, only in a rule with reads_all and in the functions it uses:
-#   objects(<Class name>) (the identities of all objects of that class), <identity>.<attribute> (an attribute of that object),
-#   {<expression> for <variable> in <set> if <condition>} (the set of values built from the elements that satisfy the condition).
+#   objects(<Class name>) (the identities of all objects of that class), <identity>.<attribute> (any attribute of that object).
 # A value that contains a comma, a colon, brackets, or braces is written in single quotes.
 functions:
   - id: FUN-01
