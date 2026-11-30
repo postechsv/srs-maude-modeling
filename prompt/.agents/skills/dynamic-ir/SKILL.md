@@ -64,4 +64,4 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 # Revision
 1. Take dynamic_comp.yaml and the DEC-DYNAMIC entries of ir_report.yaml from the latest history/vN/, and edit them instead of writing new ones.
 2. Make sure none of the problems in feedback/ir.yaml appear in the result.
-3. Fix only the parts this requires, the parts those fixes affect, and the parts that no longer match runs/static_comp.yaml. Keep everything else unchanged.
+3. Fix only the parts this requires, the parts those fixes affect, the parts that no longer match runs/static_comp.yaml, and the parts that do not follow the Common Conditions. Keep everything else unchanged.
