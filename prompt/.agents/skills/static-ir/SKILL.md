@@ -54,6 +54,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 9. Each attribute belongs to the object whose state it describes. An object that represents the whole system holds only values about the system as a whole, such as the current date, a counter for numbering new objects, or the identities of the objects it creates. Do not move the values of individual objects into it, and do not make it the recipient of requests that identify an existing object.
 10. When behavior reads or changes separate parts of one thing independently, such as entries of a table or slots of a container, declare each part as its own class, identified by its owner and its key within the owner, instead of one attribute that holds all the parts.
 11. When behavior chooses one object among many by their attribute values, such as the one with the highest value, give the object that makes the choice an attribute holding, for each candidate, the values the choice needs (for example, the set of candidate identities for each value), so that the choice reads only that object.
+12. Declare only the messages that come from outside the system (requests) and the messages that leave it (replies, with recipient outside). Do not declare messages passed between objects to carry out a request; the Dynamic IR declares them when it splits the behavior into rules.
 
 # Generation
 1. Build the Static IR from the SRS.
