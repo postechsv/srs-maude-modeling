@@ -29,6 +29,8 @@ runs/property.maude — for each test case, one reduce command for valid of its 
 4. Use =>* to search for violations of prohibitions or invariants. When checking results after all requests have been processed, explicitly require that no scenario request remains; use =>! only if the scenario also requires a terminal state.
 5. Before the searches of each test case, write red valid(init-<test case id>) . so that the output shows whether the initial state satisfies the constraints.
 6. A request that only reads, and that model.maude answers with an equation, is answered as soon as it is present. When the scenario places it after other requests, add it to a state reached after those requests, not to the initial state.
+7. Write every search at the object level, in the module of initial_state.maude. Do not use the META-LEVEL module, metaSearch, or metaParse.
+8. Start the file with set show advisories off .
 
 # Generation
 1. Build the search commands from the current ML TC, model.maude, and initial_state.maude. Do not use feedback/property.yaml.
