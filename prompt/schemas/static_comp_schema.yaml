@@ -1,4 +1,4 @@
-# Canonical format of the Static IR. Allowed top-level keys are classes/relationships/enumerations/messages/constraints.
+# Canonical format of the Static IR. Allowed top-level keys are classes/relationships/enumerations/messages/constraints/initial. initial is omitted when the SRS states nothing about the state the system starts in.
 # Types: String | Nat | Int | Bool | an enumeration name | a class name (the identity of one object of that class)
 #   | '<type> or none' (a value that may be absent) | 'Set of <type>' | 'List of <type>'
 classes:
@@ -36,4 +36,9 @@ messages:
 constraints:
   - id: CONS-01
     statement: <Condition on the state>   # A condition that every state of the system must satisfy
+    trace: [S-01]                   # SRS sentences that directly support the condition
+
+initial:
+  - id: INIT-01
+    statement: <Condition on the state the system starts in>   # For example, an object that exists at the start and the values it starts with
     trace: [S-01]                   # SRS sentences that directly support the condition
