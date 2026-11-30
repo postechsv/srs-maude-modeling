@@ -26,3 +26,4 @@ results:
 3. A sentence is supported if everything it states semantically matches what ir_nl.yaml states. List all the statements it matches in evidence. If any part of the sentence matches no statement, set supported to false.
 4. If no statement matches the sentence, write evidence: [] and set supported to false.
 5. Compare each sentence with every statement, one at a time.
+6. When a sentence states that a value uniquely identifies an object, the sentence is supported by a statement that requires this uniqueness in every state. It does not also require a statement that a rule rejects a duplicate.

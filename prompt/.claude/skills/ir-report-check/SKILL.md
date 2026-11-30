@@ -22,3 +22,4 @@ conflicts:
 1. Check every entry in ir_report.yaml.
 2. A decision conflicts with the SRS if applying the decision would make an SRS sentence false. Check only this direction; do not check whether the SRS implies the decision. A decision that makes something the SRS leaves open more specific is not a conflict.
 3. Set pass to true only if there are no conflicts. If there are none, write conflicts: [].
+4. When an SRS sentence states that a value uniquely identifies an object, a decision that declares this uniqueness as a condition every state must satisfy fulfills the sentence. A decision that no rule checks this uniqueness does not make the sentence false.

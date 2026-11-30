@@ -27,3 +27,4 @@ results:
 3. A statement is supported if what it states semantically matches what the SRS or the IR report states. List the SRS sentences or IR report entries it matches in evidence.
 4. If nothing supports the statement, write evidence: [] and set supported to false.
 5. Compare each statement with every SRS sentence and every IR report entry, one at a time.
+6. When the SRS or the IR report states that a value uniquely identifies an object, that uniqueness is a condition every state must satisfy, not a check performed by a rule. A statement that a rule does not check this uniqueness is supported by the sentence or entry that states the uniqueness.
