@@ -20,6 +20,6 @@ statements:
 
 # Conditions
 1. Read only the IR files listed in Input. Do not read or refer to any other file, including the SRS and the IR report.
-2. Explain what the IR means for the data the system keeps and the behavior it performs, not how the IR represents it. Explain an identity as what identifies an object, a reference attribute or a set of identities as the relationship it records, and a notice as the effect it has on the objects that receive it.
+2. Explain what the IR means for the data the system keeps and the behavior it performs, not how the IR represents it. Explain an identity as what identifies an object (an empty identity as there being exactly one such object), a reference attribute or a set of identities as the relationship it records, and a notice as the effect it has on the objects that receive it.
 3. Explain every rule, including the case each rule covers, and every function.
 4. State only what the IR states. Do not add how or when a value is assigned, a range, a format, or any other detail that the IR does not give.
