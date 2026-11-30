@@ -7,6 +7,7 @@
 - 결과 파일은 runs/에 쓴다. 단, 01의 결과는 inputs/에 쓴다.
 - 피드백은 feedback/의 파일에 쌓는다. 이 파일들은 지우거나 비우지 않는다.
 - 각 하위 에이전트가 해당 단계의 스킬과 함께 output-format 스킬을 따르게 한다.
+- 단계가 끝나기 전에 멈추면(사용 한도, 중단, 오류 등), 같은 단계를 이어서 다시 실행한다. 그 단계가 이미 쓴 결과와 이전 단계의 결과는 지우지 않고, 앞 단계로 돌아가거나 재실행을 시작하지 않는다. 재실행은 아래 판정 결과로만 시작한다.
 
 ## 단계
 판정 단계(04, 06, 08, 10, 15)는 결과의 pass를 읽어 다음 단계를 정한다. 그 밖의 단계는 끝나면 바로 다음 단계로 넘어간다.
@@ -42,24 +43,24 @@ runs/maude_result.yaml을 읽고, 위에서부터 차례로 확인해 처음 해
 | 경우 | 처리 |
 |---|---|
 | pass가 true (모든 테스트 통과) | 종료 |
-| 반례(kind: violation)가 있음 | 재실행 A (02부터) |
-| 모델 내용 때문인 실행 오류(kind: error, source: model content)가 있음 | 재실행 A (02부터) |
-| model.maude의 실행 오류(kind: error, source: model.maude)가 있음 | 재실행 C (11부터) |
-| initial_state.maude의 실행 오류(kind: error, source: initial_state.maude)가 있음 | 재실행 C (12부터) |
-| property.maude의 실행 오류(kind: error, source: property.maude)가 있음 | 재실행 C (13부터) |
+| source: ir인 실패가 있음 | 재실행 A (02부터) |
+| source: model.maude인 실패가 있음 | 재실행 C (11부터) |
+| source: initial_state.maude인 실패가 있음 | 재실행 C (12부터) |
+| source: property.maude인 실패가 있음 | 재실행 C (13부터) |
 | failures가 모두 kind: inconclusive (반례는 없지만, 탐색이 끝나지 않아 판단할 수 없는 테스트가 있음) | 다시 실행하지 않고 종료 |
 
 ## 재실행
 재실행은 세 가지다: A(02부터), B(07부터), C(11·12·13 중 해당 단계부터). 각각의 조건과 처리는 아래 표와 같다.
 모든 재실행은 먼저 runs/의 파일을 전부 history/vN/으로 복사한다. N은 기존 vN 중 최댓값+1이다.
 그다음, 파일을 삭제하기 전에 실패한 검사 결과를 아래 표의 피드백 파일 끝에 이어 쓴다. 이어 쓸 때는 "---" 줄, "version: vN" 줄(방금 복사한 버전), "failed_step: <fail이 난 단계>" 줄을 쓰고, 실패한 검사 결과 파일의 내용을 그대로 붙인다. 단, 15의 결과는 pass와, 아래 표에 적힌 failures만 붙인다.
+파일을 삭제한 뒤에는 runs/의 파일 목록을 확인해, 삭제할 파일이 하나도 남지 않았는지 확인한다.
 
 | | A | B | C |
 |---|---|---|---|
-| 언제 | 04 fail, 06 fail, 15에서 반례 또는 모델 내용 때문인 실행 오류 | 08 fail, 10 fail | 15에서 model.maude, initial_state.maude, property.maude의 실행 오류 |
+| 언제 | 04 fail, 06 fail, 15에서 source: ir인 실패 | 08 fail, 10 fail | 15에서 source가 model.maude, initial_state.maude, property.maude인 실패 (source: ir인 실패가 없을 때) |
 | 다시 시작하는 단계 | 02 | 07 | 11, 12, 13 중 해당 단계 |
-| 피드백을 이어 쓰는 파일 | feedback/ir.yaml (04: runs/ir_report_check.yaml, 06: runs/ir_verdict.yaml, 15: runs/maude_result.yaml의 failures 중 kind: violation이거나 source: model content인 것) | feedback/ml_tc.yaml (08: runs/ml_tc_report_check.yaml, 10: runs/ml_tc_verdict.yaml의 내용) | runs/maude_result.yaml의 failures 중<br>11부터: source: model.maude인 것 → feedback/maude_model.yaml<br>12부터: source: initial_state.maude인 것 → feedback/initial_state.yaml<br>13부터: source: property.maude인 것 → feedback/property.yaml |
-| 삭제하는 파일 | runs/의 파일 전부 | runs/에서 이름이 ml_tc로 시작하는 파일. 06까지의 결과는 그대로 둔다 | 11부터: runs/model.maude, runs/initial_state.maude, runs/property.maude, runs/maude_output.txt<br>12부터: runs/initial_state.maude, runs/property.maude, runs/maude_output.txt<br>13부터: runs/property.maude, runs/maude_output.txt<br>나머지 파일은 그대로 둔다 |
+| 피드백을 이어 쓰는 파일 | feedback/ir.yaml (04: runs/ir_report_check.yaml, 06: runs/ir_verdict.yaml, 15: runs/maude_result.yaml의 failures 중 source: ir인 것) | feedback/ml_tc.yaml (08: runs/ml_tc_report_check.yaml, 10: runs/ml_tc_verdict.yaml의 내용) | runs/maude_result.yaml의 failures 중<br>11부터: source: model.maude인 것 → feedback/maude_model.yaml<br>12부터: source: initial_state.maude인 것 → feedback/initial_state.yaml<br>13부터: source: property.maude인 것 → feedback/property.yaml |
+| 삭제하는 파일 | runs/의 파일 전부 | runs/에서 이름이 ml_tc로 시작하는 파일 전부(ml_tc_verdict_a.yaml, ml_tc_verdict_b.yaml 포함). 06까지의 결과는 그대로 둔다 | 11부터: runs/model.maude, runs/initial_state.maude, runs/property.maude, runs/maude_output.txt, runs/maude_result.yaml<br>12부터: runs/initial_state.maude, runs/property.maude, runs/maude_output.txt, runs/maude_result.yaml<br>13부터: runs/property.maude, runs/maude_output.txt, runs/maude_result.yaml<br>나머지 파일은 그대로 둔다 |
 
 ## 종료할 때
 runs/의 파일을 전부 history/vN/으로 복사한다. N은 기존 vN 중 최댓값+1이다.

@@ -5,6 +5,7 @@ description: Pipeline step 03 (Dynamic IR Generation). Use only when the Master 
 
 [Dynamic IR Generation]
 Read the SRS and build the Dynamic IR.
+Each rule of the Dynamic IR becomes exactly one rule of a flat object-oriented Maude model, with no further design: its precondition is the left-hand side, its guard is the condition, and its postcondition is the right-hand side.
 
 Mode:
 - Generation: feedback/ir.yaml is empty.
@@ -27,28 +28,32 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 
 ## Format
 1. Number ids so that no id is duplicated within the file.
-2. In trace, list the SRS sentences that directly support the rule.
+2. In trace, list the SRS sentences that directly support the rule or function.
 3. Use names, types, and terminology consistent with static_comp.yaml.
-4. If a category requested by the template has no applicable elements, explicitly state that there are none rather than inventing elements to fill it.
-5. If there is no additional condition beyond the precondition match, leave guard as an empty string instead of filling its sentence template.
+4. Write each message and each object on one line, in the flow style of dynamic_comp_schema.yaml. When a list has no element, write [].
+5. If there is no additional condition beyond the precondition match, write guard: ''.
 6. Use descriptive variable names that clearly indicate what each variable represents. Distinguish individual objects from collections, and distinguish input, existing, and resulting values where relevant. Avoid single-letter variable names and abbreviations.
-7. Start each sentence on a new line within each field, keeping all lines of the field value at the same indentation level.
+7. Write every guard, argument, attribute value, and definition only in the expression notation of dynamic_comp_schema.yaml.
 8. Put one blank line between rules.
 
 ## Content
-1. Each rule must describe one atomic state transition. Keep all effects that must occur together within the same rule. For the same message, use separate rules when different conditions lead to different effects.
-   - Exception: when a request reads or affects every object that refers to a given object, or every object of a class, and the number of such objects is not fixed, do not list those objects in one rule.
-     - If the request changes them, the rule applies the effect on the object the request identifies and sends a notice message that identifies it. The notice is delivered to each affected object, and for each class of such objects, a separate rule applies the effect on the object that receives the notice. If that effect in turn affects further objects in the same way, its rule also sends a notice.
-     - If the request only reads them, the rule changes no object, and postcondition.common describes how its result is calculated from those objects.
-     - Because the effects are split, an object can remain for a while after an object it refers to is removed, until its notice is processed. So when a rule relies on an existing object that refers to other objects, its precondition also includes the objects it refers to.
+1. Each rule must describe one atomic state transition. Keep all effects that must occur together within the same rule. For the same message, use separate rules when different conditions lead to different effects, and state in summary which case each rule covers.
 2. Use only the classes, attributes, relationships, enumerations, and messages declared in static_comp.yaml. Do not introduce new ones, except messages: when a rule needs a message that static_comp.yaml does not declare, add its declaration to runs/static_comp.yaml following static_comp_schema.yaml, with an id not used in that file, and record the decision according to the ir-report-writing skill.
    - Within these elements, resolve any ambiguity in the SRS and make all additional decisions needed to translate the IR into Maude without further design decisions. Explicitly reflect these decisions in the IR and record them according to the ir-report-writing skill.
-3. Using the definitions in static_comp.yaml, write each field in natural language following the sentence templates in dynamic_comp_schema.yaml. Replace every bracketed placeholder with concrete information. Write precondition, guard, and postcondition in sufficient detail to construct the Maude LHS, condition, and RHS, respectively, without inferring missing information from the other fields.
-4. For each object, mention only the attributes the rule reads or changes. Attributes not mentioned remain unchanged.
-5. Keep the definitions of shared state structures and elements consistent across all rules.
-6. Describe postcondition as the resulting state and its values, not as a sequence of processing steps.
-7. Do not introduce separate failure-handling rules unless explicitly required by the SRS. Express prohibitions and restrictions as guards of the corresponding operation rules, so that a prohibited request does not apply the rule. Do not restate or check the constraints declared in static_comp.yaml in any rule.
-8. In postcondition.common, write only how each calculated value used in the rule is calculated.
+3. Objects in a rule:
+   - precondition.objects lists exactly the objects whose attributes the rule reads or changes, and the objects it removes. The rule applies only when every listed object exists, and the listed objects are always different objects.
+   - Refer to each object by its identity: an argument of a message, a value of a reference attribute of another listed object, or an identity expression built from values already bound in the rule. Do not find an object by the value of an attribute that is not part of its identity.
+   - When two identities in a rule can denote the same object, for example the requester and the target of a request, decide whether that case is allowed. If it is, write a separate rule for it in which that object is listed once. If it is not, no rule covers it.
+   - Do not list an object that may not exist. When the effect depends on whether a related object exists, write one rule per case, and tell the cases apart by the value of a reference attribute of a listed object (none, or an empty set, when there is no related object).
+   - List an object that represents the whole system only when the rule reads or changes one of its values.
+4. Objects whose number is not fixed:
+   - When a request affects every object in a set of identities held by a listed object, do not list those objects. The rule applies its effect on the listed objects and sends a notice to each of those identities with for_each. For each class of receivers, a separate rule applies the effect on the receiver. If that effect in turn affects further objects in the same way, its rule also sends notices.
+   - When a request only reads every object of some classes, list those classes in reads_all. The rule changes no object, and its reply is computed from those objects with the functions declared under functions.
+   - Because the effects are split, an object can remain for a while after an object it refers to is removed, until its notice is processed. So when a rule relies on an existing object that refers to other objects, its precondition also includes the objects it refers to. A notice to an object that no longer exists is not processed.
+5. Keep references consistent. When a rule creates or removes an object, it also updates, in the same rule, the reference attributes of the listed objects that hold or must hold its identity. Each other object that holds the identity of a removed object receives a notice, and its rule removes the identity or the object.
+6. For each object in precondition.objects, write only the attributes the rule reads. For a kept object in postcondition.objects, write only the attributes the rule changes; the others remain unchanged. For a created object, write every attribute except its identity attributes, whose values are given by its identity expression.
+7. Declare under functions every operation used in guards and values that the notation does not define, with an exact definition. Keep the definitions of shared functions consistent across all rules.
+8. Do not introduce separate failure-handling rules unless explicitly required by the SRS. Express prohibitions and restrictions as guards of the corresponding operation rules, so that a prohibited request does not apply the rule. Do not restate or check the constraints declared in static_comp.yaml in any rule.
 
 # Generation
 1. Build the Dynamic IR from the SRS.

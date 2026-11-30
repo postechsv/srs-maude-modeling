@@ -5,6 +5,7 @@ description: Pipeline step 02 (Static IR Generation). Use only when the Master a
 
 [Static IR Generation]
 Read the SRS and build the Static IR.
+The IR is later converted into a flat object-oriented Maude model: each object is identified by its identity, and objects refer to each other only through attributes that hold identities.
 
 Mode:
 - Generation: feedback/ir.yaml is empty.
@@ -28,18 +29,30 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 1. Number ids so that no id is duplicated within the file.
 2. In trace, list the SRS sentences that directly support the element.
 3. Put one blank line between the top-level keys (classes, relationships, enumerations, messages, constraints).
-4. List the recipient as the first parameter of each message.
+4. List the recipient as the first parameter of each message, with the recipient's class as its type. A message whose recipient is outside has no recipient parameter.
+5. Use only the types listed at the top of static_comp_schema.yaml.
 
 ## Content
 1. Whatever cannot be determined from the SRS alone, decide it yourself, explicitly reflect the decision in the IR, including the declarations it requires, and record it according to the ir-report-writing skill.
-2. When a type name alone does not fully specify its meaning or representation, include the missing details in parentheses after the type name in the type field. (ex. Date (YYYY-MM-DD))
+2. When a type name alone does not fully specify its meaning or representation, include the missing details in parentheses after the type name in the type field. (ex. Nat (day number, counted from a fixed start day))
 3. Values that the system needs to perform the behaviors in the SRS are declared: values obtained from outside are received as parameters of the request message, and values kept internally are declared as attributes; nothing is supplied by an execution environment outside the IR.
 4. Do not declare results or records that the SRS does not require.
 5. Distinguish the following two kinds of conditions, and declare only constraints in constraints.
    - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation.
    - rule condition: any other condition, such as a limit on a value supplied by a request or a restriction on how objects may be related to each other. It is checked only when a request is accepted and is written in the Dynamic IR, not in constraints.
 6. The recipient of a request is an existing object that the request identifies through its parameters. Only a request that identifies no existing object, such as one that creates an object, is received by the object that creates it.
-7. Do not declare a relationship only to express that an object belongs to, or is created or managed by, another object. Declare a relationship only when an object must refer to another object, for example to identify it or to check a condition on it.
+7. Give every class an identity.
+   - When the SRS names values that identify an object of the class, the identity is the attributes holding those values.
+   - When an object exists only as a part of one other object and is identified within it, the identity is a reference attribute to that object plus the attributes that identify the part within it.
+   - Otherwise, give the class a number attribute as its identity, and give the object that creates objects of the class a counter attribute from which each new object takes its number.
+   - A class that always has exactly one object has the identity [].
+   - An identity attribute never changes after the object is created.
+8. Record each relationship that some rule needs in reference attributes, and list them in held_by. A reference attribute has a class name as its type ('<Class> or none' when it may refer to no object, 'Set of <Class>' when it refers to several).
+   - Declare a reference attribute on the side whose behavior must find, check, or reach the other side, for example to identify it, to check a condition on it, or to send a message to every object related to it.
+   - When behavior must check whether a related object exists, or reach every related object, the object that checks or reaches them holds their identities in a set.
+   - Do not declare a relationship only to express that an object belongs to, or is created or managed by, another object.
+9. Each attribute belongs to the object whose state it describes. An object that represents the whole system holds only values about the system as a whole, such as the current date or a counter for numbering new objects. Do not move the values of individual objects into it, and do not make it the recipient of requests that identify an existing object.
+10. When behavior reads or changes separate parts of one thing independently, such as entries of a table or slots of a container, declare each part as its own class, identified by its owner and its key within the owner, instead of one attribute that holds all the parts.
 
 # Generation
 1. Build the Static IR from the SRS.

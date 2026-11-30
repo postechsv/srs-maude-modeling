@@ -20,3 +20,39 @@ These rules are not part of the Maude manual. Follow them when writing the model
 
 1. In an object pattern in a rule or an equation, write only the attributes that the statement reads or changes. Maude adds the remaining attributes automatically.
 2. Do not write a variable for the remaining attributes, and do not use the dnt attribute.
+3. Two object patterns in one rule always match two different objects, because object names are unique. A rule whose condition requires two of its objects to have the same name never applies. Do not write such a rule.
+4. Object names are built from identities. For each class, declare one Oid constructor whose name is the class name with a lowercase first letter and whose arguments are the values of the class's identity attributes, in order; a class whose identity is [] gets a constant. The identity attributes are carried in the name and are not declared as attributes of the class. An object of another class that refers to an object holds its name in an attribute of sort Oid (a set of names when it refers to several).
+
+       class Bus | inRepair : Bool, routeDays : NatSet .      --- identity [plate]
+       class RouteAssignment | route : Oid .                  --- identity [bus, day]
+       op bus : String -> Oid [ctor] .
+       op routeAssignment : Oid Nat -> Oid [ctor] .
+
+5. A rule reaches an object that is not named in its message through a name held in an attribute of another object in the rule, or through a name built with the constructors of Rule 4 from values already matched.
+
+       crl [RULE-07] :
+          assignBus(bus(plate), route, day)
+          < bus(plate) : Bus | inRepair : false, routeDays : busDays >
+       =>
+          < bus(plate) : Bus | routeDays : (day ; busDays) >
+          < routeAssignment(bus(plate), day) : RouteAssignment | route : route >
+          if not (day in busDays) .
+
+6. A message sent to every name in a set is written as one auxiliary message that carries the set. Declare it with msg, so that it is a message, and define it with two equations that turn it into one message per name. The equations only distribute the message; they read no object.
+
+       msg busRemoved : Oid Oid -> Msg .                       --- declared notice: receiver, removed bus
+       msg busRemovedToEach : OidSet Oid -> Msg .              --- auxiliary
+       eq busRemovedToEach(noOids, removedBus) = none .
+       eq busRemovedToEach((assignment ; assignments), removedBus)
+        = busRemoved(assignment, removedBus) busRemovedToEach(assignments, removedBus) .
+
+       rl [RULE-05] :
+          deleteBus(removedBus)
+          < removedBus : Bus | routeAssignments : assignments >
+       =>
+          busRemovedToEach(assignments, removedBus) .
+
+7. A request that only reads every object of some classes is answered by an equation on a whole-state operator {_} : Configuration -> State, which replaces the request with its reply. {_} is used only in such equations, never in a rule, and for nothing else.
+
+       eq { showOverview(staff, day) everything }
+        = { overview(day, routeViews(day, everything)) everything } .

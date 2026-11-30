@@ -7,7 +7,7 @@ description: Pipeline step 01 (SRS Numbering). Use only when the Master assigns 
 Split the SRS into sentences, number them, and keep only the sentences that state system requirements.
 
 # Input
-inputs/BTMS.txt
+The SRS text file in inputs/ (the .txt file).
 
 # Output
 inputs/srs_numbered.yaml — in the following format, containing only the kept sentences.

@@ -1,29 +1,37 @@
+# Canonical format of the Dynamic IR. Allowed top-level keys are functions/rules.
+# Expressions are written in this notation only:
+#   variables, literals, enumeration literals, none,
+#   = != < <= > >= + - * and or not, if <condition> then <value> else <value>,
+#   {} {a, b} (sets), x in S, x not in S, S with x, S without x, size(S),
+#   [] [a, b] (lists), L ++ M, first(L), rest(L), length(L),
+#   <Class name>(<identity values>) (the identity of the object of that class with those identity values),
+#   calls of functions declared under functions,
+#   and, only in a rule with reads_all and in the functions it uses:
+#   objects(<Class name>) (the identities of all objects of that class), <identity>.<attribute> (an attribute of that object),
+#   {<expression> for <variable> in <set> if <condition>} (the set of values built from the elements that satisfy the condition).
+# A value that contains a comma, a colon, brackets, or braces is written in single quotes.
+functions:
+  - id: FUN-01
+    signature: '<name>(<parameter>: <type>, ...): <type>'
+    definition: '<expression over the parameters>'
+    trace: [S-01]
+
 rules:
   - id: RULE-01
+    summary: <what this rule does, and the case it covers>
     precondition:
       msgs:
-        The messages required for this rule are [messages declared in static_comp.yaml].
-        Match [their recipients and parameters],
-        binding [the matched values] to [variables].
+        - {name: <message declared in static_comp.yaml>, args: [<variable or value>, ...]}
       objects:
-        The objects required for this rule are [objects and their classes].
-        Match [their identities, relevant attributes, and relationships],
-        binding [the matched values] to [variables].
-    guard:
-      This transition is enabled when [conditions that must hold for this rule to apply].
-      Any calculations or predicates used are defined by [their expressions and criteria].
+        - {id: <variable or identity expression>, class: <class>, attributes: {<attribute>: <variable or value>, ...}}
+      reads_all: []                 # Classes all of whose objects the rule reads; only for a rule that changes no object
+    guard: '<condition over the variables>'   # '' when the rule applies whenever the precondition matches
     postcondition:
       msgs:
-        The matched messages that remain are [their names, recipients, and carried values, as applicable].
-        The consumed messages are [messages no longer present].
-        The newly created messages are [messages declared in static_comp.yaml],
-        with [their recipients and the value of each parameter].
+        - {name: <message declared in static_comp.yaml>, args: [<expression>, ...]}
+        - {name: <message declared in static_comp.yaml>, args: [<expression>, ...], for_each: '<variable> in <set expression>'}
       objects:
-        The matched objects that remain are [their identities, classes,
-        and resulting relevant attributes and relationships].
-        The objects or relationships no longer present are [removed objects or relationships].
-        The newly created objects are [their identities, classes, attributes, and relationships].
-      common:
-        Any calculated values are defined by [how each value is calculated].
-        # Objects, messages, attributes, and relationships not changed or removed by this rule remain unchanged.
+        - {id: <id from precondition.objects>, class: <class>, status: kept, attributes: {<changed attribute>: <expression>, ...}}
+        - {id: <id from precondition.objects>, class: <class>, status: removed, attributes: {}}
+        - {id: <identity expression>, class: <class>, status: created, attributes: {<attribute>: <expression>, ...}}
     trace: [S-01]

@@ -5,6 +5,7 @@ description: Pipeline step 11 (Maude Conversion). Use only when the Master assig
 
 [Maude Conversion]
 Convert the Static IR and the Dynamic IR into a Maude model.
+The conversion is one to one: the IR already contains every design decision, so do not add, remove, split, or merge behavior.
 
 Mode:
 - Revision: the last entry of feedback/maude_model.yaml has the same version as the latest history/vN/.
@@ -32,18 +33,17 @@ runs/model.maude — a Maude object-oriented module.
 
 ## Content
 1. Read docs/maude_oo_rule_form.md first and follow it with priority. For any other syntax you need, refer to the maude-reference skill.
-2. Convert each rule so that precondition.msgs and precondition.objects become the left-hand side, guard becomes the condition, and postcondition.msgs, postcondition.objects, and postcondition.common become the right-hand side. Use rl when guard is empty, and crl otherwise.
-4. Use the rule id as the rule label.
-5. Preserve the variable names used in the IR exactly. Do not rename or abbreviate them.
-6. Represent the messages declared in static_comp.yaml as Maude messages of sort Msg.
-7. Do not define an initial state. It is written separately.
-8. At the top level of each side of a rule, write only objects and messages; do not wrap them in a function call. Inside attribute values and conditions, functions may be used.
-   - Exception: for objects whose number is not fixed, which the Dynamic IR does not list in one rule, declare a whole-state operator {_} : Configuration -> State and use it only in equations, never in rules.
-     - For a rule that sends a notice, put on its right-hand side an auxiliary message that carries the notice's parameters without a recipient. Write an equation on {_} that replaces it with the declared notice message, one for each affected object, with that object as the recipient.
-     - For a request that only reads such objects, write an equation on {_} instead of a rule, as an exception to condition 2. The equation replaces the request with its result message, calculated as postcondition.common describes.
-     - For a rule whose guard requires that no object of such a kind exists, add to an object that the rule already includes an attribute that holds the identities of those objects, and check the guard on that attribute. Build the identities of those objects from the values the guard compares, and update the attribute in every rule that creates or removes them. This attribute need not be declared in static_comp.yaml.
-     - You may declare auxiliary messages and operations that static_comp.yaml does not declare, as long as no rule receives them; only equations may consume them.
-10. Write the constraints declared in static_comp.yaml as one operation valid : Configuration -> Bool defined only by equations, so that valid of a configuration is false exactly when the configuration violates one of the constraints. Do not use valid in any rule.
+2. Convert each IR rule into exactly one Maude rule labeled with the rule id: precondition.msgs and precondition.objects become the left-hand side, guard becomes the condition, and postcondition.msgs and postcondition.objects become the right-hand side. Use rl when guard is '' and crl otherwise. Only a rule with reads_all becomes an equation instead (Additional Rule 7).
+3. In the right-hand side, write each kept object with only its changed attributes, write each created object with all its attributes, and leave out each removed object. Write a message with for_each as its auxiliary message (Additional Rule 6).
+4. Declare each class with its attributes other than its identity attributes, and its Oid constructor (Additional Rule 4). Write each identity expression <Class>(<values>) of the IR with that constructor.
+5. Represent the types as follows: String, Nat, Int, and Bool by the predefined sorts; each enumeration by a sort with one constant constructor per literal; a reference to an object by Oid; '<type> or none' by a sort containing that type and one constant for none; 'Set of <type>' and 'List of <type>' by a sort with an associative (and, for a set, commutative) constructor with an identity constant. Define the set and list operations of the expression notation by equations.
+6. Represent the messages declared in static_comp.yaml as Maude messages of sort Msg, with the parameters in the declared order.
+7. Declare each function under functions as an operation with the same name, defined by equations that follow its definition. Use only the functions of the IR and the operations that the expression notation needs.
+8. Preserve the variable names used in the IR exactly. Do not rename or abbreviate them.
+9. At the top level of each side of a rule, write only objects and messages; do not wrap them in an operator or a function call. Inside attribute values and conditions, functions may be used.
+10. Write the constraints declared in static_comp.yaml as one operation valid : Configuration -> Bool defined only by equations, so that valid of a configuration is false exactly when the configuration violates one of the constraints. Because object names are built from identities, a duplicated identity appears as two objects with the same name. When the model declares {_}, also declare valid : State -> Bool with the equation valid({ C }) = valid(C). Do not use valid in any rule.
+11. Do not define an initial state. It is written separately.
+12. Load the model in Maude with maude -no-banner runs/model.maude < /dev/null and fix every error and warning before finishing.
 
 # Generation
 1. Build the Maude model from the current IR. Do not use feedback/maude_model.yaml.
