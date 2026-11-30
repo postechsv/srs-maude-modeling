@@ -7,16 +7,15 @@ description: Pipeline step 12 (Initial State Generation). Use only when the Mast
 Write the initial state of each ML test case in Maude.
 
 Mode:
-- Revision: the last entry of feedback/initial_state.yaml has the same version as the latest history/vN/.
+- Revision: some history/vN/ contains initial_state.maude. The base version is the largest such N.
 - Generation: otherwise.
-Check only that version to choose the mode. Always follow Common Conditions, then the section for the mode.
+Always follow Common Conditions, then the section for the mode.
 
 # Input
 runs/ml_tc.yaml, runs/model.maude, the maude-reference skill, feedback/initial_state.yaml
 - feedback/initial_state.yaml: problems found in previous initial states. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
 For revision, also:
-- initial_state.maude in the latest history/vN/.
+- initial_state.maude, and ml_tc.yaml and model.maude, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
@@ -30,9 +29,13 @@ runs/initial_state.maude — a module importing the module in model.maude, defin
 5. Every initial state must satisfy valid. Check it with reduce in Maude, and fix the initial state when the result is not true.
 
 # Generation
-1. Build the initial states from the current ML TC and model.maude. Do not use feedback/initial_state.yaml.
+1. Build the initial states from the current ML TC and model.maude.
 
 # Revision
-1. Take initial_state.maude from the latest history/vN/, and edit it instead of writing a new one.
-2. Make sure none of the problems in feedback/initial_state.yaml appear in the result.
-3. Fix only the parts this requires and the parts those fixes affect. Keep everything else unchanged.
+1. Take initial_state.maude from the base version, and edit it instead of writing a new one.
+2. Compare ml_tc.yaml and model.maude of the base version with the current ones, and update the initial state of every test case whose ML TC changed, and every part that uses a sort, constructor, class, attribute, or message of model.maude that was added, removed, or changed.
+3. Make sure none of the problems in feedback/initial_state.yaml appear in the result.
+4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
+5. Before finishing, check the whole result, not only the changed parts:
+   - There is exactly one initial state for each test case in runs/ml_tc.yaml, and no other initial state.
+   - The module loads without errors or warnings, and valid of every initial state reduces to true.

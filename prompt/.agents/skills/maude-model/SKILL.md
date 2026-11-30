@@ -8,16 +8,15 @@ Convert the Static IR and the Dynamic IR into a Maude model.
 The conversion is one to one: the IR already contains every design decision, so do not add, remove, split, or merge behavior.
 
 Mode:
-- Revision: the last entry of feedback/maude_model.yaml has the same version as the latest history/vN/.
+- Revision: some history/vN/ contains model.maude. The base version is the largest such N.
 - Generation: otherwise.
-Check only that version to choose the mode. Always follow Common Conditions, then the section for the mode.
+Always follow Common Conditions, then the section for the mode.
 
 # Input
 runs/static_comp.yaml, runs/dynamic_comp.yaml, docs/maude_oo_rule_form.md, the maude-reference skill, feedback/maude_model.yaml
 - feedback/maude_model.yaml: problems found in previous Maude models. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
 For revision, also:
-- model.maude in the latest history/vN/.
+- model.maude, and static_comp.yaml and dynamic_comp.yaml, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
@@ -46,9 +45,14 @@ runs/model.maude — a Maude object-oriented module.
 12. Load the model in Maude with maude -no-banner runs/model.maude < /dev/null and fix every error and warning before finishing.
 
 # Generation
-1. Build the Maude model from the current IR. Do not use feedback/maude_model.yaml.
+1. Build the Maude model from the current IR.
 
 # Revision
-1. Take model.maude from the latest history/vN/, and edit it instead of writing a new one.
-2. Make sure none of the problems in feedback/maude_model.yaml appear in the result.
-3. Fix only the parts this requires and the parts those fixes affect. Keep everything else unchanged.
+1. Take model.maude from the base version, and edit it instead of writing a new one.
+2. Compare static_comp.yaml and dynamic_comp.yaml of the base version with the current ones, and update the parts of model.maude that convert an IR element (class, attribute, identity, enumeration, message, constraint, function, or rule) that was added, removed, or changed.
+3. Make sure none of the problems in feedback/maude_model.yaml appear in the result.
+4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
+5. Before finishing, check the whole result, not only the changed parts:
+   - Each rule of the current Dynamic IR has exactly one Maude rule labeled with its id (an equation for a rule with reads_all), and no other rule label exists.
+   - Each function and message of the current IR has exactly one declaration, and no declaration remains for an element the IR no longer has.
+   - Content 12 holds.

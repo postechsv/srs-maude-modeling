@@ -7,16 +7,15 @@ description: Pipeline step 07 (ML TC Generation). Use only when the Master assig
 Rewrite each high-level test case in natural language, using the terms of the IR.
 
 Mode:
-- Revision: the last entry of feedback/ml_tc.yaml has the same version as the latest history/vN/.
+- Revision: some history/vN/ contains ml_tc.yaml. The base version is the largest such N.
 - Generation: otherwise.
-Check only that version to choose the mode. Always follow Common Conditions, then the section for the mode.
+Always follow Common Conditions, then the section for the mode.
 
 # Input
 inputs/hl_tc.yaml, runs/static_comp.yaml, runs/dynamic_comp.yaml, schemas/ml_tc_report_schema.yaml, the ml-tc-report-writing skill, feedback/ml_tc.yaml
 - feedback/ml_tc.yaml: problems found in previous ML TCs. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
 For revision, also:
-- ml_tc.yaml and ml_tc_report.yaml in the latest history/vN/.
+- ml_tc.yaml and ml_tc_report.yaml, and static_comp.yaml and dynamic_comp.yaml, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
@@ -33,9 +32,13 @@ runs/ml_tc_report.yaml — written according to the ml-tc-report-writing skill.
 2. Use only expressions defined in the IR. Do not create new expressions.
 
 # Generation
-1. Build the ML TC from the high-level test cases and the current IR. Do not use feedback/ml_tc.yaml.
+1. Build the ML TC from the high-level test cases and the current IR.
 
 # Revision
-1. Take ml_tc.yaml and ml_tc_report.yaml from the latest history/vN/, and edit them instead of writing new ones.
-2. Make sure none of the problems in feedback/ml_tc.yaml appear in the result.
-3. Fix only the parts this requires and the parts those fixes affect. Keep everything else unchanged.
+1. Take ml_tc.yaml and ml_tc_report.yaml from the base version, and edit them instead of writing new ones.
+2. Compare static_comp.yaml and dynamic_comp.yaml of the base version with the current ones, and update every test case whose scenario or expected result uses an IR element (class, attribute, message, enumeration literal, rule, or function) that was added, removed, or changed.
+3. Make sure none of the problems in feedback/ml_tc.yaml appear in the result.
+4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
+5. Before finishing, check the whole result, not only the changed parts:
+   - There is exactly one entry for each test case in inputs/hl_tc.yaml, and no other entry.
+   - Every IR term in the result exists in the current IR.

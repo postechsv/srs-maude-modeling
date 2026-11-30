@@ -7,16 +7,15 @@ description: Pipeline step 13 (Maude Property Generation). Use only when the Mas
 Write the test of each ML test case as Maude search commands.
 
 Mode:
-- Revision: the last entry of feedback/property.yaml has the same version as the latest history/vN/.
+- Revision: some history/vN/ contains property.maude. The base version is the largest such N.
 - Generation: otherwise.
-Check only that version to choose the mode. Always follow Common Conditions, then the section for the mode.
+Always follow Common Conditions, then the section for the mode.
 
 # Input
 runs/ml_tc.yaml, runs/model.maude, runs/initial_state.maude, the maude-reference skill, feedback/property.yaml
 - feedback/property.yaml: problems found in previous properties. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
 For revision, also:
-- property.maude in the latest history/vN/.
+- property.maude, and ml_tc.yaml, model.maude, and initial_state.maude, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
@@ -33,9 +32,13 @@ runs/property.maude — for each test case, one reduce command for valid of its 
 8. Start the file with set show advisories off .
 
 # Generation
-1. Build the search commands from the current ML TC, model.maude, and initial_state.maude. Do not use feedback/property.yaml.
+1. Build the search commands from the current ML TC, model.maude, and initial_state.maude.
 
 # Revision
-1. Take property.maude from the latest history/vN/, and edit it instead of writing a new one.
-2. Make sure none of the problems in feedback/property.yaml appear in the result.
-3. Fix only the parts this requires and the parts those fixes affect. Keep everything else unchanged.
+1. Take property.maude from the base version, and edit it instead of writing a new one.
+2. Compare ml_tc.yaml, model.maude, and initial_state.maude of the base version with the current ones, and update the commands of every test case whose ML TC or initial state changed, and every command that uses an element of model.maude that was added, removed, or changed.
+3. Make sure none of the problems in feedback/property.yaml appear in the result.
+4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
+5. Before finishing, check the whole result, not only the changed parts:
+   - Each test case in runs/ml_tc.yaml has its reduce command and at least one search, and no command remains for another test case.
+   - The file loads after initial_state.maude without parse errors.
