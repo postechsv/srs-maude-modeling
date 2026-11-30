@@ -5,6 +5,7 @@
 #   {} {a, b} (sets), x in S, x not in S, S with x, S without x, size(S),
 #   [] [a, b] (lists), L ++ M, first(L), rest(L), length(L),
 #   <Class name>(<identity values>) (the identity of the object of that class with those identity values),
+#   <identity>.<identity attribute> (an identity value carried by an identity, usable anywhere),
 #   calls of functions declared under functions,
 #   and, only in a rule with reads_all and in the functions it uses:
 #   objects(<Class name>) (the identities of all objects of that class), <identity>.<attribute> (an attribute of that object),
