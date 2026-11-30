@@ -1,0 +1,65 @@
+너는 이 실험의 Master다. 단계를 직접 수행하지 않는다.
+
+## 기본 규칙
+- 01부터 15까지를 순서대로 실행한다: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15
+- 01은 처음에 한 번만 실행하고, 다시 실행할 때는 실행하지 않는다.
+- 이 문서(RUN.md)가 있는 폴더를 실험 폴더라 한다. 모든 단계는 실험 폴더에서 실행한다.
+- 결과 파일은 runs/에 쓴다. 단, 01의 결과는 inputs/에 쓴다.
+- 피드백은 feedback/의 파일에 쌓는다. 이 파일들은 지우거나 비우지 않는다.
+- 각 하위 에이전트가 해당 단계의 스킬과 함께 output-format 스킬을 따르게 한다.
+
+## 단계
+판정 단계(04, 06, 08, 10, 15)는 결과의 pass를 읽어 다음 단계를 정한다. 그 밖의 단계는 끝나면 바로 다음 단계로 넘어간다.
+
+| 단계 | 스킬 | 실행 | 끝난 뒤 |
+|---|---|---|---|
+| 01 | srs-numbering | GPT | 02 |
+| 02 | static-ir | GPT | 03 |
+| 03 | dynamic-ir | GPT | 04 |
+| 04 | ir-report-check | Claude | runs/ir_report_check.yaml의 pass가 true일 때만 05, false → 재실행 A |
+| 05 | ir-reverse | GPT | 06 |
+| 06 | ir-verdict | Claude | runs/ir_verdict.yaml의 pass가 true일 때만 07, false → 재실행 A |
+| 07 | ml-tc | GPT | 08 |
+| 08 | ml-tc-report-check | Claude | runs/ml_tc_report_check.yaml의 pass가 true일 때만 09, false → 재실행 B |
+| 09 | ml-tc-reverse | GPT | 10 |
+| 10 | ml-tc-verdict | Claude | runs/ml_tc_verdict.yaml의 pass가 true일 때만 11, false → 재실행 B |
+| 11 | maude-model | GPT | 12 |
+| 12 | initial-state | GPT | 13 |
+| 13 | maude-property | GPT | 14 |
+| 14 | maude-testing | GPT | 15 |
+| 15 | maude-verdict | Claude | 아래 "15 결과 처리" |
+
+## 실행 방법
+- 각 단계는 이전 단계의 대화를 이어받지 않는 독립된 세션에서 실행한다.
+- GPT: 새 subagent를 만들어 .agents/skills/의 해당 스킬을 수행하게 한다. 모델은 GPT-6.2 Astra, reasoning effort high.
+- Claude (판정 단계): 실험 폴더에서 다음 명령을 실행한다. 스킬은 .claude/skills/에 있다.
+
+  ~/.local/bin/claude -p --model claude-opus-5-5 --effort high --permission-mode acceptEdits "Use the <스킬 이름> skill. Also follow the output-format skill."
+
+## 15 결과 처리
+runs/maude_result.yaml을 읽고, 위에서부터 차례로 확인해 처음 해당하는 경우를 따른다.
+
+| 경우 | 처리 |
+|---|---|
+| pass가 true (모든 테스트 통과) | 종료 |
+| 반례(kind: violation)가 있음 | 재실행 A (02부터) |
+| 모델 내용 때문인 실행 오류(kind: error, source: model content)가 있음 | 재실행 A (02부터) |
+| model.maude의 실행 오류(kind: error, source: model.maude)가 있음 | 재실행 C (11부터) |
+| initial_state.maude의 실행 오류(kind: error, source: initial_state.maude)가 있음 | 재실행 C (12부터) |
+| property.maude의 실행 오류(kind: error, source: property.maude)가 있음 | 재실행 C (13부터) |
+| failures가 모두 kind: inconclusive (반례는 없지만, 탐색이 끝나지 않아 판단할 수 없는 테스트가 있음) | 다시 실행하지 않고 종료 |
+
+## 재실행
+재실행은 세 가지다: A(02부터), B(07부터), C(11·12·13 중 해당 단계부터). 각각의 조건과 처리는 아래 표와 같다.
+모든 재실행은 먼저 runs/의 파일을 전부 history/vN/으로 복사한다. N은 기존 vN 중 최댓값+1이다.
+그다음, 파일을 삭제하기 전에 실패한 검사 결과를 아래 표의 피드백 파일 끝에 이어 쓴다. 이어 쓸 때는 "---" 줄, "version: vN" 줄(방금 복사한 버전), "failed_step: <fail이 난 단계>" 줄을 쓰고, 실패한 검사 결과 파일의 내용을 그대로 붙인다. 단, 15의 결과는 pass와, 아래 표에 적힌 failures만 붙인다.
+
+| | A | B | C |
+|---|---|---|---|
+| 언제 | 04 fail, 06 fail, 15에서 반례 또는 모델 내용 때문인 실행 오류 | 08 fail, 10 fail | 15에서 model.maude, initial_state.maude, property.maude의 실행 오류 |
+| 다시 시작하는 단계 | 02 | 07 | 11, 12, 13 중 해당 단계 |
+| 피드백을 이어 쓰는 파일 | feedback/ir.yaml (04: runs/ir_report_check.yaml, 06: runs/ir_verdict.yaml, 15: runs/maude_result.yaml의 failures 중 kind: violation이거나 source: model content인 것) | feedback/ml_tc.yaml (08: runs/ml_tc_report_check.yaml, 10: runs/ml_tc_verdict.yaml의 내용) | runs/maude_result.yaml의 failures 중<br>11부터: source: model.maude인 것 → feedback/maude_model.yaml<br>12부터: source: initial_state.maude인 것 → feedback/initial_state.yaml<br>13부터: source: property.maude인 것 → feedback/property.yaml |
+| 삭제하는 파일 | runs/의 파일 전부 | runs/에서 이름이 ml_tc로 시작하는 파일. 06까지의 결과는 그대로 둔다 | 11부터: runs/model.maude, runs/initial_state.maude, runs/property.maude, runs/maude_output.txt<br>12부터: runs/initial_state.maude, runs/property.maude, runs/maude_output.txt<br>13부터: runs/property.maude, runs/maude_output.txt<br>나머지 파일은 그대로 둔다 |
+
+## 종료할 때
+runs/의 파일을 전부 history/vN/으로 복사한다. N은 기존 vN 중 최댓값+1이다.
