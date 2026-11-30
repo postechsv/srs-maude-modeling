@@ -23,6 +23,7 @@ runs/initial_state.maude — a module importing the module in model.maude, defin
 
 # Common Conditions
 1. Construct the initial state from the scenario, without assuming the expected outcome of the actions being tested.
+   - Include in the initial state the objects the scenario starts with, and only the requests the scenario lets be processed in any order from the start. When the scenario requires a request to be processed after another one, leave the later request out; the property adds it to a state reached after the earlier one.
 2. Do not modify the model or add new behavior.
 3. Name every object with the Oid constructors of model.maude, and keep references consistent: an attribute that holds the names of related objects holds exactly the names of the objects that the scenario relates to it.
 4. When model.maude declares the whole-state operator {_}, write each initial state as {_} applied to its configuration.

@@ -22,7 +22,7 @@ For revision, also:
 runs/property.maude — for each test case, one reduce command for valid of its initial state, followed by its search commands.
 
 # Common Conditions
-1. For each test case, start from init-<test case id>. Construct the test using the initial state and the requests required by the scenario. Do not duplicate requests already included in the initial state, and preserve any ordering required by the scenario.
+1. For each test case, start from init-<test case id>. Construct the test using the initial state and the requests required by the scenario. Do not duplicate requests already included in the initial state, and preserve any ordering required by the scenario: a request that must come after another is added to a state reached after the earlier one has been processed, by a search to that state followed by a search from it.
 2. Before each search command, write a comment with the test case id and whether the test passes when a solution is found or when no solution is found.
 3. Do not modify model.maude or initial_state.maude, and do not add new behavior.
 4. Use =>* to search for violations of prohibitions or invariants. When checking results after all requests have been processed, explicitly require that no scenario request remains; use =>! only if the scenario also requires a terminal state.
