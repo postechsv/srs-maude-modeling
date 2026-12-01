@@ -94,4 +94,4 @@ runs/3_maude/check/maude_result.yaml을 읽고, 위에서부터 차례로 확인
 | 삭제하는 파일 | runs/ 안의 파일과 하위 폴더 전부 | runs/2_tc/ 폴더 전체. runs/1_ir/은 그대로 둔다 | 11부터: runs/3_maude/ 폴더 전체<br>12부터: runs/3_maude/initial_state.maude, runs/3_maude/property.maude, runs/3_maude/check/maude_output.txt, runs/3_maude/check/maude_result.yaml<br>13부터: runs/3_maude/property.maude, runs/3_maude/check/maude_output.txt, runs/3_maude/check/maude_result.yaml<br>나머지 파일은 그대로 둔다 | runs/1_ir/check/ir_nl.yaml, runs/1_ir/check/ir_verdict_a.yaml, runs/1_ir/check/ir_verdict_b.yaml, runs/1_ir/check/ir_verdict.yaml. 나머지 파일은 그대로 둔다 |
 
 ## 종료할 때
-runs/의 파일을 하위 폴더 구조 그대로 전부 history/vN/으로 복사한다. N은 기존 vN 중 최댓값+1이다.
+runs/의 파일을 하위 폴더 구조 그대로 전부 history/final/로 옮기고, runs/는 빈 폴더로 둔다. 모든 테스트를 통과해 끝났는지, 판단할 수 없는 테스트만 남아 끝났는지는 history/final/3_maude/check/maude_result.yaml에 적혀 있다.
