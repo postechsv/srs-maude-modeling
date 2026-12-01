@@ -7,7 +7,7 @@ description: ML TC Report Writing rules. Use only when a pipeline step's Input l
 Record in ml_tc_report.yaml what you wrote in the ML TC because it could not be determined from the high-level test cases alone.
 
 # Output
-runs/ml_tc_report.yaml — follows the format of ml_tc_report_schema.yaml.
+runs/2_tc/ml_tc_report.yaml — follows the format of ml_tc_report_schema.yaml.
 
 # Conditions
 1. Write one entry per decision.

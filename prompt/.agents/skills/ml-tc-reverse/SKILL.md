@@ -8,10 +8,10 @@ Read the ML TC and explain each test case in detail in natural language.
 Use the IR only to understand the terms used in the ML TC.
 
 # Input
-runs/ml_tc.yaml, runs/static_comp.yaml, runs/dynamic_comp.yaml
+runs/2_tc/ml_tc.yaml, runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml
 
 # Output
-runs/ml_tc_nl.yaml — in the following format.
+runs/2_tc/check/ml_tc_nl.yaml — in the following format.
 
 statements:
   - id: N-01

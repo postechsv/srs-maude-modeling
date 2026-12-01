@@ -15,7 +15,7 @@ Run the following skills in order. Run each one with a new subagent.
 3. the ml-tc-verdict-c skill
 
 # Output
-runs/ml_tc_verdict_a.yaml, runs/ml_tc_verdict_b.yaml, runs/ml_tc_verdict.yaml
+runs/2_tc/check/ml_tc_verdict_a.yaml, runs/2_tc/check/ml_tc_verdict_b.yaml, runs/2_tc/check/ml_tc_verdict.yaml
 
 # Conditions
 1. Do not perform the sub-steps yourself, and do not change their output files.

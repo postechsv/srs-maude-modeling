@@ -7,10 +7,10 @@ description: Pipeline step 05 (IR Reverse Interpretation). Use only when the Mas
 Read the IR and explain it in detail in natural language.
 
 # Input
-runs/static_comp.yaml, runs/dynamic_comp.yaml
+runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml
 
 # Output
-runs/ir_nl.yaml — in the following format.
+runs/1_ir/check/ir_nl.yaml — in the following format.
 
 statements:
   - id: N-01

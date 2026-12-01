@@ -7,19 +7,19 @@ description: Pipeline step 13 (Maude Property Generation). Use only when the Mas
 Write the test of each ML test case as Maude search commands.
 
 Mode:
-- Revision: some history/vN/ contains property.maude. The base version is the largest such N.
+- Revision: some history/vN/ contains 3_maude/property.maude. Each history/vN/ has the same folders as runs/. The base version is the largest such N.
 - Generation: otherwise.
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-runs/ml_tc.yaml, runs/model.maude, runs/initial_state.maude, the maude-reference skill, feedback/property.yaml
+runs/2_tc/ml_tc.yaml, runs/3_maude/model.maude, runs/3_maude/initial_state.maude, the maude-reference skill, feedback/property.yaml
 - feedback/property.yaml: problems found in previous properties. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- property.maude, and ml_tc.yaml, model.maude, and initial_state.maude, in the base version.
+- 3_maude/property.maude, and 2_tc/ml_tc.yaml, 3_maude/model.maude, and 3_maude/initial_state.maude, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/property.maude — for each test case, one reduce command for valid of its initial state, followed by its search commands.
+runs/3_maude/property.maude — for each test case, one reduce command for valid of its initial state, followed by its search commands.
 
 # Common Conditions
 1. For each test case, start from init-<test case id>. Construct the test using the initial state and the requests required by the scenario. Do not duplicate requests already included in the initial state, and preserve any ordering required by the scenario: a request that must come after another is added to a state reached after the earlier one has been processed, by a search to that state followed by a search from it.
@@ -41,5 +41,5 @@ runs/property.maude — for each test case, one reduce command for valid of its 
 3. Make sure none of the problems in feedback/property.yaml appear in the result.
 4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
 5. Before finishing, check the whole result, not only the changed parts:
-   - Each test case in runs/ml_tc.yaml has its reduce command and at least one search, and no command remains for another test case.
+   - Each test case in runs/2_tc/ml_tc.yaml has its reduce command and at least one search, and no command remains for another test case.
    - The file loads after initial_state.maude without parse errors.

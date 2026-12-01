@@ -7,10 +7,10 @@ description: Pipeline step 15 (Maude Test Verdict). Use only when the Master ass
 Decide the result of each test case from the Maude output, and find which file causes each failure.
 
 # Input
-runs/static_comp.yaml, runs/dynamic_comp.yaml, runs/ml_tc.yaml, runs/model.maude, runs/initial_state.maude, runs/property.maude, runs/maude_output.txt
+runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml, runs/2_tc/ml_tc.yaml, runs/3_maude/model.maude, runs/3_maude/initial_state.maude, runs/3_maude/property.maude, runs/3_maude/check/maude_output.txt
 
 # Output
-runs/maude_result.yaml — in the following format. Write failures only when pass is false.
+runs/3_maude/check/maude_result.yaml — in the following format. Write failures only when pass is false.
 
 pass: <true | false>
 failures:

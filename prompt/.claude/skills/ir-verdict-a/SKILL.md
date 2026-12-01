@@ -9,10 +9,10 @@ Treat the SRS and the IR report together as one description of the intended syst
 A statement is each item under statements in ir_nl.yaml.
 
 # Input
-inputs/srs_numbered.yaml, runs/ir_report.yaml, runs/ir_nl.yaml
+inputs/srs_numbered.yaml, runs/1_ir/ir_report.yaml, runs/1_ir/check/ir_nl.yaml
 
 # Output
-runs/ir_verdict_a.yaml — in the following format.
+runs/1_ir/check/ir_verdict_a.yaml — in the following format.
 
 pass: <true only if every statement is supported; otherwise false>
 results:

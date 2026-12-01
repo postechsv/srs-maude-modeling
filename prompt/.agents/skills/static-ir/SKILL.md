@@ -15,13 +15,13 @@ Always follow Common Conditions, then the section for the mode.
 # Input
 inputs/srs_numbered.yaml, schemas/static_comp_schema.yaml, schemas/ir_report_schema.yaml, the ir-report-writing skill, feedback/ir.yaml
 - feedback/ir.yaml lists problems found in previous IRs. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
-- For revision, also: static_comp.yaml and ir_report.yaml in the latest history/vN/.
+- The latest history/vN/ is the one with the largest N. Each history/vN/ has the same folders as runs/.
+- For revision, also: 1_ir/static_comp.yaml and 1_ir/ir_report.yaml in the latest history/vN/.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/static_comp.yaml — follows the format of static_comp_schema.yaml.
-runs/ir_report.yaml — written according to the ir-report-writing skill.
+runs/1_ir/static_comp.yaml — follows the format of static_comp_schema.yaml.
+runs/1_ir/ir_report.yaml — written according to the ir-report-writing skill.
 
 # Common Conditions
 
@@ -61,6 +61,6 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 1. Build the Static IR from the SRS.
 
 # Revision
-1. Take static_comp.yaml and the DEC-STATIC entries of ir_report.yaml from the latest history/vN/, and edit them instead of writing new ones.
+1. Take static_comp.yaml and the DEC-STATIC entries of ir_report.yaml from 1_ir/ of the latest history/vN/, and edit them instead of writing new ones.
 2. Make sure none of the problems in feedback/ir.yaml appear in the result.
 3. Fix only the parts this requires and the parts those fixes affect. Keep everything else unchanged.

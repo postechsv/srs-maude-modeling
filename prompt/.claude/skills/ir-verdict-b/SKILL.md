@@ -8,10 +8,10 @@ Check whether everything the SRS states is contained in ir_nl.yaml.
 A statement is each item under statements in ir_nl.yaml.
 
 # Input
-inputs/srs_numbered.yaml, runs/ir_nl.yaml
+inputs/srs_numbered.yaml, runs/1_ir/check/ir_nl.yaml
 
 # Output
-runs/ir_verdict_b.yaml — in the following format.
+runs/1_ir/check/ir_verdict_b.yaml — in the following format.
 
 pass: <true only if every sentence is supported; otherwise false>
 results:

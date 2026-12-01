@@ -7,19 +7,19 @@ description: Pipeline step 12 (Initial State Generation). Use only when the Mast
 Write the initial state of each ML test case in Maude.
 
 Mode:
-- Revision: some history/vN/ contains initial_state.maude. The base version is the largest such N.
+- Revision: some history/vN/ contains 3_maude/initial_state.maude. Each history/vN/ has the same folders as runs/. The base version is the largest such N.
 - Generation: otherwise.
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-runs/ml_tc.yaml, runs/model.maude, the maude-reference skill, feedback/initial_state.yaml
+runs/2_tc/ml_tc.yaml, runs/3_maude/model.maude, the maude-reference skill, feedback/initial_state.yaml
 - feedback/initial_state.yaml: problems found in previous initial states. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- initial_state.maude, and ml_tc.yaml and model.maude, in the base version.
+- 3_maude/initial_state.maude, and 2_tc/ml_tc.yaml and 3_maude/model.maude, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/initial_state.maude — a module importing the module in model.maude, defining one initial state per test case named init-<test case id>.
+runs/3_maude/initial_state.maude — a module importing the module in model.maude, defining one initial state per test case named init-<test case id>.
 
 # Common Conditions
 1. Construct the initial state from the scenario, without assuming the expected outcome of the actions being tested.
@@ -38,5 +38,5 @@ runs/initial_state.maude — a module importing the module in model.maude, defin
 3. Make sure none of the problems in feedback/initial_state.yaml appear in the result.
 4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
 5. Before finishing, check the whole result, not only the changed parts:
-   - There is exactly one initial state for each test case in runs/ml_tc.yaml, and no other initial state.
+   - There is exactly one initial state for each test case in runs/2_tc/ml_tc.yaml, and no other initial state.
    - The module loads without errors or warnings, and valid of every initial state reduces to true.

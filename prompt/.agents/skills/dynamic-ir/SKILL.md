@@ -13,16 +13,16 @@ Mode:
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-inputs/srs_numbered.yaml, runs/static_comp.yaml, schemas/static_comp_schema.yaml, schemas/dynamic_comp_schema.yaml, schemas/ir_report_schema.yaml, the ir-report-writing skill, feedback/ir.yaml
+inputs/srs_numbered.yaml, runs/1_ir/static_comp.yaml, schemas/static_comp_schema.yaml, schemas/dynamic_comp_schema.yaml, schemas/ir_report_schema.yaml, the ir-report-writing skill, feedback/ir.yaml
 - feedback/ir.yaml lists problems found in previous IRs. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
-- The latest history/vN/ is the one with the largest N.
-- For revision, also: dynamic_comp.yaml and ir_report.yaml in the latest history/vN/.
+- The latest history/vN/ is the one with the largest N. Each history/vN/ has the same folders as runs/.
+- For revision, also: 1_ir/dynamic_comp.yaml and 1_ir/ir_report.yaml in the latest history/vN/.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/dynamic_comp.yaml — follows the format of dynamic_comp_schema.yaml.
-runs/static_comp.yaml — updated only when Content 2 adds or removes a message.
-runs/ir_report.yaml — written according to the ir-report-writing skill.
+runs/1_ir/dynamic_comp.yaml — follows the format of dynamic_comp_schema.yaml.
+runs/1_ir/static_comp.yaml — updated only when Content 2 adds or removes a message.
+runs/1_ir/ir_report.yaml — written according to the ir-report-writing skill.
 
 # Common Conditions
 
@@ -38,7 +38,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 
 ## Content
 1. Each rule must describe one atomic state transition. Keep all effects that must occur together within the same rule. For the same message, use separate rules when different conditions lead to different effects, and state in summary which case each rule covers.
-2. Use only the classes, attributes, relationships, enumerations, and messages declared in static_comp.yaml. Do not introduce new ones, except messages passed between objects: when a rule needs such a message, add its declaration to runs/static_comp.yaml following static_comp_schema.yaml, with an id not used in that file, and record the decision according to the ir-report-writing skill. When a message passed between objects that static_comp.yaml declares is sent by no rule, remove its declaration and record that. Every message in static_comp.yaml is received by some rule, or has recipient outside and is sent by some rule.
+2. Use only the classes, attributes, relationships, enumerations, and messages declared in static_comp.yaml. Do not introduce new ones, except messages passed between objects: when a rule needs such a message, add its declaration to runs/1_ir/static_comp.yaml following static_comp_schema.yaml, with an id not used in that file, and record the decision according to the ir-report-writing skill. When a message passed between objects that static_comp.yaml declares is sent by no rule, remove its declaration and record that. Every message in static_comp.yaml is received by some rule, or has recipient outside and is sent by some rule.
    - Within these elements, resolve any ambiguity in the SRS and make all additional decisions needed to translate the IR into Maude without further design decisions. Explicitly reflect these decisions in the IR and record them according to the ir-report-writing skill.
 3. Objects in a rule:
    - precondition.objects lists the recipient of the message in precondition.msgs, and otherwise exactly the objects whose attributes the rule reads or changes and the objects it removes. The rule applies only when every listed object exists, and the listed objects are always different objects.
@@ -62,6 +62,6 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
 1. Build the Dynamic IR from the SRS.
 
 # Revision
-1. Take dynamic_comp.yaml and the DEC-DYNAMIC entries of ir_report.yaml from the latest history/vN/, and edit them instead of writing new ones.
+1. Take dynamic_comp.yaml and the DEC-DYNAMIC entries of ir_report.yaml from 1_ir/ of the latest history/vN/, and edit them instead of writing new ones.
 2. Make sure none of the problems in feedback/ir.yaml appear in the result.
-3. Fix only the parts this requires, the parts those fixes affect, the parts that no longer match runs/static_comp.yaml, and the parts that do not follow the Common Conditions. Keep everything else unchanged.
+3. Fix only the parts this requires, the parts those fixes affect, the parts that no longer match runs/1_ir/static_comp.yaml, and the parts that do not follow the Common Conditions. Keep everything else unchanged.

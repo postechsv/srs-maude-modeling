@@ -9,10 +9,10 @@ Treat the high-level test cases and the ML TC report together as one description
 A statement is each item under statements in ml_tc_nl.yaml.
 
 # Input
-inputs/hl_tc.yaml, runs/ml_tc_report.yaml, runs/ml_tc_nl.yaml
+inputs/hl_tc.yaml, runs/2_tc/ml_tc_report.yaml, runs/2_tc/check/ml_tc_nl.yaml
 
 # Output
-runs/ml_tc_verdict_a.yaml — in the following format.
+runs/2_tc/check/ml_tc_verdict_a.yaml — in the following format.
 
 pass: <true only if every statement is supported; otherwise false>
 results:

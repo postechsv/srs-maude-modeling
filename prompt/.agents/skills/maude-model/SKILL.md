@@ -8,19 +8,19 @@ Convert the Static IR and the Dynamic IR into a Maude model.
 The conversion is one to one: the IR already contains every design decision, so do not add, remove, split, or merge behavior.
 
 Mode:
-- Revision: some history/vN/ contains model.maude. The base version is the largest such N.
+- Revision: some history/vN/ contains 3_maude/model.maude. Each history/vN/ has the same folders as runs/. The base version is the largest such N.
 - Generation: otherwise.
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-runs/static_comp.yaml, runs/dynamic_comp.yaml, docs/maude_oo_rule_form.md, the maude-reference skill, feedback/maude_model.yaml
+runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml, docs/maude_oo_rule_form.md, the maude-reference skill, feedback/maude_model.yaml
 - feedback/maude_model.yaml: problems found in previous Maude models. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- model.maude, and static_comp.yaml and dynamic_comp.yaml, in the base version.
+- 3_maude/model.maude, and 1_ir/static_comp.yaml and 1_ir/dynamic_comp.yaml, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/model.maude — a Maude object-oriented module.
+runs/3_maude/model.maude — a Maude object-oriented module.
 
 # Common Conditions
 
@@ -42,7 +42,7 @@ runs/model.maude — a Maude object-oriented module.
 9. At the top level of each side of a rule, write only objects and messages; do not wrap them in an operator or a function call. Inside attribute values and conditions, functions may be used.
 10. Write the constraints declared in static_comp.yaml as one operation valid : Configuration -> Bool defined only by equations, so that valid of a configuration is false exactly when the configuration violates one of the constraints. Because object names are built from identities, a duplicated identity appears as two objects with the same name. Match such a pair with two different name variables and an equality condition, for example ceq valid(< item(code) : Item | > < item(otherCode) : Item | > C) = false if code == otherCode ., because two patterns with the same name do not match objects with attributes. When the model declares {_}, also declare valid : State -> Bool with the equation valid({ C }) = valid(C). Do not use valid in any rule.
 11. Do not define an initial state. It is written separately.
-12. Load the model in Maude with maude -no-banner runs/model.maude < /dev/null and fix every error and warning before finishing.
+12. Load the model in Maude with maude -no-banner runs/3_maude/model.maude < /dev/null and fix every error and warning before finishing.
 
 # Generation
 1. Build the Maude model from the current IR.

@@ -15,7 +15,7 @@ Run the following skills in order. Run each one with a new subagent.
 3. the ir-verdict-c skill
 
 # Output
-runs/ir_verdict_a.yaml, runs/ir_verdict_b.yaml, runs/ir_verdict.yaml
+runs/1_ir/check/ir_verdict_a.yaml, runs/1_ir/check/ir_verdict_b.yaml, runs/1_ir/check/ir_verdict.yaml
 
 # Conditions
 1. Do not perform the sub-steps yourself, and do not change their output files.

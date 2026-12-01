@@ -7,25 +7,25 @@ description: Pipeline step 07 (ML TC Generation). Use only when the Master assig
 Rewrite each high-level test case in natural language, using the terms of the IR.
 
 Mode:
-- Revision: some history/vN/ contains ml_tc.yaml. The base version is the largest such N.
+- Revision: some history/vN/ contains 2_tc/ml_tc.yaml. Each history/vN/ has the same folders as runs/. The base version is the largest such N.
 - Generation: otherwise.
 Always follow Common Conditions, then the section for the mode.
 
 # Input
-inputs/hl_tc.yaml, runs/static_comp.yaml, runs/dynamic_comp.yaml, schemas/ml_tc_report_schema.yaml, the ml-tc-report-writing skill, feedback/ml_tc.yaml
+inputs/hl_tc.yaml, runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml, schemas/ml_tc_report_schema.yaml, the ml-tc-report-writing skill, feedback/ml_tc.yaml
 - feedback/ml_tc.yaml: problems found in previous ML TCs. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- ml_tc.yaml and ml_tc_report.yaml, and static_comp.yaml and dynamic_comp.yaml, in the base version.
+- 2_tc/ml_tc.yaml and 2_tc/ml_tc_report.yaml, and 1_ir/static_comp.yaml and 1_ir/dynamic_comp.yaml, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/ml_tc.yaml — in the following format.
+runs/2_tc/ml_tc.yaml — in the following format.
 
 - id: <id of the high-level test case>
   scenario: <the scenario, in the terms of the IR>
   expected: <the expected result, in the terms of the IR>
 
-runs/ml_tc_report.yaml — written according to the ml-tc-report-writing skill.
+runs/2_tc/ml_tc_report.yaml — written according to the ml-tc-report-writing skill.
 
 # Common Conditions
 1. Read only the files listed in Input.

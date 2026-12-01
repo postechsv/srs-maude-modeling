@@ -7,10 +7,10 @@ description: Pipeline step 08 (ML TC Report Consistency Check). Use only when th
 Check whether the decisions recorded in the ML TC report conflict with the high-level test cases.
 
 # Input
-inputs/hl_tc.yaml, runs/ml_tc_report.yaml
+inputs/hl_tc.yaml, runs/2_tc/ml_tc_report.yaml
 
 # Output
-runs/ml_tc_report_check.yaml — in the following format.
+runs/2_tc/check/ml_tc_report_check.yaml — in the following format.
 
 pass: <true | false>
 conflicts:

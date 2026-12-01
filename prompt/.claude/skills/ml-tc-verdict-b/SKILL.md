@@ -8,10 +8,10 @@ Check whether everything the high-level test cases state is contained in ml_tc_n
 A statement is each item under statements in ml_tc_nl.yaml.
 
 # Input
-inputs/hl_tc.yaml, runs/ml_tc_nl.yaml
+inputs/hl_tc.yaml, runs/2_tc/check/ml_tc_nl.yaml
 
 # Output
-runs/ml_tc_verdict_b.yaml — in the following format.
+runs/2_tc/check/ml_tc_verdict_b.yaml — in the following format.
 
 pass: <true only if every test case is supported; otherwise false>
 results:

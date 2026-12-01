@@ -7,10 +7,10 @@ description: Pipeline step 04 (IR Report Consistency Check). Use only when the M
 Check whether the decisions recorded in the IR report conflict with the SRS.
 
 # Input
-inputs/srs_numbered.yaml, runs/ir_report.yaml
+inputs/srs_numbered.yaml, runs/1_ir/ir_report.yaml
 
 # Output
-runs/ir_report_check.yaml — in the following format.
+runs/1_ir/check/ir_report_check.yaml — in the following format.
 
 pass: <true | false>
 conflicts:

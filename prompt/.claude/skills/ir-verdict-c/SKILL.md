@@ -7,10 +7,10 @@ description: Pipeline step 06c (IR Verdict C: Final Verdict). Use only when the 
 Combine the results of 06a and 06b into the final verdict, and find for each finding whether the IR or its explanation causes it.
 
 # Input
-runs/ir_verdict_a.yaml, runs/ir_verdict_b.yaml, runs/ir_nl.yaml, runs/static_comp.yaml, runs/dynamic_comp.yaml
+runs/1_ir/check/ir_verdict_a.yaml, runs/1_ir/check/ir_verdict_b.yaml, runs/1_ir/check/ir_nl.yaml, runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml
 
 # Output
-runs/ir_verdict.yaml — in the following format. Write findings only when pass is false.
+runs/1_ir/check/ir_verdict.yaml — in the following format. Write findings only when pass is false.
 
 pass: <true only if every result in both files has supported: true; otherwise false>
 findings:

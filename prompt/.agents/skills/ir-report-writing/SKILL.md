@@ -7,7 +7,7 @@ description: IR Report Writing rules. Use only when a pipeline step's Input list
 Record in ir_report.yaml what you decided yourself while building the IR because it could not be determined from the SRS alone.
 
 # Output
-runs/ir_report.yaml — follows the format of ir_report_schema.yaml.
+runs/1_ir/ir_report.yaml — follows the format of ir_report_schema.yaml.
 
 # Conditions
 1. Write one entry per decision.
