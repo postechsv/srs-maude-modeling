@@ -22,7 +22,7 @@ results:
 
 # Conditions
 1. Read only the files listed in Input. Do not read or refer to any other file, including the IR and the IR report.
-2. Check every sentence of the SRS in order.
+2. Check every sentence of the SRS in order. When a sentence has section, use it only to know which part of the SRS the sentence belongs to; the section itself is not a part of the sentence to check.
 3. A sentence is supported if everything it states semantically matches what ir_nl.yaml states. List all the statements it matches in evidence. If any part of the sentence matches no statement, set supported to false.
 4. If no statement matches the sentence, write evidence: [] and set supported to false.
 5. Compare each sentence with every statement, one at a time.
