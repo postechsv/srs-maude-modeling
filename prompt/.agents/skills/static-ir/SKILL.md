@@ -41,7 +41,7 @@ runs/ir_report.yaml — written according to the ir-report-writing skill.
    - constraint: the uniqueness of a value that identifies an object among the objects of its class, which every state of the system must satisfy. Write it as a condition on the state, not as a check performed by an operation; the Dynamic IR keeps it with guards.
    - rule condition: any other condition, such as a limit on a value supplied by a request or a restriction on how objects may be related to each other. It is checked only when a request is accepted and is written in the Dynamic IR, not in constraints.
    - initial condition: what the SRS states about the state the system starts in, such as an object that exists at the start and the values it starts with. Declare it in initial, not in constraints or in a type description.
-6. The recipient of a request is an existing object that the request identifies through its parameters. Only a request that identifies no existing object, such as one that creates an object, is received by the object that creates it.
+6. The recipient of a request is an existing object that the request identifies through its parameters. Only a request that identifies no existing object, such as a request to create an object, is received by the object that will create the new object.
 7. Give every class an identity.
    - When the SRS names values that identify an object of the class, the identity is the attributes holding those values.
    - When an object exists only as a part of one other object and is identified within it, the identity is a reference attribute to that object plus the attributes that identify the part within it.

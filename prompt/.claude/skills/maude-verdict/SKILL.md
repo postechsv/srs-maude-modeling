@@ -21,7 +21,7 @@ failures:
 
 # Conditions
 1. Decide each test by the pass criterion written in the comment before its search in property.maude.
-2. For a test that passes when no solution is found, require exhaustive completion of the search without a depth limit. A timeout, interruption, or depth-limited search with no solution does not establish a pass.
+2. For a test that passes when no solution is found, require exhaustive completion of the search without a depth limit. A search that found no solution does not establish a pass if it timed out, was interrupted, or was limited in depth.
 3. A test whose reduce of valid for its initial state does not give true does not pass, whatever its searches give. A test whose search for a state with valid false finds a solution does not pass either: some rule leads to a state that violates a constraint.
 4. List each test that does not pass in failures with one of the following kinds:
    - violation: the search was executed, and its result contradicts the pass criterion.
