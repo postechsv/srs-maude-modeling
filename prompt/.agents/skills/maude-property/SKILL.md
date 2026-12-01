@@ -13,9 +13,10 @@ Always follow Common Conditions, then the section for the mode.
 
 # Input
 runs/2_tc/ml_tc.yaml, runs/3_maude/model.maude, runs/3_maude/initial_state.maude, the maude-reference skill, feedback/property.yaml
+- runs/3_maude/model.maude loads the files in runs/3_maude/model/. Read them as part of the model; in this skill, model.maude means model.maude together with those files.
 - feedback/property.yaml: problems found in previous properties. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- 3_maude/property.maude, and 2_tc/ml_tc.yaml, 3_maude/model.maude, and 3_maude/initial_state.maude, in the base version.
+- 3_maude/property.maude, and 2_tc/ml_tc.yaml, 3_maude/model.maude with 3_maude/model/, and 3_maude/initial_state.maude, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output

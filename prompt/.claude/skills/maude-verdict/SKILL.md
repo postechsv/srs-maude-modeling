@@ -8,6 +8,7 @@ Decide the result of each test case from the Maude output, and find which file c
 
 # Input
 runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml, runs/2_tc/ml_tc.yaml, runs/3_maude/model.maude, runs/3_maude/initial_state.maude, runs/3_maude/property.maude, runs/3_maude/check/maude_output.txt
+- runs/3_maude/model.maude loads the files in runs/3_maude/model/. Read them as part of the model; in this skill, model.maude means model.maude together with those files.
 
 # Output
 runs/3_maude/check/maude_result.yaml — in the following format. Write failures only when pass is false.

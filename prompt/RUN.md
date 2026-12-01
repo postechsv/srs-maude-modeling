@@ -12,7 +12,7 @@
   | runs/1_ir/check/ | ir_report_check.yaml (04), ir_nl.yaml (05), ir_verdict_a.yaml, ir_verdict_b.yaml, ir_verdict.yaml (06) |
   | runs/2_tc/ | ml_tc.yaml, ml_tc_report.yaml (07) |
   | runs/2_tc/check/ | ml_tc_report_check.yaml (08), ml_tc_nl.yaml (09), ml_tc_verdict_a.yaml, ml_tc_verdict_b.yaml, ml_tc_verdict.yaml (10) |
-  | runs/3_maude/ | model.maude (11), initial_state.maude (12), property.maude (13) |
+  | runs/3_maude/ | model.maude와 그것이 불러오는 model/ 폴더 (11), initial_state.maude (12), property.maude (13) |
   | runs/3_maude/check/ | maude_output.txt (14), maude_result.yaml (15) |
 
 - 피드백은 feedback/의 파일에 쌓는다. 이 파일들은 지우거나 비우지 않는다.

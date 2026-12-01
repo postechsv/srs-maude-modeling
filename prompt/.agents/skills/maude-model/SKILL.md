@@ -16,16 +16,21 @@ Always follow Common Conditions, then the section for the mode.
 runs/1_ir/static_comp.yaml, runs/1_ir/dynamic_comp.yaml, docs/maude_oo_rule_form.md, the maude-reference skill, feedback/maude_model.yaml
 - feedback/maude_model.yaml: problems found in previous Maude models. Each entry has its history version and failed step. Its ids and IR terms refer to that version.
 For revision, also:
-- 3_maude/model.maude, and 1_ir/static_comp.yaml and 1_ir/dynamic_comp.yaml, in the base version.
+- 3_maude/model.maude and the files in 3_maude/model/, and 1_ir/static_comp.yaml and 1_ir/dynamic_comp.yaml, in the base version.
 - To understand a feedback entry, if needed: the history/vN/ folder of its version.
 
 # Output
-runs/3_maude/model.maude — a Maude object-oriented module.
+runs/3_maude/model.maude and the files in runs/3_maude/model/ that it loads — Maude modules, laid out as Format 1 says.
 
 # Common Conditions
 
 ## Format
-1. Order the module as follows: sorts and constructors, classes, messages, operations, variables, equations, rules. Write all rules at the end.
+1. Split the model into the following files, one module per file:
+   - runs/3_maude/model/types.maude: omod TYPES — the sorts and their constructors, the set and list operations, and the functions of the IR with their equations. It is an omod so that the sort Oid is available; do not declare Oid yourself.
+   - runs/3_maude/model/classes.maude: omod CLASSES, protecting TYPES — the classes and their Oid constructors, the messages (with the auxiliary messages of Additional Rule 6 and their equations), {_} when it is used, and valid.
+   - runs/3_maude/model/rules/<message name>.maude: omod RULES-<message name>, protecting CLASSES — one file for each message that appears in precondition.msgs of some IR rule, holding the variables it needs and the Maude rules (and the equations of Additional Rule 7) converted from the IR rules whose precondition has that message. IR rules whose precondition has no message go to runs/3_maude/model/rules/internal.maude, omod RULES-INTERNAL.
+   - runs/3_maude/model.maude: a load command for each file above with a path relative to model.maude, types.maude first, then classes.maude, then the rule files; then omod MODEL, protecting every RULES- module. Nothing else.
+   Within a module, write sorts and constructors, classes, messages, operations, variables, equations, and rules in this order.
 2. Group the equations by purpose, and put a comment line naming the group before each group.
 3. Write each rule as follows: the label line; the left-hand side with messages first and then objects, one message or object per line; => on its own line; the right-hand side in the same way; and, for crl, the condition on its own line starting with if.
 4. When an equation does not fit on one line, start = on a new line. For ceq, put the condition on its own line starting with if.
@@ -42,17 +47,18 @@ runs/3_maude/model.maude — a Maude object-oriented module.
 9. At the top level of each side of a rule, write only objects and messages; do not wrap them in an operator or a function call. Inside attribute values and conditions, functions may be used.
 10. Write the constraints declared in static_comp.yaml as one operation valid : Configuration -> Bool defined only by equations, so that valid of a configuration is false exactly when the configuration violates one of the constraints. Because object names are built from identities, a duplicated identity appears as two objects with the same name. Match such a pair with two different name variables and an equality condition, for example ceq valid(< item(code) : Item | > < item(otherCode) : Item | > C) = false if code == otherCode ., because two patterns with the same name do not match objects with attributes. When the model declares {_}, also declare valid : State -> Bool with the equation valid({ C }) = valid(C). Do not use valid in any rule.
 11. Do not define an initial state. It is written separately.
-12. Load the model in Maude with maude -no-banner runs/3_maude/model.maude < /dev/null and fix every error and warning before finishing.
+12. Load the model in Maude with maude -no-banner runs/3_maude/model.maude < /dev/null and fix every error and warning before finishing. This loads every file of Format 1.
 
 # Generation
 1. Build the Maude model from the current IR.
 
 # Revision
-1. Take model.maude from the base version, and edit it instead of writing a new one.
-2. Compare static_comp.yaml and dynamic_comp.yaml of the base version with the current ones, and update the parts of model.maude that convert an IR element (class, attribute, identity, enumeration, message, constraint, function, or rule) that was added, removed, or changed.
+1. Take model.maude and the files in model/ from the base version, and edit them instead of writing new ones.
+2. Compare static_comp.yaml and dynamic_comp.yaml of the base version with the current ones, and update the parts of the model files that convert an IR element (class, attribute, identity, enumeration, message, constraint, function, or rule) that was added, removed, or changed. Add or remove a rule file, and its load command and protecting line in model.maude, when a message gains its first rule or loses its last one.
 3. Make sure none of the problems in feedback/maude_model.yaml appear in the result.
 4. Change only the parts that steps 2 and 3 require and the parts those changes affect. Keep everything else unchanged.
 5. Before finishing, check the whole result, not only the changed parts:
-   - Each rule of the current Dynamic IR has exactly one Maude rule labeled with its id (an equation for a rule with reads_all), and no other rule label exists.
+   - Each rule of the current Dynamic IR has exactly one Maude rule labeled with its id (an equation for a rule with reads_all), in the rule file of its message, and no other rule label exists.
+   - Format 1 holds.
    - Each function and message of the current IR has exactly one declaration, and no declaration remains for an element the IR no longer has.
    - Content 12 holds.
