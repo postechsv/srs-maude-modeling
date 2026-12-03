@@ -21,7 +21,12 @@ An LLM pipeline that turns natural-language requirements into an executable form
 ```
 prompt/
 ├── .agents/skills/    # generation steps (GPT / Codex)
-└── .claude/skills/    # judgment steps (Claude)
+├── .claude/skills/    # judgment steps (Claude)
+├── RUN.md             # run order (01–15), verdict routing and reruns
+├── docs/              # Maude manual and object-oriented rule-form notes
+└── schemas/           # YAML schemas for the IR and reports
+experiments/
+└── seL4-thread/       # a full run on the seL4 thread component
 ```
 
 <table>
@@ -58,8 +63,34 @@ prompt/
 
 <br>
 
+## How to Run
+
+1. Copy the contents of `prompt/` into an experiment folder.
+2. Put the SRS and the high-level test cases in `inputs/`.
+3. Let a master agent follow `RUN.md`.
+
+The master runs steps 01–15 in order, writes outputs to `runs/`, records feedback from failed judgments in `feedback/`, and moves the final results to `history/final/`. `RUN.md` is written in Korean.
+
+<br>
+
+## Experiment: seL4-thread
+
+`experiments/seL4-thread/` is a complete run of the pipeline on the seL4 thread component.
+
+- **Input:** seL4 Reference Manual, Chapter 6 (Threads and Execution) and Section 10.3.7 (`seL4_TCB`), in `inputs/`
+- **Final outputs:** `history/final/` (`1_ir/` IR, `2_tc/` ML TC, `3_maude/` Maude model, initial states and properties)
+- **Earlier attempts:** `history/v1`–`v4`, with the feedback that triggered each rerun in `feedback/`
+
+<br>
+
 ## Requirements
 
 - [Maude](https://maude.cs.illinois.edu/)
 - [Codex CLI](https://developers.openai.com/codex)
 - [Claude Code](https://claude.com/claude-code)
+
+<br>
+
+## License
+
+This project is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
