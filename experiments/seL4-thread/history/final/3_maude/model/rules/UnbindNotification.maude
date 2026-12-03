@@ -1,0 +1,64 @@
+omod RULES-UnbindNotification is
+  protecting CLASSES .
+
+  var serviceKind : CapabilityKind .
+  vars caller service serviceSpace targetThread : Oid .
+
+  crl [RULE-21] :
+     UnbindNotification(service, caller)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-22] :
+     UnbindNotification(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : currentNotification:MaybeOid >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+     < caller : TCB | >
+   if contains(errors(false, (currentNotification:MaybeOid == noOid), false, false), seL4IllegalOperation) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-23] :
+     UnbindNotification(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : currentNotification:MaybeOid, cspace : serviceSpace >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+   if (contains(errors(false, (currentNotification:MaybeOid == noOid), false, false), seL4IllegalOperation) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-24] :
+     UnbindNotification(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : currentNotification:Oid >
+     < caller : TCB | cspace : serviceSpace >
+     < currentNotification:Oid : Resource | kind : notification, boundThread : targetThread >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | notification : noOid >
+     < caller : TCB | >
+     < currentNotification:Oid : Resource | boundThread : noOid >
+   if (errors(false, (currentNotification:Oid == noOid), false, false) == emptyResultCodeSet) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-25] :
+     UnbindNotification(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : currentNotification:Oid, cspace : serviceSpace >
+     < currentNotification:Oid : Resource | kind : notification, boundThread : targetThread >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | notification : noOid >
+     < currentNotification:Oid : Resource | boundThread : noOid >
+   if ((errors(false, (currentNotification:Oid == noOid), false, false) == emptyResultCodeSet) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

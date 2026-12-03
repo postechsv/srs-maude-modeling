@@ -1,0 +1,1084 @@
+- id: DEC-MLTC-01
+  target: [TC-N-01, TC-N-12]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use an untypedCap service in caller.cspace for a Resource of kind untyped.'
+
+- id: DEC-MLTC-02
+  target: [TC-N-01, TC-N-02, TC-N-04, TC-N-06, TC-N-08, TC-N-12, TC-N-15, TC-N-16, TC-N-17, TC-N-18, TC-N-19, TC-N-24, TC-N-25, TC-N-26, TC-N-27, TC-N-28, TC-N-29, TC-N-30, TC-N-92, TC-F-01, TC-F-02, TC-F-03, TC-F-04, TC-F-05, TC-F-08, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16, TC-F-17, TC-F-18, TC-F-21, TC-F-22, TC-F-23, TC-F-24, TC-F-25, TC-F-26, TC-F-28, TC-F-29, TC-F-30, TC-F-31, TC-F-32, TC-F-35, TC-F-36, TC-F-37, TC-F-38, TC-F-39, TC-F-40, TC-F-41, TC-F-42, TC-F-43, TC-F-44, TC-F-45, TC-F-46, TC-F-47, TC-F-48, TC-F-79, TC-I-01, TC-I-02]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'The invoking TCB caller has bufferFrame different from none.'
+
+- id: DEC-MLTC-03
+  target: [TC-N-01, TC-N-12]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose destination as an unoccupied address in caller.cspace.'
+
+- id: DEC-MLTC-04
+  target: [TC-N-01, TC-N-12]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send RetypeTCB(service, caller, destination) to service.'
+
+- id: DEC-MLTC-05
+  target: [TC-N-01]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'A new TCB is in Kernel.threads with status inactive and flags 0.'
+
+- id: DEC-MLTC-06
+  target: [TC-N-02, TC-N-04, TC-N-06, TC-N-08, TC-N-09, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-N-18, TC-N-19, TC-N-20, TC-N-21, TC-N-22, TC-N-23, TC-N-24, TC-N-25, TC-N-26, TC-N-28, TC-N-29, TC-N-30, TC-N-34, TC-N-35, TC-N-36, TC-N-49, TC-F-02, TC-F-03, TC-F-04, TC-F-05, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16, TC-F-22, TC-F-23, TC-F-26, TC-F-28, TC-F-29, TC-F-30, TC-F-31, TC-F-33, TC-F-35, TC-F-36, TC-F-37, TC-F-39, TC-F-40, TC-F-42, TC-F-43, TC-F-45, TC-F-46, TC-F-47, TC-F-60, TC-I-01, TC-I-02]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread.'
+
+- id: DEC-MLTC-07
+  target: [TC-N-02, TC-N-04, TC-N-06, TC-N-08, TC-N-09, TC-N-13, TC-N-14, TC-N-15, TC-N-16, TC-N-17, TC-N-18, TC-N-19, TC-N-20, TC-N-21, TC-N-22, TC-N-23, TC-N-24, TC-N-25, TC-N-26, TC-N-28, TC-N-29, TC-N-30, TC-N-34, TC-N-35, TC-N-36, TC-N-49, TC-F-02, TC-F-03, TC-F-04, TC-F-05, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16, TC-F-22, TC-F-23, TC-F-26, TC-F-28, TC-F-29, TC-F-30, TC-F-31, TC-F-33, TC-F-35, TC-F-36, TC-F-37, TC-F-39, TC-F-40, TC-F-42, TC-F-43, TC-F-45, TC-F-46, TC-F-47, TC-F-60, TC-I-01, TC-I-02]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'Use a targetThread distinct from caller.'
+
+- id: DEC-MLTC-08
+  target: [TC-N-02, TC-N-04, TC-N-06, TC-N-09, TC-N-12, TC-N-30, TC-N-34, TC-N-49, TC-N-92, TC-F-01, TC-F-02, TC-F-03, TC-F-04, TC-F-05, TC-F-08, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16, TC-F-45, TC-F-46, TC-F-47, TC-F-48, TC-F-60, TC-F-61, TC-F-77]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Kernel.mcs is false.'
+
+- id: DEC-MLTC-09
+  target: [TC-N-02, TC-N-04, TC-N-12, TC-F-01, TC-F-03, TC-F-04, TC-F-05, TC-F-08, TC-F-09, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot.'
+
+- id: DEC-MLTC-10
+  target: [TC-N-02, TC-N-04, TC-N-12, TC-F-01, TC-F-02, TC-F-03, TC-F-08, TC-F-09, TC-F-10, TC-F-13, TC-F-14, TC-F-16]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true.'
+
+- id: DEC-MLTC-11
+  target: [TC-N-02, TC-N-04, TC-N-12, TC-F-01, TC-F-03, TC-F-04, TC-F-05, TC-F-08, TC-F-09, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace.'
+
+- id: DEC-MLTC-12
+  target: [TC-N-02, TC-F-01, TC-F-02, TC-F-04, TC-F-05]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+
+- id: DEC-MLTC-13
+  target: [TC-N-02, TC-N-04, TC-N-08, TC-N-09, TC-N-17, TC-N-18, TC-N-19, TC-N-25, TC-N-26, TC-N-27, TC-N-28, TC-N-29, TC-N-30, TC-N-34, TC-N-35, TC-N-36]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Observe InvocationResult(success) at outside.'
+
+- id: DEC-MLTC-14
+  target: [TC-N-02]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has handlerAddress equal to faultEndpoint, cspace equal to newCSpace and vspace equal to newVSpace.'
+
+- id: DEC-MLTC-15
+  target: [TC-N-04, TC-N-12, TC-N-25, TC-F-08, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-16, TC-F-36, TC-F-37, TC-F-38]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits).'
+
+- id: DEC-MLTC-16
+  target: [TC-N-04, TC-N-12, TC-N-25, TC-F-08, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-35, TC-F-38]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false.'
+
+- id: DEC-MLTC-17
+  target: [TC-N-04, TC-F-08, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-14, TC-F-16]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+
+- id: DEC-MLTC-18
+  target: [TC-N-04]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has handlerAddress equal to faultEndpoint, cspace equal to newCSpace and vspace equal to newVSpace. Its bufferAddress equals buffer and its bufferFrame equals newFrame.'
+
+- id: DEC-MLTC-19
+  target: [TC-N-06, TC-N-08, TC-N-09]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'The targetThread has a cspaceRoot in cspace, an assigned vspaceRoot in vspace, and its complete set of RegisterCell objects in registers.'
+
+- id: DEC-MLTC-20
+  target: [TC-N-06, TC-N-08]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use regs containing the initial stack pointer at Kernel.stackIndex and instruction pointer at Kernel.pcIndex. Use count equal to length(regs), covering both indices and no more than length(Kernel.registerKeepMasks).'
+
+- id: DEC-MLTC-21
+  target: [TC-N-06]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send WriteRegisters(service, caller, true, 0, count, regs) to service.'
+
+- id: DEC-MLTC-22
+  target: [TC-N-06, TC-N-09]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has status runnable and is immediately in bucket(targetThread.core.ready, targetThread.domain * 256 + targetThread.priority).'
+
+- id: DEC-MLTC-23
+  target: [TC-N-08]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send WriteRegisters(service, caller, false, 0, count, regs) to service.'
+
+- id: DEC-MLTC-24
+  target: [TC-N-09, TC-N-49, TC-F-19]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send Resume(service, caller) to service.'
+
+- id: DEC-MLTC-25
+  target: [TC-N-12, TC-F-60, TC-F-61]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Kernel.cores contains at least two Core objects.'
+
+- id: DEC-MLTC-26
+  target: [TC-N-12]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Let targetThread be the new TCB, and use CapabilitySlot(caller.cspace, destination) as its service for subsequent invocations.'
+
+- id: DEC-MLTC-27
+  target: [TC-N-12]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Next send Configure(CapabilitySlot(caller.cspace, destination), caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to CapabilitySlot(caller.cspace, destination).'
+
+- id: DEC-MLTC-28
+  target: [TC-N-12]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread caller.'
+
+- id: DEC-MLTC-29
+  target: [TC-N-12]
+  issue: 'How can the newly resumed TCB be selected on its creation core while its creator is still runnable?'
+  decision: 'Next send SetPriority(CapabilitySlot(caller.cspace, destination), caller, authority, 1) to CapabilitySlot(caller.cspace, destination).'
+
+- id: DEC-MLTC-30
+  target: [TC-N-12]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Finally send Resume(CapabilitySlot(caller.cspace, destination), caller) to CapabilitySlot(caller.cspace, destination).'
+
+- id: DEC-MLTC-31
+  target: [TC-N-12]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The new TCB has status runnable, its core equals the core on which caller issued RetypeTCB, and that Core has running equal to the new TCB.'
+
+- id: DEC-MLTC-32
+  target: [TC-N-12]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Initially the creation core has running equal to caller, whose domain is active.'
+
+- id: DEC-MLTC-33
+  target: [TC-N-12]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Give caller priority 0.'
+
+- id: DEC-MLTC-34
+  target: [TC-N-12]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Give caller mcp at least 1 to authorize a priority of 1.'
+
+- id: DEC-MLTC-35
+  target: [TC-N-12]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Apart from caller, the creation core''s ready buckets initially contain no eligible TCB.'
+
+- id: DEC-MLTC-36
+  target: [TC-N-13, TC-F-20]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send Suspend(service, caller) to service.'
+
+- id: DEC-MLTC-37
+  target: [TC-N-13]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After suspension send Resume(service, caller) to service.'
+
+- id: DEC-MLTC-38
+  target: [TC-N-13]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For Suspend observe InvocationResult(success) at outside.'
+
+- id: DEC-MLTC-39
+  target: [TC-N-13]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Immediately after Suspend the targetThread has status suspended.'
+
+- id: DEC-MLTC-40
+  target: [TC-N-13]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For Resume observe InvocationResult(success) at outside.'
+
+- id: DEC-MLTC-41
+  target: [TC-N-14]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The targetThread has status runnable and its caps contain only service.'
+
+- id: DEC-MLTC-42
+  target: [TC-N-14]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send DeleteCapability(service, caller) to service.'
+
+- id: DEC-MLTC-43
+  target: [TC-N-15, TC-N-16, TC-N-17, TC-N-18, TC-N-19]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list.'
+
+- id: DEC-MLTC-44
+  target: [TC-N-15, TC-N-16]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose count from 1 through length(Kernel.registerKeepMasks), inclusive.'
+
+- id: DEC-MLTC-45
+  target: [TC-N-15]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send ReadRegisters(service, caller, false, 0, count) to service.'
+
+- id: DEC-MLTC-46
+  target: [TC-N-15, TC-N-16]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe RegistersRead(success, regs), where regs contains the pre-invocation RegisterCell.value for targetThread at each index from 0 through count minus one, in that order.'
+
+- id: DEC-MLTC-47
+  target: [TC-N-16]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send ReadRegisters(service, caller, true, 0, count) to service.'
+
+- id: DEC-MLTC-48
+  target: [TC-N-17, TC-N-18, TC-N-19, TC-F-25]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The source CPtr resolves in caller.cspace to a slot of kind tcbCap with thread sourceThread.'
+
+- id: DEC-MLTC-49
+  target: [TC-N-17, TC-N-18, TC-N-19]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The sourceThread has status runnable and targetThread has status suspended.'
+
+- id: DEC-MLTC-50
+  target: [TC-N-17, TC-N-18, TC-N-19]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Use at least one index in Kernel.frameIndices and at least one integer register index outside it, with different source and destination values in each group. Choose source values unchanged by sanitize for their index.'
+
+- id: DEC-MLTC-51
+  target: [TC-N-17]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send CopyRegisters(service, caller, source, true, true, true, true, 0) to service.'
+
+- id: DEC-MLTC-52
+  target: [TC-N-17]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For all frame and integer indices the destination RegisterCell.value equals the pre-invocation source value at that index. The sourceThread has status suspended and targetThread has status runnable.'
+
+- id: DEC-MLTC-53
+  target: [TC-N-18]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send CopyRegisters(service, caller, source, false, false, true, false, 0) to service.'
+
+- id: DEC-MLTC-54
+  target: [TC-N-18]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For indices in Kernel.frameIndices the destination RegisterCell.value equals the pre-invocation source value at that index. The remaining destination values retain their pre-invocation values. The sourceThread retains status runnable and targetThread retains status suspended.'
+
+- id: DEC-MLTC-55
+  target: [TC-N-19]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send CopyRegisters(service, caller, source, false, false, false, true, 0) to service.'
+
+- id: DEC-MLTC-56
+  target: [TC-N-19]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For indices outside Kernel.frameIndices the destination RegisterCell.value equals the pre-invocation source value at that index. The remaining destination values retain their pre-invocation values. The sourceThread retains status runnable and targetThread retains status suspended.'
+
+- id: DEC-MLTC-57
+  target: [TC-N-20, TC-F-27]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetFlags(service, caller, 0, 1) to service.'
+
+- id: DEC-MLTC-58
+  target: [TC-N-20]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After the first reply send SetFlags(service, caller, 1, 0) to service.'
+
+- id: DEC-MLTC-59
+  target: [TC-N-20]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe FlagsResult(1) for the first invocation followed by FlagsResult(0) for the second.'
+
+- id: DEC-MLTC-60
+  target: [TC-N-21]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetFlags(service, caller, 1, 1) to service.'
+
+- id: DEC-MLTC-61
+  target: [TC-N-21]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has flags 1 and outside receives FlagsResult(1).'
+
+- id: DEC-MLTC-62
+  target: [TC-N-22]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The targetThread has flags 1.'
+
+- id: DEC-MLTC-63
+  target: [TC-N-22]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetFlags(service, caller, 0, 0) to service.'
+
+- id: DEC-MLTC-64
+  target: [TC-N-22]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread retains flags 1 and outside receives FlagsResult(1).'
+
+- id: DEC-MLTC-65
+  target: [TC-N-23]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetFlags(service, caller, 0, 2) to service.'
+
+- id: DEC-MLTC-66
+  target: [TC-N-23]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread retains its prior flags and outside receives FlagsResult(oldFlags), where oldFlags is the pre-invocation flags value.'
+
+- id: DEC-MLTC-67
+  target: [TC-N-24]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights containing read for notificationObject of kind notification.'
+
+- id: DEC-MLTC-68
+  target: [TC-N-24, TC-F-28, TC-F-29, TC-F-30, TC-F-31, TC-F-32]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send BindNotification(service, caller, notification) to service.'
+
+- id: DEC-MLTC-69
+  target: [TC-N-24]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After the first reply send UnbindNotification(service, caller) to service.'
+
+- id: DEC-MLTC-70
+  target: [TC-N-24]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For BindNotification observe InvocationResult(success) at outside.'
+
+- id: DEC-MLTC-71
+  target: [TC-N-24]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After binding, targetThread.notification equals notificationObject and notificationObject.boundThread equals targetThread.'
+
+- id: DEC-MLTC-72
+  target: [TC-N-24]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'For UnbindNotification observe InvocationResult(success) at outside.'
+
+- id: DEC-MLTC-73
+  target: [TC-N-24]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After unbinding, targetThread.notification and notificationObject.boundThread both equal none.'
+
+- id: DEC-MLTC-74
+  target: [TC-N-25, TC-F-35, TC-F-36, TC-F-37, TC-F-38]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+
+- id: DEC-MLTC-75
+  target: [TC-N-25]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has bufferAddress equal to buffer and bufferFrame equal to newFrame.'
+
+- id: DEC-MLTC-76
+  target: [TC-N-26, TC-N-28, TC-N-29, TC-N-30, TC-F-39, TC-F-41, TC-F-42, TC-F-44, TC-F-45, TC-F-46, TC-F-48, TC-I-01, TC-I-02]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread.'
+
+- id: DEC-MLTC-77
+  target: [TC-N-26]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, authority, 255) to service.'
+
+- id: DEC-MLTC-78
+  target: [TC-N-27, TC-F-17, TC-F-21]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread caller.'
+
+- id: DEC-MLTC-79
+  target: [TC-N-27]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, service.address, 50) to service.'
+
+- id: DEC-MLTC-80
+  target: [TC-N-28, TC-F-43, TC-F-44, TC-I-02]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetMCPriority(service, caller, authority, 50) to service.'
+
+- id: DEC-MLTC-81
+  target: [TC-N-29]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetMCPriority(service, caller, authority, 255) to service.'
+
+- id: DEC-MLTC-82
+  target: [TC-N-30, TC-F-47, TC-F-48]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetSchedParams(service, caller, authority, 80, 60) to service.'
+
+- id: DEC-MLTC-83
+  target: [TC-N-34]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose a Core in Kernel.cores different from targetThread.core, and use its number as affinity.'
+
+- id: DEC-MLTC-84
+  target: [TC-N-34, TC-F-60, TC-F-61]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetAffinity(service, caller, affinity) to service.'
+
+- id: DEC-MLTC-85
+  target: [TC-N-34]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has core equal to Core(affinity).'
+
+- id: DEC-MLTC-86
+  target: [TC-N-35, TC-N-36]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Kernel.architecture is x86_64, Kernel.wordBits is 64 and RegisterCell(targetThread, Kernel.tlsIndex) is in targetThread.registers.'
+
+- id: DEC-MLTC-87
+  target: [TC-N-35]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Choose Kernel.registerKeepMasks and Kernel.registerForceBits such that sanitize preserves the canonical TLS address 4096 at Kernel.tlsIndex.'
+
+- id: DEC-MLTC-88
+  target: [TC-N-35]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetTLSBase(service, caller, 4096) to service.'
+
+- id: DEC-MLTC-89
+  target: [TC-N-35]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'RegisterCell(targetThread, Kernel.tlsIndex) has value 4096.'
+
+- id: DEC-MLTC-90
+  target: [TC-N-36]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetTLSBase(service, caller, 140737488355328) to service.'
+
+- id: DEC-MLTC-91
+  target: [TC-N-36]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'RegisterCell(targetThread, Kernel.tlsIndex) has value 0.'
+
+- id: DEC-MLTC-92
+  target: [TC-N-47]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Its priority and mcp both equal 255.'
+
+- id: DEC-MLTC-93
+  target: [TC-N-48]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send RefreshDispatch(core) to core.'
+
+- id: DEC-MLTC-94
+  target: [TC-N-48]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The shared Core has running equal to the TCB with priority 100.'
+
+- id: DEC-MLTC-95
+  target: [TC-N-49]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The shared Core changes running from caller to targetThread.'
+
+- id: DEC-MLTC-96
+  target: [TC-N-73, TC-N-74, TC-N-75, TC-N-76, TC-N-77, TC-N-78, TC-N-79, TC-N-80, TC-N-81, TC-N-82, TC-F-77, TC-F-78]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry).'
+
+- id: DEC-MLTC-97
+  target: [TC-N-73, TC-N-74, TC-N-75, TC-N-76, TC-N-77, TC-N-78, TC-N-79, TC-N-80, TC-N-81, TC-F-77, TC-F-78]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint.'
+
+- id: DEC-MLTC-98
+  target: [TC-N-73, TC-N-75, TC-N-76, TC-N-77, TC-N-78, TC-N-79, TC-N-80, TC-N-81, TC-F-78]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use handler endpoint rights exactly {write, grant}.'
+
+- id: DEC-MLTC-99
+  target: [TC-N-73]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The target has a vspaceRoot in vspace and address belongs to a page absent from its pages. A Resource of kind frame is available as frame.'
+
+- id: DEC-MLTC-100
+  target: [TC-N-73]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send PageFault(target, address, false, 0) to target.'
+
+- id: DEC-MLTC-101
+  target: [TC-N-73]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After the handler receives the fault send MapPage(target.vspace, divide(address, powerTwo(Kernel.pageBits)), frame) to target.vspace.'
+
+- id: DEC-MLTC-102
+  target: [TC-N-73]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After the mapping send FaultReply(target, 0, 0, []) to target.'
+
+- id: DEC-MLTC-103
+  target: [TC-N-73]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_VMFault, [restartPC, address, 0, 0]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-104
+  target: [TC-N-73, TC-N-74]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After FaultReply, target has status runnable.'
+
+- id: DEC-MLTC-105
+  target: [TC-N-74]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use handler endpoint rights exactly {write, grantReply}.'
+
+- id: DEC-MLTC-106
+  target: [TC-N-74, TC-N-76, TC-F-78]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The invoked address has no CapabilitySlot in target.cspace.'
+
+- id: DEC-MLTC-107
+  target: [TC-N-74]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send IPC(target, call, invoked, [], []) to target.'
+
+- id: DEC-MLTC-108
+  target: [TC-N-74]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 0, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-109
+  target: [TC-N-74, TC-N-80]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After fault delivery send FaultReply(target, 0, 0, []) to target.'
+
+- id: DEC-MLTC-110
+  target: [TC-N-75]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The invoked CPtr in target.cspace selects an endpointCap with write for an endpoint. The target has bufferFrame different from none.'
+
+- id: DEC-MLTC-111
+  target: [TC-N-75]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use one extra capability address, absent from target.cspace, as the first and only element of extraCaps.'
+
+- id: DEC-MLTC-112
+  target: [TC-N-75]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send IPC(target, send, invoked, extraCaps, []) to target.'
+
+- id: DEC-MLTC-113
+  target: [TC-N-75]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, first(extraCaps), 0, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-114
+  target: [TC-N-76, TC-N-78]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send IPC(target, recv, invoked, [], []) to target.'
+
+- id: DEC-MLTC-115
+  target: [TC-N-76]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-116
+  target: [TC-N-77]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The invoked CPtr in target.cspace selects a slot of kind otherCap.'
+
+- id: DEC-MLTC-117
+  target: [TC-N-77]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send IPC(target, nbRecv, invoked, [], []) to target.'
+
+- id: DEC-MLTC-118
+  target: [TC-N-77]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 2]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-119
+  target: [TC-N-78]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The invoked CPtr in target.cspace selects an endpointCap for an endpoint with rights {}.'
+
+- id: DEC-MLTC-120
+  target: [TC-N-78]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 3]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: DEC-MLTC-121
+  target: [TC-N-79, TC-N-80, TC-N-82, TC-F-77]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose a system call number outside Kernel.knownSyscalls.'
+
+- id: DEC-MLTC-122
+  target: [TC-N-79, TC-N-80, TC-N-82, TC-F-77]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SystemCall(target, number) to target.'
+
+- id: DEC-MLTC-123
+  target: [TC-N-79]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Use a nonempty Kernel.unknownReplyOrder and choose a reply word whose sanitize result differs from the initial value of the first register in that order.'
+
+- id: DEC-MLTC-124
+  target: [TC-N-79, TC-N-81]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After fault delivery send FaultReply(target, 0, 1, [word]) to target.'
+
+- id: DEC-MLTC-125
+  target: [TC-N-79, TC-N-80]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_UnknownSyscall, words), with words containing the original RegisterCell values of target in Kernel.unknownReplyOrder order.'
+
+- id: DEC-MLTC-126
+  target: [TC-N-79]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After FaultReply the target has status runnable. The first register in Kernel.unknownReplyOrder is updated with the supplied word after sanitize, and the remaining register values are unchanged.'
+
+- id: DEC-MLTC-127
+  target: [TC-N-80]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After FaultReply the target has status runnable and every RegisterCell.value of target is unchanged.'
+
+- id: DEC-MLTC-128
+  target: [TC-N-80]
+  issue: 'Which register context makes the zero-length reply observable?'
+  decision: 'Use a nonempty Kernel.unknownReplyOrder so that the delivered register context and the unchanged register values can be observed.'
+
+- id: DEC-MLTC-129
+  target: [TC-N-81]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send UserException(target, []) to target.'
+
+- id: DEC-MLTC-130
+  target: [TC-N-81]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'Use a nonempty Kernel.userReplyOrder and choose a reply word whose sanitize result differs from the initial value of the first register in that order.'
+
+- id: DEC-MLTC-131
+  target: [TC-N-81]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_UserException, words), with words containing the original RegisterCell values of target in Kernel.userReplyOrder order.'
+
+- id: DEC-MLTC-132
+  target: [TC-N-81]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'After FaultReply the target has status runnable. The first register in Kernel.userReplyOrder is updated with the supplied word after sanitize, and the remaining register values are unchanged.'
+
+- id: DEC-MLTC-133
+  target: [TC-N-82]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Set target.handlerAddress to 0.'
+
+- id: DEC-MLTC-134
+  target: [TC-N-82]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The target has status paused and its core never has running equal to target in subsequent scheduling with no further invocation on target.'
+
+- id: DEC-MLTC-135
+  target: [TC-N-92, TC-F-79]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The thread CPtr in caller.cspace refers to a tcbCap for targetThread.'
+
+- id: DEC-MLTC-136
+  target: [TC-N-92]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The service in caller.cspace has kind domainCap.'
+
+- id: DEC-MLTC-137
+  target: [TC-N-92]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetDomain(service, caller, thread, 1) to service.'
+
+- id: DEC-MLTC-138
+  target: [TC-N-92]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After the domain change send TimerTick(Kernel()) to Kernel().'
+
+- id: DEC-MLTC-139
+  target: [TC-N-92]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'After dispatch for domain 1 send TimerTick(Kernel()) to Kernel().'
+
+- id: DEC-MLTC-140
+  target: [TC-N-92]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread has domain 1 after SetDomain. Its Core.running differs from targetThread while domain 0 is active, equals targetThread after the switch to domain 1 and differs from targetThread again on the return to domain 0.'
+
+- id: DEC-MLTC-141
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set Kernel.domainCount to 2.'
+
+- id: DEC-MLTC-142
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set Kernel.scheduleCapacity to 2.'
+
+- id: DEC-MLTC-143
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set Kernel.scheduleStart to 0.'
+
+- id: DEC-MLTC-144
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set Kernel.currentEntry to 0.'
+
+- id: DEC-MLTC-145
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'ScheduleEntry(0) selects domain 0.'
+
+- id: DEC-MLTC-146
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'ScheduleEntry(1) selects domain 1.'
+
+- id: DEC-MLTC-147
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set the duration of ScheduleEntry(0) to 1.'
+
+- id: DEC-MLTC-148
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set the duration of ScheduleEntry(1) to 1.'
+
+- id: DEC-MLTC-149
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Set Kernel.ticksLeft to 1.'
+
+- id: DEC-MLTC-150
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Initially targetThread.domain is 0.'
+
+- id: DEC-MLTC-151
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Give targetThread status runnable.'
+
+- id: DEC-MLTC-152
+  target: [TC-N-92]
+  issue: 'Which scheduling conditions make the selected thread observable?'
+  decision: 'Give targetThread a priority greater than that of every other eligible TCB on its core in domain 1.'
+
+- id: DEC-MLTC-153
+  target: [TC-N-93]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Its cspace contains a CapabilitySlot of kind domainCap.'
+
+- id: DEC-MLTC-154
+  target: [TC-F-01, TC-F-08, TC-F-18, TC-F-19, TC-F-20, TC-F-24, TC-F-25, TC-F-27, TC-F-32, TC-F-34, TC-F-38, TC-F-41, TC-F-44, TC-F-48, TC-F-61, TC-F-62]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a CapabilitySlot service in caller.cspace with kind otherCap.'
+
+- id: DEC-MLTC-155
+  target: [TC-F-01, TC-F-08, TC-F-18, TC-F-19, TC-F-20, TC-F-24, TC-F-25, TC-F-26, TC-F-27, TC-F-32, TC-F-34, TC-F-38, TC-F-40, TC-F-41, TC-F-43, TC-F-44, TC-F-47, TC-F-48, TC-F-61, TC-F-62]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: DEC-MLTC-156
+  target: [TC-F-01]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Every TCB retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: DEC-MLTC-157
+  target: [TC-F-02, TC-F-10]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The cspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-158
+  target: [TC-F-02, TC-F-10]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a valid nonzero endpoint CPtr as faultEndpoint.'
+
+- id: DEC-MLTC-159
+  target: [TC-F-02, TC-F-03, TC-F-04, TC-F-05, TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16, TC-F-17, TC-F-21, TC-F-28, TC-F-29, TC-F-30, TC-F-31, TC-F-33, TC-F-36, TC-F-37, TC-F-60]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Observe InvocationResult(seL4_IllegalOperation) at outside.'
+
+- id: DEC-MLTC-160
+  target: [TC-F-02, TC-F-03, TC-F-04, TC-F-05]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: DEC-MLTC-161
+  target: [TC-F-03, TC-F-13]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose cspaceRootData within Kernel.wordBits such that guardValid(cspaceRootData, newCSpace.rootRadix, Kernel.guardSizeBits, Kernel.wordBits) is false.'
+
+- id: DEC-MLTC-162
+  target: [TC-F-03]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetSpace(service, caller, faultEndpoint, cspaceRoot, cspaceRootData, vspaceRoot, 0) to service.'
+
+- id: DEC-MLTC-163
+  target: [TC-F-04, TC-F-12]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID false.'
+
+- id: DEC-MLTC-164
+  target: [TC-F-05, TC-F-11]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The vspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-165
+  target: [TC-F-08]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Every TCB retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: DEC-MLTC-166
+  target: [TC-F-09, TC-F-37]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The bufferFrame CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-167
+  target: [TC-F-09, TC-F-10, TC-F-11, TC-F-12, TC-F-13, TC-F-14, TC-F-16]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: DEC-MLTC-168
+  target: [TC-F-13]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send Configure(service, caller, faultEndpoint, cspaceRoot, cspaceRootData, vspaceRoot, 0, buffer, bufferFrame) to service.'
+
+- id: DEC-MLTC-169
+  target: [TC-F-14, TC-F-35]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use a buffer address not divisible by powerTwo(Kernel.bufferSizeBits).'
+
+- id: DEC-MLTC-170
+  target: [TC-F-16, TC-F-36]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame true.'
+
+- id: DEC-MLTC-171
+  target: [TC-F-17, TC-F-18]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use one valid machine word in regs and a Kernel.registerKeepMasks list with at least one entry.'
+
+- id: DEC-MLTC-172
+  target: [TC-F-17, TC-F-18]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send WriteRegisters(service, caller, true, 0, 1, regs) to service.'
+
+- id: DEC-MLTC-173
+  target: [TC-F-18]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'No TCB is activated by WriteRegisters.'
+
+- id: DEC-MLTC-174
+  target: [TC-F-21, TC-F-22, TC-F-23, TC-F-24]
+  issue: 'Which machine and thread configuration supplies the test preconditions?'
+  decision: 'The Kernel.registerKeepMasks list is nonempty.'
+
+- id: DEC-MLTC-175
+  target: [TC-F-21, TC-F-24]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send ReadRegisters(service, caller, false, 0, 1) to service.'
+
+- id: DEC-MLTC-176
+  target: [TC-F-22]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send ReadRegisters(service, caller, false, 0, length(Kernel.registerKeepMasks) + 1) to service.'
+
+- id: DEC-MLTC-177
+  target: [TC-F-22, TC-F-23, TC-F-39, TC-F-42, TC-F-45, TC-F-46]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Observe InvocationResult(seL4_RangeError) at outside.'
+
+- id: DEC-MLTC-178
+  target: [TC-F-23]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send ReadRegisters(service, caller, false, 0, 0) to service.'
+
+- id: DEC-MLTC-179
+  target: [TC-F-25, TC-F-26]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send CopyRegisters(service, caller, source, false, false, true, true, 0) to service.'
+
+- id: DEC-MLTC-180
+  target: [TC-F-25, TC-F-26]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The invocation leaves every RegisterCell.value unchanged.'
+
+- id: DEC-MLTC-181
+  target: [TC-F-26]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The source CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-182
+  target: [TC-F-28]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The targetThread.notification refers to a Resource of kind notification distinct from notificationObject, and that Resource has boundThread equal to targetThread.'
+
+- id: DEC-MLTC-183
+  target: [TC-F-28, TC-F-30, TC-F-32]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {read} for notificationObject of kind notification.'
+
+- id: DEC-MLTC-184
+  target: [TC-F-28, TC-F-29, TC-F-32]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The notificationObject has boundThread none.'
+
+- id: DEC-MLTC-185
+  target: [TC-F-29]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {} for notificationObject of kind notification.'
+
+- id: DEC-MLTC-186
+  target: [TC-F-30]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'The notificationObject has boundThread equal to another TCB, whose notification refers to notificationObject.'
+
+- id: DEC-MLTC-187
+  target: [TC-F-30]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The notificationObject remains bound only to the other TCB, and targetThread.notification remains none.'
+
+- id: DEC-MLTC-188
+  target: [TC-F-31]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The notification CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-189
+  target: [TC-F-32]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The notificationObject retains boundThread none.'
+
+- id: DEC-MLTC-190
+  target: [TC-F-33, TC-F-34]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send UnbindNotification(service, caller) to service.'
+
+- id: DEC-MLTC-191
+  target: [TC-F-35]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'Observe InvocationResult(seL4_AlignmentError) at outside.'
+
+- id: DEC-MLTC-192
+  target: [TC-F-35, TC-F-36, TC-F-37]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The targetThread retains its previous bufferAddress and bufferFrame.'
+
+- id: DEC-MLTC-193
+  target: [TC-F-39]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, authority, 256) to service.'
+
+- id: DEC-MLTC-194
+  target: [TC-F-40, TC-F-43, TC-F-47]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The authority CPtr resolves in caller.cspace to a slot of kind otherCap.'
+
+- id: DEC-MLTC-195
+  target: [TC-F-40, TC-F-41, TC-I-01]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, authority, 50) to service.'
+
+- id: DEC-MLTC-196
+  target: [TC-F-42]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetMCPriority(service, caller, authority, 256) to service.'
+
+- id: DEC-MLTC-197
+  target: [TC-F-45]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetSchedParams(service, caller, authority, 80, 101) to service.'
+
+- id: DEC-MLTC-198
+  target: [TC-F-46]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetSchedParams(service, caller, authority, 101, 60) to service.'
+
+- id: DEC-MLTC-199
+  target: [TC-F-48]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The authorityThread has mcp 100.'
+
+- id: DEC-MLTC-200
+  target: [TC-F-60]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose affinity such that Core(affinity) is absent from Kernel.cores.'
+
+- id: DEC-MLTC-201
+  target: [TC-F-61]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose affinity as the number of a Core in Kernel.cores.'
+
+- id: DEC-MLTC-202
+  target: [TC-F-62]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetTLSBase(service, caller, 0) to service.'
+
+- id: DEC-MLTC-203
+  target: [TC-F-77]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Use handler endpoint rights exactly {write}.'
+
+- id: DEC-MLTC-204
+  target: [TC-F-77]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The kernel produces no DeliveredIPC to handler. The double fault leaves target with status suspended.'
+
+- id: DEC-MLTC-205
+  target: [TC-F-78]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send IPC(target, nbSend, invoked, [], []) to target.'
+
+- id: DEC-MLTC-206
+  target: [TC-F-78]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The nbSend request is consumed silently, with no DeliveredIPC to the handler and no seL4_Fault_CapFault.'
+
+- id: DEC-MLTC-207
+  target: [TC-F-79]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'The caller has no domainCap in its cspace and the chosen service slot there has kind otherCap.'
+
+- id: DEC-MLTC-208
+  target: [TC-F-79]
+  issue: 'Which objects and values supply the invocation operands?'
+  decision: 'Choose a domain below Kernel.domainCount different from targetThread.domain.'
+
+- id: DEC-MLTC-209
+  target: [TC-F-79]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetDomain(service, caller, thread, domain) to service.'
+
+- id: DEC-MLTC-210
+  target: [TC-F-79]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'The request cannot move the TCB because the SetDomain rule requires a domainCap service. The targetThread retains its previous domain.'
+
+- id: DEC-MLTC-211
+  target: [TC-I-01, TC-I-02]
+  issue: 'Which IR state represents the stated preconditions?'
+  decision: 'Use an authorityThread distinct from targetThread, with mcp 100.'
+
+- id: DEC-MLTC-212
+  target: [TC-I-01]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, authority, 100) to service.'
+
+- id: DEC-MLTC-213
+  target: [TC-I-01]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetPriority(service, caller, authority, 101) to service.'
+
+- id: DEC-MLTC-214
+  target: [TC-I-01]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'In every reachable state, including the initial state and every intermediate state in each ordering, targetThread.priority is at most 100.'
+
+- id: DEC-MLTC-215
+  target: [TC-I-02]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetMCPriority(service, caller, authority, 100) to service.'
+
+- id: DEC-MLTC-216
+  target: [TC-I-02]
+  issue: 'Which complete IR message is issued at this point in the scenario?'
+  decision: 'Send SetMCPriority(service, caller, authority, 101) to service.'
+
+- id: DEC-MLTC-217
+  target: [TC-I-02]
+  issue: 'Which IR observation represents the expected result?'
+  decision: 'In every reachable state, including the initial state and every intermediate state in each ordering, targetThread.mcp is at most 100.'

@@ -1,0 +1,21 @@
+omod RULES-UserException is
+  protecting CLASSES .
+
+  vars activeDomain activeIndex wordWidth : Nat .
+  var details : NatList .
+  vars executingCore target : Oid .
+
+  crl [RULE-182] :
+     UserException(target, details)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     RaiseFault(target, seL4FaultUserException, details)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if allWords(details, wordWidth) .
+endom

@@ -1,0 +1,39 @@
+omod RULES-CollectRegister is
+  protecting CLASSES .
+
+  var label : FaultLabel .
+  var registerWord : Nat .
+  vars collected details order : NatList .
+  vars cell cellOwner : Oid .
+  var ownerBank : OidSet .
+
+  crl [RULE-158] :
+     CollectRegister(cell, order, collected, label, destination:MaybeOid, details)
+     < cell : RegisterCell | value : registerWord >
+     < cellOwner : TCB | registers : ownerBank >
+   =>
+     CollectRegister(registerCell(cellOwner(cell), first(order)), rest(order), appendWords(collected, word(registerWord)), label, destination:MaybeOid, details)
+     < cell : RegisterCell | >
+     < cellOwner : TCB | >
+   if (contains(ownerBank, cell) and (length(order) > 0)) and (cellOwner == cellOwner(cell)) .
+
+  crl [RULE-159] :
+     CollectRegister(cell, order, collected, label, destination:MaybeOid, details)
+     < cell : RegisterCell | value : registerWord >
+     < cellOwner : TCB | registers : ownerBank >
+   =>
+     RegistersRead(success, appendWords(collected, word(registerWord)))
+     < cell : RegisterCell | >
+     < cellOwner : TCB | >
+   if (((contains(ownerBank, cell) and (length(order) == 0)) and (destination:MaybeOid == noOid)) and (label == seL4FaultNullFault)) and (cellOwner == cellOwner(cell)) .
+
+  crl [RULE-160] :
+     CollectRegister(cell, order, collected, label, destination:Oid, details)
+     < cell : RegisterCell | value : registerWord >
+     < cellOwner : TCB | registers : ownerBank >
+   =>
+     DeliveredIPC(destination:Oid, cellOwner(cell), label, appendWords(appendWords(collected, word(registerWord)), details))
+     < cell : RegisterCell | >
+     < cellOwner : TCB | >
+   if (((contains(ownerBank, cell) and (length(order) == 0)) and (destination:Oid =/= noOid)) and (label =/= seL4FaultNullFault)) and (cellOwner == cellOwner(cell)) .
+endom

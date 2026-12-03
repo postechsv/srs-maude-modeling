@@ -1,0 +1,38 @@
+# Canonical format of the Dynamic IR. Allowed top-level keys are functions/rules.
+# Expressions are written in this notation only:
+#   variables, literals, enumeration literals, none,
+#   = != < <= > >= + - * and or not, if <condition> then <value> else <value>,
+#   {} {a, b} (sets), x in S, x not in S, S with x, S without x, size(S),
+#   [] [a, b] (lists), L ++ M, first(L), rest(L), length(L),
+#   <Class name>(<identity values>) (the identity of the object of that class with those identity values),
+#   <identity>.<identity attribute> (an identity value carried by an identity, usable anywhere),
+#   {<expression> for <variable> in <set> if <condition>} (the set of values built from the elements that satisfy the condition),
+#   calls of functions declared under functions,
+#   and, only in a rule with reads_all and in the functions it uses:
+#   objects(<Class name>) (the identities of all objects of that class), <identity>.<attribute> (any attribute of that object).
+# A value that contains a comma, a colon, brackets, or braces is written in single quotes.
+functions:
+  - id: FUN-01
+    signature: '<name>(<parameter>: <type>, ...): <type>'
+    definition: '<expression over the parameters>'
+    trace: [S-01]
+
+rules:
+  - id: RULE-01
+    summary: <what this rule does, and the case it covers>
+    precondition:
+      msgs:
+        - {name: <message declared in static_comp.yaml>, args: [<variable or value>, ...]}
+      objects:
+        - {id: <variable or identity expression>, class: <class>, attributes: {<attribute>: <variable or value>, ...}}
+      reads_all: []                 # Classes all of whose objects the rule reads; only for a rule that changes no object
+    guard: '<condition over the variables>'   # '' when the rule applies whenever the precondition matches
+    postcondition:
+      msgs:
+        - {name: <message declared in static_comp.yaml>, args: [<expression>, ...]}
+        - {name: <message declared in static_comp.yaml>, args: [<expression>, ...], for_each: '<variable> in <set expression>'}
+      objects:
+        - {id: <id from precondition.objects>, class: <class>, status: kept, attributes: {<changed attribute>: <expression>, ...}}
+        - {id: <id from precondition.objects>, class: <class>, status: removed, attributes: {}}
+        - {id: <identity expression>, class: <class>, status: created, attributes: {<attribute>: <expression>, ...}}
+    trace: [S-01]

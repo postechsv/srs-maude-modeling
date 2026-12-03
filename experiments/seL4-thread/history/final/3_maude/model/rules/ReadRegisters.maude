@@ -1,0 +1,83 @@
+omod RULES-ReadRegisters is
+  protecting CLASSES .
+
+  vars mcsBuild suspendSource : Bool .
+  var serviceKind : CapabilityKind .
+  vars callerBuffer serviceThread : MaybeOid .
+  vars activeDomain activeIndex archFlags count threadDomain threadPriority : Nat .
+  var keepMasks : NatList .
+  vars caller service serviceSpace targetThread threadCore : Oid .
+  vars eligibleThreads targetCells : OidSet .
+  var readyBuckets : OidSetList .
+  var threadStatus : ThreadStatus .
+
+  crl [RULE-133] :
+     ReadRegisters(service, caller, suspendSource, archFlags, count)
+     < service : CapabilitySlot | kind : serviceKind, thread : serviceThread >
+     < kernel : Kernel | registerKeepMasks : keepMasks >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), ((serviceKind == tcbCap) and (serviceThread == caller)), ((count < 1) or (count > length(keepMasks))), false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-134] :
+     ReadRegisters(service, caller, suspendSource, archFlags, count)
+     < service : CapabilitySlot | kind : serviceKind, thread : serviceThread >
+     < kernel : Kernel | registerKeepMasks : keepMasks >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), ((serviceKind == tcbCap) and (serviceThread == caller)), ((count < 1) or (count > length(keepMasks))), false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-135] :
+     ReadRegisters(service, caller, suspendSource, archFlags, count)
+     < service : CapabilitySlot | kind : serviceKind, thread : serviceThread >
+     < kernel : Kernel | registerKeepMasks : keepMasks >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4RangeError)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), ((serviceKind == tcbCap) and (serviceThread == caller)), ((count < 1) or (count > length(keepMasks))), false), seL4RangeError) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-136] :
+     ReadRegisters(service, caller, suspendSource, archFlags, count)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus, registers : targetCells >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CollectRegister(registerCell(targetThread, first(indexList(0, count))), rest(indexList(0, count)), emptyNatList, seL4FaultNullFault, noOid, emptyNatList)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if suspendSource then suspended else threadStatus fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if suspendSource then suspended else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if suspendSource then suspended else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((size(targetCells) == length(keepMasks)) and (errors(false, (targetThread == caller), ((count < 1) or (count > length(keepMasks))), false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-137] :
+     ReadRegisters(service, caller, suspendSource, archFlags, count)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus, registers : targetCells, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CollectRegister(registerCell(targetThread, first(indexList(0, count))), rest(indexList(0, count)), emptyNatList, seL4FaultNullFault, noOid, emptyNatList)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if suspendSource then suspended else threadStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if suspendSource then suspended else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if suspendSource then suspended else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((size(targetCells) == length(keepMasks)) and (errors(false, (targetThread == caller), ((count < 1) or (count > length(keepMasks))), false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

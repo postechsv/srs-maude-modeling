@@ -1,0 +1,922 @@
+pass: false
+results:
+  - id: S-01
+    evidence: [N-01, N-02]
+    supported: true
+    reason: 'Part "seL4 provides threads": N-01 states "Exactly one kernel keeps track of its threads" and N-02 states "Each thread and each resource belongs to that kernel", so the kernel holds and provides threads. Part "to represent an execution context" only gives the purpose of the thread abstraction and states nothing about data or behavior, so it is not checked.'
+  - id: S-02
+    evidence: [N-05, N-15, N-94]
+    supported: true
+    reason: 'Part "without MCS": N-05 records "whether the build uses MCS scheduling". Part "processor time is also represented by the thread abstraction": N-15 gives each thread "an effective scheduling priority, a maximum controlled priority (MCP), and a status", and N-94 states that a thread belongs in its core bucket "exactly when runnable and either the build uses non-MCS scheduling or the thread belongs to the MCS-eligible set", so in a non-MCS build the thread itself, with its own priority and status, is the unit that receives processor time. The IR words this as scheduling eligibility of the thread rather than as a representation of processor time, which is the same meaning.'
+  - id: S-03
+    evidence: [N-10]
+    supported: true
+    reason: 'Part "a thread is represented by its TCB": N-10 states "An allocator-assigned thread number identifies a TCB", so each thread is a TCB object. The expansion "thread control block object" is a name and is not checked.'
+  - id: S-04
+    evidence: [N-11, N-12]
+    supported: true
+    reason: 'Part "each TCB has an associated CSpace and VSpace": N-11 states "A thread can have one CSpace root, one VSpace root", and N-12 adds the guard encoding and VSpace data the thread keeps for them. Part "which may be shared with other threads": N-11 states "each of which can serve multiple threads". The IR says "can have" instead of "has" because a newly created thread has no spaces until configured (N-102); this matches the SRS itself, which describes setting the CSpace and VSpace after creation (S-10). The references to Chapter 3 and Chapter 7 are background and not checked.'
+  - id: S-05
+    evidence: [N-11, N-12, N-89, N-198]
+    supported: true
+    reason: 'Part "a TCB may also have an IPC buffer": N-11 states a thread can have "one IPC buffer frame" and N-12 states it keeps an "optional virtual IPC buffer address". Part "used to pass extra arguments during IPC or kernel object invocation that do not fit in the message registers" describes the purpose of the buffer and is not checked; it is nevertheless consistent with N-198, where extra capability pointers require "the issuing thread has an IPC buffer frame", and N-89, where invocations "require a caller IPC buffer frame". The reference to Chapter 4 is background.'
+  - id: S-06
+    evidence: [N-11, N-89, N-92, N-102, N-198]
+    supported: true
+    reason: 'Part "not compulsory that a thread has an IPC buffer": N-11 says a thread "can have" one IPC buffer frame and N-102 says a new thread has "no ... buffer frame or address". Part "it will not be able to perform most kernel invocations": N-89 states "RetypeTCB, BindNotification, Configure, SetSpace, SetIPCBuffer, SetMCPriority, SetPriority, SetSchedParams and SetDomain require a caller IPC buffer frame", N-92 states "ReadRegisters, WriteRegisters and CopyRegisters require a caller IPC buffer frame", and N-198 requires an IPC buffer frame whenever extra capability pointers are supplied. Part "as they require cap transfer" only gives the reason and is not checked.'
+  - id: S-07
+    evidence: [N-15]
+    supported: true
+    reason: 'Part "each thread belongs to exactly one security domain": N-15 states "Each thread has one security domain". The reference to Section 6.3 is background and not checked.'
+  - id: S-08
+    evidence: [N-97, N-101]
+    supported: true
+    reason: 'Part "TCBs are created by retyping untyped memory": N-97 states "RetypeTCB uses an untyped capability to untyped memory and an unused next thread number" and N-101 states "The kernel adds the new inactive TCB". The method name seL4_Untyped_Retype(), the phrase "like other objects" (objects outside the TCB scope) and the reference to Section 2.4 are names or background and are not checked.'
+  - id: S-09
+    evidence: [N-101]
+    supported: true
+    reason: 'Part "a newly created thread is initially inactive": N-101 states "The kernel adds the new inactive TCB".'
+  - id: S-10
+    evidence: [N-09, N-140, N-141, N-147, N-148, N-177, N-178]
+    supported: true
+    reason: 'Part "configured by setting its CSpace and VSpace with SetSpace or Configure": N-141 states Configure "installs both roots" and N-148 states SetSpace "installs the roots", with success conditions in N-140 and N-147. Part "then calling WriteRegisters with an initial stack pointer and instruction pointer": N-177 and N-178 state that WriteRegisters selects leading cells and "Each selected cell receives the input word at its index", and N-09 identifies the "initial stack pointer, instruction pointer" fields of the user context. The method names are not checked. The IR does not enforce the order of the two steps, but the sentence describes a usage sequence, not a kernel-enforced order.'
+  - id: S-11
+    evidence: [N-112, N-179]
+    supported: true
+    reason: 'Part "activated by setting resume_target in WriteRegisters to true": N-179 states WriteRegisters "optionally makes the target runnable", the option being the resume request. Part "or by separately calling Resume": N-112 states "With a TCB capability, Resume makes the target runnable". The method and parameter names are not checked.'
+  - id: S-12
+    evidence: [N-112, N-179]
+    supported: true
+    reason: 'Part "both methods place the thread in a runnable state": N-112 "Resume makes the target runnable" and N-179 "The request optionally makes the target runnable" for WriteRegisters with the resume option.'
+  - id: S-13
+    evidence: [N-94, N-113, N-179]
+    supported: true
+    reason: 'Part "in non-MCS configurations the thread is immediately added to the scheduler": N-113 states Resume and Suspend "update readiness, redispatch its core", N-179 states WriteRegisters "updates readiness, redispatches its core", and N-94 states the thread belongs in its core bucket "exactly when runnable and either the build uses non-MCS scheduling or ...". So in a non-MCS build the resumed thread is put in its ready bucket in the same action.'
+  - id: S-14
+    evidence: [N-15, N-32, N-94]
+    supported: true
+    reason: 'Part "in an SMP configuration the thread resumes on the node corresponding to its affinity": N-15 gives each thread "one CPU affinity", N-32 states "A platform affinity number identifies a CPU core", and N-94 states the thread "belongs in its own core’s bucket". The IR does not name an SMP configuration separately; it models any number of cores (N-03 at least one), which covers the SMP case.'
+  - id: S-15
+    evidence: [N-102, N-129, N-131]
+    supported: true
+    reason: 'Part "the default affinity is the node the TCB was created on": N-102 states "The thread inherits the caller’s domain and core", i.e. the core on which the retype that created it ran. The IR applies this default in every configuration, which includes the non-MCS case the sentence restricts itself to. Part "SetAffinity can be used to explicitly set the affinity": N-131 states "A request for another platform core moves the target", with error conditions in N-129. The method name is not checked.'
+  - id: S-16
+    evidence: [N-94, N-112, N-113]
+    supported: true
+    reason: 'Part "Suspend deactivates a thread": N-112 states "Suspend suspends it" and N-113 states it updates readiness and redispatches the core; by N-94 a thread that is not runnable is not in any ready bucket, so the thread stops executing. The IR words this as "suspends" rather than "deactivates", with the same meaning. The method name is not checked.'
+  - id: S-17
+    evidence: [N-112, N-113]
+    supported: true
+    reason: 'Part "suspended threads can later be resumed": N-112 states "With a TCB capability, Resume makes the target runnable", with no restriction on the prior status, so a suspended thread can be made runnable; N-113 completes it with readiness update and success.'
+  - id: S-18
+    evidence: [N-174, N-188]
+    supported: true
+    reason: 'Part "their suspended state can be retrieved with ReadRegisters": N-174 states ReadRegisters "collects the first count fields starting at zero in context order". Part "and CopyRegisters": N-188 states "CopyRegisters copies the selected source fields to corresponding destination fields". Neither requires the source to be running, so a suspended thread can be read. Method names are not checked.'
+  - id: S-19
+    evidence: [N-112, N-140, N-147, N-151, N-185]
+    supported: true
+    reason: 'Part "they can be reconfigured": N-140, N-147 and N-151 give the success cases of Configure, SetSpace and SetIPCBuffer with no requirement on the target status, so a suspended thread can be reconfigured. Part "and reused": N-112 Resume "makes the target runnable". Part "or left suspended indefinitely": no statement makes a suspended thread runnable except an explicit request (N-112, N-179, N-185 "otherwise its status stays as before", N-190), so the thread stays suspended without such a request. Part "if not needed" is background and not checked.'
+  - id: S-20
+    evidence: [N-108, N-109]
+    supported: true
+    reason: 'Part "threads are automatically suspended when the last capability to their TCB is deleted": N-108 states "Deleting the sole capability naming a thread clears the slot ..., suspends the thread, clears its pending fault, removes it from readiness and redispatches its core", and N-109 extends this to "the caller’s own last capability".'
+  - id: S-21
+    evidence: [N-17, N-18, N-115]
+    supported: true
+    reason: 'Part "specific features can be enabled or disabled per TCB with SetFlags": N-115 states SetFlags "updates the target’s flag using flagValue and returns the resulting mask", N-17 states "Bit zero of a thread’s feature mask is seL4_TCBFlag_fpuDisabled" (a per-thread mask), and N-18 states setting it disables and clearing it enables a feature. The method name is not checked.'
+  - id: S-22
+    evidence: [N-18, N-115]
+    supported: true
+    reason: 'Part "FPU access can be disabled for individual threads": N-18 states "Setting it disables Floating Point Unit access for that thread", and N-115 states SetFlags updates the target flag. Parts "if access is not needed" and "to maximise context switching speed" only give the condition of use and the purpose, and are not checked.'
+  - id: S-23
+    evidence: [N-32, N-129]
+    supported: true
+    reason: 'Part "how an affinity value maps to a node is architecture and platform specific": N-32 states "A platform affinity number identifies a CPU core" and N-129 refers to "the platform’s cores", so the IR leaves the mapping of affinity numbers to cores to the platform. The words "core, hart" are names and are not checked.'
+  - id: S-25
+    evidence: [N-33, N-46, N-75, N-91, N-95, N-113, N-155, N-159, N-171]
+    supported: true
+    reason: 'Part "256 priority levels (0 to 255)": N-33 indexes ready buckets by "domain times 256 plus effective priority", N-75 and N-95 search from "priority 255" down "through zero", and priorities stay within 0 to 255 because N-46 starts the initial task at MCP 255 and N-155 rejects any requested value above the authority MCP (N-91 only bounds by the machine word). Part "preemptive scheduler": N-113, N-159 and N-171 redispatch the core whenever readiness, priority or the active domain changes, so a higher-priority ready thread replaces the running one without the running thread yielding.'
+  - id: S-26
+    evidence: [N-15]
+    supported: true
+    reason: 'Part "all threads have an MCP and a priority, the latter being the effective priority": N-15 states each thread has "an effective scheduling priority, a maximum controlled priority (MCP)".'
+  - id: S-27
+    evidence: [N-153, N-154, N-157]
+    supported: true
+    reason: 'Part "when a thread modifies another thread’s priority (including itself) it must provide a thread capability from which to use the MCP": N-153 states "The authority argument is a capability pointer to the thread whose MCP limits the request", N-154 states a missing or non-TCB authority produces seL4_InvalidCapability, and N-157 states "The authority may be the caller" and the target may coincide, which covers modifying itself.'
+  - id: S-28
+    evidence: [N-155, N-156, N-158]
+    supported: true
+    reason: 'Part "threads can only set priorities and MCPs to be less than or equal to the provided thread’s MCP": N-155 states "Each setter can return seL4_RangeError when a requested value exceeds the authority thread’s MCP", N-156 states "SetSchedParams checks both values", and N-158 states success occurs with "each requested value at most the authority’s MCP".'
+  - id: S-29
+    evidence: [N-46]
+    supported: true
+    reason: 'Part "the initial task starts with an MCP and priority equal to the highest priority": N-46 states "The initial task has priority 255, MCP 255", and 255 is the highest of the 256 levels. The name seL4_MaxPrio is not checked.'
+  - id: S-30
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Part "priority and MCP can be set with SetSchedParams, SetPriority and SetMCPriority": N-152 states "SetMCPriority changes the target’s maximum controlled priority, SetPriority changes its effective priority, and SetSchedParams changes both" and N-158 states each setter "applies its requested values".'
+  - id: S-31
+    evidence: [N-75, N-94, N-95, N-172]
+    supported: true
+    reason: 'Part "of threads eligible for scheduling": N-94 puts a thread in a ready bucket exactly when runnable and eligible (non-MCS or MCS-eligible). Part "the highest priority thread in a runnable state is chosen": N-75 states dispatch "checks the supplied domain from the starting priority down through zero, taking the lowest-numbered thread in the first nonempty bucket" and N-95 and N-172 start this search at "priority 255". The IR adds a tie-break by lowest thread number, which the sentence leaves open.'
+  - id: S-32
+    evidence: [N-15]
+    supported: true
+    reason: 'Part "thread priority consists of two values": N-15 gives each thread "an effective scheduling priority, a maximum controlled priority (MCP)". The structure name seL4_PrioProps_t is a name and is not checked.'
+  - id: S-33
+    evidence: [N-15, N-33, N-75]
+    supported: true
+    reason: 'Part "priority is the priority a thread will be scheduled with": N-15 calls it "an effective scheduling priority", N-33 indexes the ready bucket by "effective priority", and N-75 selects threads by that bucket.'
+  - id: S-34
+    evidence: [N-153, N-155, N-157, N-158]
+    supported: true
+    reason: 'Part "MCP is the highest priority a thread can set itself or another thread to": N-153 states the authority is "the thread whose MCP limits the request", N-155 rejects values that exceed "the authority thread’s MCP", N-158 accepts values "at most the authority’s MCP", and N-157 allows the authority and target to be the caller itself.'
+  - id: S-35
+    evidence: [N-222, N-223, N-224, N-225, N-226, N-227]
+    supported: true
+    reason: 'Part "if the thread causes an exception, the kernel creates an IPC message with the relevant details": N-224 states "The endpoint receives that label and the restart PC followed by the fault details from the thread", N-226 and N-227 state the same for unknown-syscall and user-exception faults. Part "and sends this to the thread’s exception-handler endpoint": N-222 requires "a nonzero handler CPtr naming an endpoint", and N-223 and N-225 make the thread await the reply.'
+  - id: S-38
+    evidence: [N-13, N-88, N-148]
+    supported: true
+    reason: 'Part "with SetSpace a capability address for the exception handler can be associated with a thread": N-148 states SetSpace "installs the roots and handler pointer", N-13 states "A thread keeps the fault-handler CPtr in its configured CSpace", and N-88 states the handler pointer "denotes an address in the target’s new CSpace". The method name is not checked.'
+  - id: S-39
+    evidence: [N-14, N-218]
+    supported: true
+    reason: 'Part "for threads without an exception handler, a null capability can be used": N-14 states "Address zero denotes a null handler, as does a nonzero address that resolves to a null capability", and N-218 treats such a handler as having no handler (the thread is paused).'
+  - id: S-40
+    evidence: [N-218, N-220, N-222]
+    supported: true
+    reason: 'Part "before raising an exception the handler capability is validated": N-218 checks for a null handler, N-220 checks that the handler pointer has a CSpace, is present, and resolves to "an endpoint capability with write and at least one of grant and grantReply", and N-222 delivers the fault only with such a usable handler.'
+  - id: S-41
+    evidence: [N-220, N-222]
+    supported: true
+    reason: 'Part "the exception endpoint must have Write and either Grant or GrantReply rights": N-222 delivers only through "a capability with write and either grant or grantReply", and N-220 suspends the thread when the handler is "not an endpoint capability with write and at least one of grant and grantReply".'
+  - id: S-42
+    evidence: [N-228, N-229]
+    supported: true
+    reason: 'Part "replying to the exception message restarts the thread": N-228 and N-229 state a reply to a thread awaiting a fault reply "clears its pending fault, makes it runnable, updates its readiness and redispatches its core".'
+  - id: S-43
+    evidence: [N-229, N-230, N-231]
+    supported: true
+    reason: 'Part "for certain exception types": N-229 limits register updates to threads "awaiting an unknown-syscall or user-exception reply". Part "the contents of the reply message may be used to set the registers of the thread being restarted": N-230 states "matching target fields receive sanitized words from the supplied prefix" and N-231 gives the prefix length.'
+  - id: S-45
+    evidence: [N-222, N-225]
+    supported: true
+    reason: 'Part "the standard exception handler is used when a fault is triggered by a thread": N-222 and N-225 deliver capability, VM, unknown-syscall and user-exception faults to the configured handler endpoint. Part "which cannot be recovered without action by another thread" characterises the kind of fault and gives background; it states nothing more about data or behavior and is not checked. The name "standard exception handler" is not checked.'
+  - id: S-46
+    evidence: [N-213, N-216, N-217, N-223, N-228]
+    supported: true
+    reason: 'This is an example. Part "a thread raises a fault due to an unmapped virtual memory page": N-213 raises seL4_Fault_VMFault "when its VSpace lacks the faulting virtual page". Part "the thread cannot make any more progress until the page is mapped": N-223 makes the thread await a reply and leave readiness; after a reply (N-228) the thread is runnable again, but an access to the still-unmapped page raises the same fault by N-213, so progress requires MapPage, which N-216 and N-217 provide by creating the mapping.'
+  - id: S-47
+    evidence: [N-14, N-15, N-218, N-219]
+    supported: true
+    reason: 'Part "a fault that would trigger the standard exception handler while it is set to a null capability": N-218 applies when "its configured handler address is zero or when a nonzero handler address resolves ... to a slot containing a null capability" (null handler per N-14). Part "the kernel will pause the thread": N-218 "A non-null fault pauses a runnable thread" and N-15 lists paused as a status. Part "it will not run again": N-219 "removes the thread from readiness", and no statement makes a paused thread runnable on its own; only an explicit request by another thread (such as Resume) can, which agrees with S-48 that recovery needs action by another thread.'
+  - id: S-48
+    evidence: []
+    supported: true
+    reason: 'The whole sentence gives the reason for the behavior in S-47 ("This is because ...") and states nothing additional about data or behavior, so no part is checked.'
+  - id: S-50
+    evidence: [N-174, N-177, N-178, N-181]
+    supported: true
+    reason: 'Part "registers can be read with ReadRegisters": N-174 states it "collects the first count fields starting at zero in context order". Part "and written with WriteRegisters": N-177 and N-178 state the selected cells receive input words, and N-181 writes the sanitized word to the register cell. Method names are not checked.'
+  - id: S-51
+    evidence: [N-08, N-57, N-58, N-61, N-181]
+    supported: true
+    reason: 'Part "for some registers, the kernel silently masks certain bits off and forces them to certain values": N-08 states the profile gives for each field "the bits to preserve from input and the bits to force to one", N-58 states "Each result bit is one if its force bit is set or both its input and keep bits are set", N-61 applies these masks, and N-181 writes "the architecture-sanitized input word"; no error is reported for masked bits, so the masking is silent. Parts "to ensure they cannot be maliciously set ..." and "to respect values the architecture specifications have mandated" are purpose and are not checked.'
+  - id: S-52
+    evidence: [N-42, N-92, N-196]
+    supported: true
+    reason: 'Part "register contents are transferred via the IPC buffer": N-42 states "A successful register read returns its context words through the caller’s IPC buffer", N-196 returns the assembled words "through the caller’s IPC buffer", and N-92 requires a caller IPC buffer frame for ReadRegisters, WriteRegisters and CopyRegisters, which covers the incoming register words for writes.'
+  - id: S-53
+    evidence: [N-16, N-200, N-211, N-212, N-213]
+    supported: true
+    reason: 'Part "a thread’s actions may result in a fault": N-16 states a thread "can record one pending fault label", and N-200, N-211, N-212 and N-213 raise capability, unknown-syscall, user-exception and VM faults from the actions of the thread.'
+  - id: S-54
+    evidence: [N-222, N-224, N-225]
+    supported: true
+    reason: 'Part "faults are delivered to the thread’s exception handler": N-222 and N-225 use the handler CPtr of the thread, and N-224 states "The endpoint receives that label and the restart PC followed by the fault details". Part "so that it can take the appropriate action" is purpose and is not checked.'
+  - id: S-55
+    evidence: [N-39, N-40, N-224, N-227]
+    supported: true
+    reason: 'Part "the fault type is specified in the message label": N-224 states the endpoint "receives that label" and N-227 delivers with "its fault label". Part "one of CapFault, VMFault, UnknownSyscall, UserException, NullFault": N-39 lists exactly "seL4_Fault_CapFault, seL4_Fault_VMFault, seL4_Fault_UnknownSyscall, seL4_Fault_UserException and seL4_Fault_NullFault". Part "NullFault indicating no fault occurred and this is a normal IPC message": N-40 states "An ordinary IPC uses seL4_Fault_NullFault".'
+  - id: S-56
+    evidence: [N-223, N-224, N-227, N-228]
+    supported: true
+    reason: 'Part "faults are delivered so as to imitate a Call from the faulting thread": a Call sends a message and blocks for a reply; N-223 states "The thread awaits a reply" after the fault is sent, N-224 and N-227 deliver it with the thread as sender, and N-228 resumes it when the reply arrives.'
+  - id: S-57
+    evidence: [N-220, N-222]
+    supported: true
+    reason: 'Part "to send a fault message the fault endpoint must have Write and either Grant or GrantReply permissions": N-222 sends only "through a capability with write and either grant or grantReply", and N-220 handles the other case. Part "This means" links to S-56 and is not separately checked.'
+  - id: S-58
+    evidence: [N-220, N-221]
+    supported: true
+    reason: 'Part "if this is not the case, the thread is suspended": N-220 states "A non-null fault suspends a runnable thread if ... resolves to a non-null capability that is not an endpoint capability with write and at least one of grant and grantReply", and N-221 clears the fault and removes it from readiness. The name "double fault" is a name and is not checked; the qualifier "generally" is matched since N-218 handles the null-handler case differently (pause).'
+  - id: S-59
+    evidence: [N-200, N-201, N-202, N-206]
+    supported: true
+    reason: 'Part "capability faults may occur in two places": N-200 and N-206 raise capability faults for failed lookup on send-type operations, and N-200, N-201 and N-202 raise them for receive-type operations, giving the same two places listed in S-60 and S-62.'
+  - id: S-60
+    evidence: [N-199, N-200, N-205, N-206]
+    supported: true
+    reason: 'Part "a capability fault occurs when lookup of a capability referenced by Call or Send failed": N-200 states that for a missing CSpace, an absent invoked slot or an invoked null capability "every other IPC operation raises a capability fault", and N-206 states "A call or send instead raises a capability fault with the failing extra address". Part "NBSend calls on invalid capabilities silently fail": N-199 and N-205 state these cases "cause a nonblocking send to be ignored". System call names are not checked.'
+  - id: S-61
+    evidence: [N-198, N-200, N-204, N-206]
+    supported: true
+    reason: 'Part "the capability on which the fault occurred may be the invoked capability": N-200 reports "the invoked CPtr". Part "or an extra capability passed in the caps field in the IPC buffer": N-198 looks up "the ordered extra capability pointers", N-204 checks them "in IPC-buffer order", and N-206 reports "the failing extra address".'
+  - id: S-62
+    evidence: [N-199, N-200, N-201, N-202]
+    supported: true
+    reason: 'Part "Recv or NBRecv called on a capability that does not exist": N-199 and N-200 raise a capability fault for "a missing CSpace, an absent invoked slot and an invoked null capability" for every operation other than nonblocking send, including receive. Part "is not an endpoint or notification capability": N-201 "a non-null capability other than an endpoint or notification capability raises a capability fault". Part "or does not have receive permissions": N-202 "An endpoint or notification capability lacking read raises the same fault"; the IR words receive permission as read.'
+  - id: S-63
+    evidence: [N-228]
+    supported: true
+    reason: 'Part "replying to the fault IPC will restart the faulting thread": N-228 states a reply "to a thread awaiting a capability or VM fault reply clears its pending fault, makes it runnable".'
+  - id: S-65
+    evidence: [N-222, N-224]
+    supported: true
+    reason: 'Part "address at which to restart execution" in the capability fault message: N-222 uses "the restart instruction pointer in the thread’s register bank" for a capability fault and N-224 places "the restart PC" first, before the fault details. The IPC buffer location name seL4_CapFault_IP is a name and is not checked; its position as the first word matches.'
+  - id: S-66
+    evidence: [N-200, N-206, N-224]
+    supported: true
+    reason: 'Part "capability address": N-200 puts "the invoked CPtr" first among the details and N-206 puts "the failing extra address" first; N-224 places these details after the restart PC. The name seL4_CapFault_Addr is not checked.'
+  - id: S-67
+    evidence: [N-200, N-201, N-202, N-206]
+    supported: true
+    reason: 'Part "in receive phase, 1 if the fault happened during a receive system call, 0 otherwise": N-200 gives "a receive-phase word of one for receive or nonblocking receive and zero otherwise", N-201 and N-202 use one for receive, and N-206 uses zero for call or send. The name seL4_CapFault_InRecvPhase is not checked.'
+  - id: S-68
+    evidence: [N-200, N-201, N-202, N-206]
+    supported: true
+    reason: 'Part "lookup failure description": N-200 gives "a final detail word of one", N-201 gives final word two, N-202 gives final word three, and N-206 gives final word one, each describing the kind of lookup failure. The reference to Section 3.4 and the name seL4_CapFault_LookupFailureType are background or names and are not checked.'
+  - id: S-69
+    evidence: [N-210, N-211]
+    supported: true
+    reason: 'Part "occurs when a thread executes a system call with a syscall number unknown to seL4": N-210 states "An executed system call with an implemented number is recognized" and N-211 states "Any other number raises seL4_Fault_UnknownSyscall".'
+  - id: S-70
+    evidence: [N-09, N-225, N-226]
+    supported: true
+    reason: 'Part "the register set of the faulting thread is passed to the thread’s exception handler": N-09 gives a "register order for unknown-syscall" faults, N-225 sends the fault to the usable handler, and N-226 states "the thread’s words are collected in that order and delivered before the supplied details". Part "so that it may, for example, emulate the system call if a thread is being virtualised" is purpose and is not checked.'
+  - id: S-71
+    evidence: [N-229, N-230, N-231]
+    supported: false
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply "to a thread awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 states "matching target fields receive sanitized words from the supplied prefix", with length from N-231. Part "and/or": the sentence allows the register set to be modified without the thread being restarted (with S-72 making restart depend on a zero label), but N-229 makes the thread runnable on "A reply with any tag label", so no statement supports a reply that modifies registers without restarting the thread. This alternative is stated differently.'
+  - id: S-72
+    evidence: [N-229]
+    supported: true
+    reason: 'Part "if the reply has a label of zero, the thread will be restarted": N-229 states a reply "with any tag label" to a thread awaiting an unknown-syscall reply "makes it runnable", which includes a label of zero. The IR does not make restart depend on the label; the resulting difference for non-zero labels is recorded under S-71.'
+  - id: S-73
+    evidence: [N-230, N-231]
+    supported: true
+    reason: 'Part "if the message length is non-zero, the faulting thread’s register set will be updated": N-230 states "matching target fields receive sanitized words from the supplied prefix" and N-231 states "The prefix length is the smallest of the profile order length, declared reply length and number of supplied words", so a non-zero declared length with supplied words updates registers. The IR also requires the words to be present, which a non-zero length implies.'
+  - id: S-74
+    evidence: [N-231]
+    supported: true
+    reason: 'Part "the number of registers updated is controlled with the length field of the message tag": N-231 makes the number "the smallest of the profile order length, declared reply length and number of supplied words", so the declared reply length controls the count, bounded by the profile order and the words supplied.'
+  - id: S-75
+    evidence: [N-212]
+    supported: true
+    reason: 'Part "user exceptions are used to deliver architecture-defined exceptions": N-212 states "A user exception with machine-word details raises seL4_Fault_UserException, preserving the architecture exception words in their supplied order".'
+  - id: S-76
+    evidence: [N-229, N-230, N-231]
+    supported: false
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply to a thread "awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 and N-231 update matching fields from the reply prefix. Part "and/or": the sentence allows the register set to be modified without restarting the thread (restart depending on a zero label per S-77), but N-229 makes the thread runnable for "A reply with any tag label", so no statement supports modifying registers without restarting. This alternative is stated differently.'
+  - id: S-77
+    evidence: [N-229]
+    supported: true
+    reason: 'Part "if the reply has a label of zero, the thread will be restarted": N-229 states a reply "with any tag label" to a thread awaiting a user-exception reply "makes it runnable", which includes label zero. The IR does not make restart depend on the label; the difference for non-zero labels is recorded under S-76.'
+  - id: S-78
+    evidence: [N-230, N-231]
+    supported: true
+    reason: 'Part "if the message length is non-zero, the register set will be updated": N-230 states "matching target fields receive sanitized words from the supplied prefix" in the user-exception register order, and N-231 bounds the prefix by the "declared reply length", so a non-zero length with supplied words updates registers.'
+  - id: S-79
+    evidence: [N-231]
+    supported: true
+    reason: 'Part "the number of registers updated is controlled with the length field of the message tag": N-231 states the prefix length is the smallest of "the profile order length, declared reply length and number of supplied words".'
+  - id: S-80
+    evidence: [N-213]
+    supported: true
+    reason: 'Part "the thread caused a page fault" (VM fault): N-213 states "A hardware-reported page fault ... raises seL4_Fault_VMFault" for the issuing thread.'
+  - id: S-81
+    evidence: [N-228]
+    supported: true
+    reason: 'Part "replying to the fault IPC will restart the thread": N-228 states a reply to a thread "awaiting a capability or VM fault reply clears its pending fault, makes it runnable".'
+  - id: S-83
+    evidence: [N-222, N-224]
+    supported: true
+    reason: 'Part "program counter to restart execution at": N-222 uses "the restart instruction pointer in the thread’s register bank" for a VM fault and N-224 places "the restart PC" first. The name seL4_VMFault_IP is not checked.'
+  - id: S-84
+    evidence: [N-215, N-224]
+    supported: true
+    reason: 'Part "address that caused the fault": N-215 states "The fault details are the virtual byte address, ...", delivered after the restart PC by N-224. The name seL4_VMFault_Addr is not checked.'
+  - id: S-85
+    evidence: [N-215]
+    supported: true
+    reason: 'Part "instruction fault, 1 if the fault was caused by an instruction fetch": N-215 gives "one for an instruction fetch or zero otherwise". The name seL4_VMFault_PrefetchFault is not checked.'
+  - id: S-86
+    evidence: [N-213, N-215]
+    supported: true
+    reason: 'Part "fault status register, information about the cause of the fault, architecture dependent": N-215 includes "the fault-status word" and N-213 takes it as "a fault-status word fitting the machine width" reported by hardware, so its content is supplied by the architecture. The name seL4_VMFault_FSR is not checked.'
+  - id: S-87
+    evidence: []
+    supported: true
+    reason: 'The whole sentence gives the purpose of domains ("used to isolate independent subsystems, so as to limit information flow") and states nothing about data or behavior, so no part is checked.'
+  - id: S-88
+    evidence: [N-36, N-164, N-165, N-167, N-168, N-169, N-170, N-171]
+    supported: true
+    reason: 'Part "the kernel switches between domains according to a schedule": N-36 states each entry "specifies the active domain and a duration in timer ticks" and N-170 and N-171 select the next entry and make it active. Part "time-triggered": N-169 "A timer tick subtracts one from a countdown" and N-170 switches "With one tick remaining". Part "dynamically configurable": N-164, N-165, N-167 and N-168 let ScheduleConfigure and ScheduleSetStart change entries and the start at run time.'
+  - id: S-89
+    evidence: [N-04, N-47]
+    supported: true
+    reason: 'Part "domain support is enabled by setting the number of domains greater than the default of one at compile time": N-04 records "the number of domains" and N-47 states the kernel starts with "a positive domain count (one by default)"; no statement changes the count after start, so it is fixed at build time. The name KernelNumDomains is not checked.'
+  - id: S-90
+    evidence: [N-04, N-47, N-164, N-167]
+    supported: true
+    reason: 'Part "the maximum number of domain schedule entries is fixed": N-04 records "the schedule capacity", N-47 starts the kernel with "a positive schedule capacity", and no statement changes it; N-164 and N-167 require indices "below schedule capacity", so capacity is the maximum number of entries. The name KernelNumDomainSchedules is not checked.'
+  - id: S-91
+    evidence: [N-15, N-33, N-95, N-163, N-166, N-171, N-172]
+    supported: true
+    reason: 'Part "a thread belongs to exactly one domain": N-15 "Each thread has one security domain". Part "will only run when that domain is active": N-33 indexes ready buckets by domain, N-95 and N-172 select the running thread "for the active domain", and redispatch follows each domain change (N-171 all cores redispatch on a switch, N-166 on reconfiguring the active entry, N-163 on moving a thread).'
+  - id: S-92
+    evidence: [N-163]
+    supported: true
+    reason: 'Part "the method changes the domain of a thread": N-163 states SetDomain "moves the named thread into that domain". The method name seL4_DomainSet_Set() is not checked.'
+  - id: S-93
+    evidence: [N-162]
+    supported: true
+    reason: 'Part "the caller must possess a Domain cap and the thread’s TCB cap": N-162 states "SetDomain uses a domain capability and a TCB capability in the caller’s space".'
+  - id: S-94
+    evidence: [N-46]
+    supported: true
+    reason: 'Part "the initial thread starts with a Domain cap": N-46 states the initial task has "a domain capability in its CSpace". The reference to Section 9.2 is background.'
+  - id: S-95
+    evidence: [N-164, N-165, N-167, N-168]
+    supported: true
+    reason: 'Part "the domain schedule is configured with ScheduleConfigure and ScheduleSetStart": N-164 and N-165 state ScheduleConfigure "updates the domain and duration of an existing entry or creates and records a new one", and N-167 and N-168 state ScheduleSetStart selects an entry and "makes that index both the cycle start and the active entry". Method names are not checked.'
+  - id: S-96
+    evidence: [N-20, N-21, N-127]
+    supported: true
+    reason: 'Part "binds a notification object to a TCB": N-127 states BindNotification "associates the thread and notification in both directions", and N-20 and N-21 describe the binding held by both.'
+  - id: S-97
+    evidence: [N-87, N-122, N-127]
+    supported: true
+    reason: 'Type seL4_TCB and name _service are names and are not checked. Part "capability to the TCB which is being operated on": N-87 states "the service slot is in the caller’s CSpace", N-122 rejects a non-TCB service, and N-127 binds "the thread" named by the TCB capability.'
+  - id: S-98
+    evidence: [N-123, N-127]
+    supported: true
+    reason: 'Type seL4_CPtr and name notification are not checked. Part "notification to bind": N-123 checks the supplied slot is "a notification capability with read access" and N-127 binds the thread to that notification.'
+  - id: S-99
+    evidence: [N-41, N-127]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-41 states "An invocation result reports success" as one result, and N-127 states BindNotification "reports success". The IR names the success result rather than its numeric code 0; the meaning is the same.'
+  - id: S-100
+    evidence: [N-41, N-122, N-123, N-125, N-126]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists the non-success results seL4_InvalidCapability, seL4_IllegalOperation, seL4_RangeError and seL4_AlignmentError, and N-122, N-123, N-125 and N-126 return such errors for BindNotification. Numeric codes are not given in the IR, but each error is a result distinct from success.'
+  - id: S-103
+    evidence: [N-123, N-124, N-125, N-126]
+    supported: true
+    reason: 'Part "IllegalOperation when the notification is a CPtr to a capability of the wrong type": N-123 "if the supplied slot is not a notification capability". Part "or _service ... is already bound": N-125 "when the target TCB is already bound". Part "or notification is already bound": N-126 "a notification capability whose notification already has an owner". Part "or notification does not have Read rights": N-123 requires "read access" and N-126 covers rights that "lack read". The reference to Section 3.1.4 is background.'
+  - id: S-104
+    evidence: [N-122]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is a CPtr to a capability of the wrong type": N-122 states "BindNotification returns seL4_InvalidCapability for a non-TCB service".'
+  - id: S-105
+    evidence: [N-140, N-141, N-142, N-143]
+    supported: true
+    reason: 'Part "set the parameters of a TCB": N-141 states Configure "installs both roots, the supplied handler pointer, frame and virtual buffer address together", N-142 and N-143 set the guard and VSpace data, and N-140 gives the success conditions.'
+  - id: S-106
+    evidence: [N-87, N-133, N-140]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB which is being operated on": N-87 puts the service slot in the caller’s CSpace, N-133 rejects a non-TCB service, and N-140 configures the target named by "a TCB capability".'
+  - id: S-107
+    evidence: [N-13, N-88, N-141, N-222, N-224]
+    supported: true
+    reason: 'Type and name are not checked. Part "CPtr to the endpoint which receives IPCs when this thread faults": N-141 installs "the supplied handler pointer", and N-222 and N-224 deliver fault IPCs to the endpoint it names. Part "this capability is in the CSpace of the thread being configured": N-88 states "the fault-handler pointer supplied to Configure or SetSpace denotes an address in the target’s new CSpace" and N-13 keeps it "in its configured CSpace".'
+  - id: S-108
+    evidence: [N-134, N-140, N-141]
+    supported: true
+    reason: 'Type and name are not checked. Part "the new CSpace root": N-140 requires "a CNode capability to a root" and N-141 "installs both roots"; N-134 rejects a non-CNode capability.'
+  - id: S-109
+    evidence: [N-12, N-64, N-65, N-142]
+    supported: true
+    reason: 'Type and name are not checked. Part "optionally set the guard and guard size of the new root CNode": N-65 interprets root data as "the guard length" and "the guard value", and N-142 states "Nonzero CSpace root data replace the old guard data". Part "if set to zero, this parameter has no effect": N-142 "zero preserves them" and N-64 "guardValid accepts zero root data". N-12 stores the "effective CSpace guard encoding".'
+  - id: S-110
+    evidence: [N-136, N-140, N-141]
+    supported: true
+    reason: 'Type and name are not checked. Part "the new VSpace root": N-140 requires "a VSpace capability to an ASID-assigned root" and N-141 "installs both roots"; N-136 rejects a wrong kind.'
+  - id: S-111
+    evidence: [N-143]
+    supported: true
+    reason: 'Type and name are not checked. Part "has no effect on x86 or ARM processors": N-143 states "RISC-V uses the supplied VSpace data and other architectures preserve the existing data", and x86 and ARM are among the other architectures (N-05).'
+  - id: S-112
+    evidence: [N-67, N-138, N-140, N-141]
+    supported: true
+    reason: 'Type and name are not checked. Part "location of the IPC buffer": N-141 installs the "virtual buffer address". Part "must be aligned to seL4_IPCBufferSizeBits": N-67 requires "the address to be a multiple of the IPC buffer size" (two raised to the size bits) and N-138 rejects "a buffer address failing alignment". Part "may not cross a page boundary": N-67 requires "the offset within the page plus the buffer size to be at most the page size" and N-138 rejects "crossing a page".'
+  - id: S-113
+    evidence: [N-138, N-140, N-141]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to a page containing the IPC buffer": N-140 requires "a frame capability to a non-device frame", N-141 installs the "frame", and N-138 rejects a wrong kind.'
+  - id: S-114
+    evidence: [N-41, N-140]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-41 has a success result and N-140 states "Configure succeeds" under the valid conditions. The IR names the success result rather than the numeric code 0.'
+  - id: S-115
+    evidence: [N-41, N-133, N-134, N-136, N-138]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists the error results distinct from success, and N-133, N-134, N-136 and N-138 return seL4_InvalidCapability or seL4_IllegalOperation for Configure failures.'
+  - id: S-118
+    evidence: [N-133, N-134, N-136, N-138]
+    supported: true
+    reason: 'Part "bufferFrame, cspace_root or vspace_root is of the wrong type": N-134 "the proposed CSpace capability is not a CNode capability", N-136 "the proposed VSpace capability has the wrong kind", N-138 "a buffer capability of the wrong kind"; N-133 also covers the slots being absent. Part "vspace_root is not assigned to an ASID pool": N-136 "its VSpace root lacks an ASID pool assignment". Part "cspace_root_data is invalid": N-134 "the supplied data fail guardValid". Part "buffer is not aligned": N-138 "a buffer address failing alignment". Part "bufferFrame is retyped from a device untyped": N-138 "a frame derived from device untyped memory". All with seL4_IllegalOperation.'
+  - id: S-119
+    evidence: [N-133]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-133 "Configure can return seL4_InvalidCapability for a non-TCB service".'
+  - id: S-120
+    evidence: [N-188]
+    supported: true
+    reason: 'Part "copy the registers from one thread to another": N-188 states "CopyRegisters copies the selected source fields to corresponding destination fields".'
+  - id: S-121
+    evidence: [N-182, N-188]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on, the destination TCB": N-182 rejects a service of the wrong kind, and N-188 copies into the "destination fields" of the thread named by the service TCB capability.'
+  - id: S-122
+    evidence: [N-182, N-188]
+    supported: true
+    reason: 'Type and name are not checked. Part "cap to the source TCB": N-182 rejects the request "if the source CPtr is absent from the caller’s CSpace, or if the source slot does not hold a TCB capability", and N-188 copies "the selected source fields".'
+  - id: S-123
+    evidence: [N-185, N-190]
+    supported: true
+    reason: 'Type and name are not checked. Part "the invocation should also suspend the source thread": N-190 "It suspends the source if requested" and N-185 for the same-thread case "a requested source suspension suspends it".'
+  - id: S-124
+    evidence: [N-185, N-190]
+    supported: true
+    reason: 'Type and name are not checked. Part "the invocation should also resume the destination thread": N-190 "resumes the destination if requested" and N-185 "A requested target resume makes it runnable".'
+  - id: S-125
+    evidence: [N-09, N-189]
+    supported: true
+    reason: 'Type and name are not checked. Part "frame registers should be transferred": N-189 "The frame option selects profile frame indices", with frame-register fields identified by N-09.'
+  - id: S-126
+    evidence: [N-189]
+    supported: true
+    reason: 'Type and name are not checked. Part "integer registers should be transferred": N-189 "the integer option selects the other indices".'
+  - id: S-127
+    evidence: [N-05, N-92]
+    supported: true
+    reason: 'Type and name are not checked. Part "architecture dependent flags with no meaning on x86, ARM and RISC-V": N-92 only requires "architecture flags below 256" for CopyRegisters, and no statement gives them any effect on the architectures the IR models (N-05: x86_64, x86_32, arm, riscv).'
+  - id: S-128
+    evidence: [N-41, N-186, N-190]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-186 and N-190 state CopyRegisters "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-129
+    evidence: [N-41, N-182]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results distinct from success, and N-182 returns seL4_InvalidCapability for CopyRegisters.'
+  - id: S-131
+    evidence: [N-09, N-189]
+    supported: true
+    reason: 'Part "frame registers and integer registers partition the registers": N-09 identifies "the frame-register fields" and N-189 states "The frame option selects profile frame indices and the integer option selects the other indices", so integer registers are those that are not frame registers. Part "frame registers are those read, modified or preserved by a system call" defines what the term means; the IR fixes the set in the machine profile instead of stating this criterion. This defining description gives background for the name "frame registers" and is not checked.'
+  - id: S-134
+    evidence: [N-182, N-183]
+    supported: true
+    reason: 'Part "InvalidCapability when _service or source is of the wrong type": N-182 "if the service has the wrong kind, ... or if the source slot does not hold a TCB capability", and N-183 "A wrong-kind slot used for both service and source also qualifies".'
+  - id: S-135
+    evidence: [N-42, N-174]
+    supported: true
+    reason: 'Part "read a thread’s registers into the first count fields of a given user context": N-174 "collects the first count fields starting at zero in context order" and N-42 returns "its context words through the caller’s IPC buffer". The type name seL4_UserContext is not checked.'
+  - id: S-136
+    evidence: [N-173, N-174]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-173 rejects a non-TCB service and N-174 reads the target named by it.'
+  - id: S-137
+    evidence: [N-174]
+    supported: true
+    reason: 'Type and name are not checked. Part "the invocation should also suspend the source thread": N-174 "it optionally suspends the source".'
+  - id: S-138
+    evidence: [N-05, N-92]
+    supported: true
+    reason: 'Type and name are not checked. Part "architecture dependent flags with no meaning on x86, ARM and RISC-V": N-92 only requires "architecture flags below 256" for ReadRegisters and no statement gives them an effect on any modelled architecture (N-05).'
+  - id: S-139
+    evidence: [N-173, N-174]
+    supported: true
+    reason: 'Type and name are not checked. Part "the number of registers to read": N-174 collects "the first count fields" and N-173 bounds the count.'
+  - id: S-140
+    evidence: [N-42, N-174]
+    supported: true
+    reason: 'Type and name are not checked. Part "the structure to read the registers into": N-174 collects the fields "in context order" and N-42 returns "its context words through the caller’s IPC buffer", which is the user context the caller receives.'
+  - id: S-141
+    evidence: [N-41, N-196]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-196 returns the words "with success through the caller’s IPC buffer" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-142
+    evidence: [N-41, N-173]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results distinct from success and N-173 returns them for ReadRegisters.'
+  - id: S-145
+    evidence: [N-173]
+    supported: true
+    reason: 'Part "IllegalOperation when _service is the current thread’s TCB": N-173 "seL4_IllegalOperation for reading the caller’s own TCB".'
+  - id: S-146
+    evidence: [N-173]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-173 "seL4_InvalidCapability for a non-TCB service".'
+  - id: S-147
+    evidence: [N-173]
+    supported: true
+    reason: 'Part "RangeError when count requested too few or too many registers": N-173 "seL4_RangeError for a count outside one through the profile’s keep-mask count".'
+  - id: S-148
+    evidence: [N-112]
+    supported: true
+    reason: 'Part "resume a thread": N-112 "Resume makes the target runnable".'
+  - id: S-149
+    evidence: [N-111, N-112]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-111 rejects "a service other than a TCB capability" and N-112 acts "With a TCB capability" on its target.'
+  - id: S-150
+    evidence: [N-41, N-113]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-113 Resume "report success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-151
+    evidence: [N-41, N-111]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-111 returns seL4_InvalidCapability for Resume.'
+  - id: S-154
+    evidence: [N-111]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-111 "Resume and Suspend return seL4_InvalidCapability for a service other than a TCB capability".'
+  - id: S-155
+    evidence: [N-130, N-131]
+    supported: true
+    reason: 'Part "change a thread’s current CPU in a multicore machine": N-131 "A request for another platform core moves the target, removes its readiness on the old core, updates its readiness on the new core and redispatches both", and N-130 covers the current core.'
+  - id: S-156
+    evidence: [N-129, N-131]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-129 rejects a non-TCB service and N-131 moves its target.'
+  - id: S-157
+    evidence: [N-32, N-131]
+    supported: true
+    reason: 'Type and name are not checked. Part "the thread’s new CPU to run": N-32 "A platform affinity number identifies a CPU core" and N-131 moves the target to that core.'
+  - id: S-158
+    evidence: [N-41, N-130, N-131]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-130 "A valid request naming the target’s current core succeeds", N-131 covers moving, and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-159
+    evidence: [N-41, N-129]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-129 returns them for SetAffinity.'
+  - id: S-162
+    evidence: [N-129]
+    supported: true
+    reason: 'Part "IllegalOperation when affinity is not a valid CPU number": N-129 "seL4_IllegalOperation for an affinity outside the platform’s cores".'
+  - id: S-163
+    evidence: [N-129]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-129 "SetAffinity can return seL4_InvalidCapability for a non-TCB service".'
+  - id: S-164
+    evidence: [N-17, N-115]
+    supported: true
+    reason: 'Part "set or clear feature flags of the target TCB": N-115 "it updates the target’s flag using flagValue" from the clear and set masks, and N-17 names the flag. The name seL4_TCBFlag is not checked.'
+  - id: S-165
+    evidence: [N-114, N-115]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-114 rejects a non-TCB service and N-115 updates its target.'
+  - id: S-166
+    evidence: [N-63, N-115]
+    supported: true
+    reason: 'Type and name are not checked. Part "bitwise OR’d set of flags to clear": N-115 takes a "machine-word clear ... mask" and N-63 clears the flag "when the clear mask selects bit zero".'
+  - id: S-167
+    evidence: [N-62, N-115]
+    supported: true
+    reason: 'Type and name are not checked. Part "bitwise OR’d set of flags to set": N-115 takes a "set mask" and N-62 sets the flag "when bit zero of the set mask is one".'
+  - id: S-168
+    evidence: [N-43, N-115]
+    supported: true
+    reason: 'Part "the resulting TCB flags value is returned in the first message register": N-115 "returns the resulting mask" and N-43 "A flag update returns the supported mask in message register zero"; message register zero is the first message register.'
+  - id: S-169
+    evidence: [N-102]
+    supported: true
+    reason: 'Part "a newly created TCB has all flags cleared": N-102 states the new thread "starts with zero ... flags".'
+  - id: S-170
+    evidence: [N-17, N-19]
+    supported: true
+    reason: 'Part "the only flag supported is fpuDisabled": N-17 "Bit zero of a thread’s feature mask is seL4_TCBFlag_fpuDisabled" and N-19 "All other flag bits are zero".'
+  - id: S-171
+    evidence: [N-62, N-116]
+    supported: true
+    reason: 'Part "flags are cleared and then set; when both cleared and set, the flag is set": N-62 "flagValue returns one when bit zero of the set mask is one" regardless of the clear mask, and N-116 "Setting the FPU-disable bit takes precedence over clearing it".'
+  - id: S-172
+    evidence: [N-19, N-62, N-63]
+    supported: true
+    reason: 'Part "unknown flags are ignored": N-62 and N-63 consult only bit zero of the set and clear masks, and N-19 keeps "All other flag bits" at zero, so other bits in the masks have no effect.'
+  - id: S-173
+    evidence: [N-63, N-115]
+    supported: true
+    reason: 'Part "use zero for both clear and set to retrieve the current flags value": with both masks zero, N-63 returns zero when FPU access "was already enabled" and "one in the remaining case", i.e. the current value is kept, and N-115 "returns the resulting mask", which is then the current value.'
+  - id: S-174
+    evidence: [N-114]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-114 "SetFlags returns seL4_InvalidCapability for a non-TCB service".'
+  - id: S-175
+    evidence: [N-151]
+    supported: true
+    reason: 'Part "set a thread’s IPC buffer": N-151 "SetIPCBuffer installs the frame and address".'
+  - id: S-176
+    evidence: [N-149, N-151]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-149 rejects a non-TCB service and N-151 acts on the target "With a TCB capability".'
+  - id: S-177
+    evidence: [N-67, N-149, N-151]
+    supported: true
+    reason: 'Type and name are not checked. Part "location of the IPC buffer": N-151 installs the "address". Part "must be aligned": N-67 requires "a multiple of the IPC buffer size" and N-149 returns seL4_AlignmentError "for an improperly aligned buffer". Part "may not cross a page boundary": N-67 requires the buffer to fit within the page and N-149 returns an error for "a buffer crossing a page".'
+  - id: S-178
+    evidence: [N-149, N-151]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to a page containing the IPC buffer": N-151 requires "a frame capability to a non-device frame" and installs the frame; N-149 rejects a wrong kind.'
+  - id: S-179
+    evidence: [N-41, N-151]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-151 "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-180
+    evidence: [N-41, N-149]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-149 returns them for SetIPCBuffer.'
+  - id: S-183
+    evidence: [N-149]
+    supported: true
+    reason: 'Part "AlignmentError when the buffer is not aligned": N-149 "seL4_AlignmentError for an improperly aligned buffer or a buffer crossing a page".'
+  - id: S-184
+    evidence: [N-149, N-150]
+    supported: true
+    reason: 'Part "IllegalOperation when bufferFrame is of the wrong type": N-149 "seL4_IllegalOperation for ... a slot of the wrong capability kind", with N-150 also covering the service slot. Part "or bufferFrame is retyped from a device untyped": N-149 "a frame derived from device memory". N-149 also adds an absent frame slot. The reference to Section 2.4 is background.'
+  - id: S-185
+    evidence: [N-149]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-149 "SetIPCBuffer can return seL4_InvalidCapability for a non-TCB service".'
+  - id: S-186
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Part "change a thread’s maximum controlled priority": N-152 "SetMCPriority changes the target’s maximum controlled priority" and N-158 applies it.'
+  - id: S-187
+    evidence: [N-154, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-154 rejects "a non-TCB service" and N-158 applies values with "TCB service" capabilities.'
+  - id: S-188
+    evidence: [N-153, N-154]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB to use the MCP from when setting the MCP": N-153 "The authority argument is a capability pointer to the thread whose MCP limits the request", with N-154 rejecting a missing or non-TCB authority.'
+  - id: S-189
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "the thread’s new maximum controlled priority": N-152 and N-158 set the target MCP to the requested value.'
+  - id: S-190
+    evidence: [N-41, N-158]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-158 "each setter applies its requested values and reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-191
+    evidence: [N-41, N-154, N-155]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-154 and N-155 return them for SetMCPriority.'
+  - id: S-194
+    evidence: [N-154]
+    supported: true
+    reason: 'Part "InvalidCapability when _service or authority is of the wrong type": N-154 "a non-TCB service, a missing authority slot or a non-TCB authority capability can produce seL4_InvalidCapability".'
+  - id: S-195
+    evidence: [N-155]
+    supported: true
+    reason: 'Part "RangeError when mcp is greater than the MCP of authority": N-155 "Each setter can return seL4_RangeError when a requested value exceeds the authority thread’s MCP".'
+  - id: S-196
+    evidence: [N-152, N-158, N-159]
+    supported: true
+    reason: 'Part "change a thread’s priority": N-152 "SetPriority changes its effective priority", N-158 applies it and N-159 updates readiness and redispatches.'
+  - id: S-197
+    evidence: [N-154, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-154 rejects a non-TCB service and N-158 applies values with TCB service capabilities.'
+  - id: S-198
+    evidence: [N-153, N-154]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB to use the MCP from when setting the priority": N-153 "the thread whose MCP limits the request", with N-154 rejecting a missing or non-TCB authority.'
+  - id: S-199
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "the thread’s new priority": N-152 and N-158 set the effective priority to the requested value.'
+  - id: S-200
+    evidence: [N-41, N-158]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-158 "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-201
+    evidence: [N-41, N-154, N-155]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-154 and N-155 return them for SetPriority.'
+  - id: S-204
+    evidence: [N-154]
+    supported: true
+    reason: 'Part "InvalidCapability when _service or authority is of the wrong type": N-154 "a non-TCB service, a missing authority slot or a non-TCB authority capability can produce seL4_InvalidCapability".'
+  - id: S-205
+    evidence: [N-155]
+    supported: true
+    reason: 'Part "RangeError when the priority is greater than the MCP of authority": N-155 "Each setter can return seL4_RangeError when a requested value exceeds the authority thread’s MCP".'
+  - id: S-206
+    evidence: [N-152, N-158, N-159]
+    supported: true
+    reason: 'Part "change a thread’s priority and maximum controlled priority": N-152 "SetSchedParams changes both", N-158 applies the values and N-159 updates readiness and redispatches.'
+  - id: S-207
+    evidence: [N-154, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-154 rejects a non-TCB service and N-158 applies values with TCB service capabilities.'
+  - id: S-208
+    evidence: [N-153, N-154]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB to use the MCP from when setting the priority and MCP": N-153 "the thread whose MCP limits the request", with N-154 rejecting a missing or non-TCB authority.'
+  - id: S-209
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "the thread’s new maximum controlled priority": N-152 and N-158 set the MCP to the requested value.'
+  - id: S-210
+    evidence: [N-152, N-158]
+    supported: true
+    reason: 'Type and name are not checked. Part "the thread’s new priority": N-152 and N-158 set the effective priority to the requested value.'
+  - id: S-211
+    evidence: [N-41, N-158]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-158 "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-212
+    evidence: [N-41, N-154, N-155]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-154 and N-155 return them for SetSchedParams.'
+  - id: S-215
+    evidence: [N-154]
+    supported: true
+    reason: 'Part "InvalidCapability when _service or authority is of the wrong type": N-154 states this "For all three operations", including SetSchedParams.'
+  - id: S-216
+    evidence: [N-155, N-156]
+    supported: true
+    reason: 'Part "RangeError when mcp is greater than the MCP of authority, or priority is greater than the MCP of authority": N-155 "Each setter can return seL4_RangeError when a requested value exceeds the authority thread’s MCP" and N-156 "SetSchedParams checks both values".'
+  - id: S-217
+    evidence: [N-148]
+    supported: true
+    reason: 'Part "set the fault endpoint, CSpace and VSpace of a thread": N-148 states SetSpace "installs the roots and handler pointer".'
+  - id: S-218
+    evidence: [N-144, N-147]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-144 rejects a non-TCB service and N-147 succeeds "with a TCB capability".'
+  - id: S-219
+    evidence: [N-13, N-88, N-148, N-222]
+    supported: true
+    reason: 'Type and name are not checked. Part "CPtr to the endpoint which receives IPCs when this thread faults": N-148 installs the "handler pointer" and N-222 delivers faults to the endpoint it names. Part "in the CSpace of the thread being configured": N-88 "the fault-handler pointer supplied to Configure or SetSpace denotes an address in the target’s new CSpace" and N-13.'
+  - id: S-220
+    evidence: [N-145, N-147, N-148]
+    supported: true
+    reason: 'Type and name are not checked. Part "the new CSpace root": N-147 requires "a CNode capability to a root" and N-148 installs the roots; N-145 rejects a wrong kind.'
+  - id: S-221
+    evidence: [N-64, N-65, N-148]
+    supported: true
+    reason: 'Type and name are not checked. Part "optionally set the guard and guard size of the new root CNode": N-65 interprets the data as guard length and value and N-148 "replaces the guard data if the supplied data are nonzero". Part "if zero, no effect": N-148 replaces only for nonzero data and N-64 accepts zero.'
+  - id: S-222
+    evidence: [N-145, N-147, N-148]
+    supported: true
+    reason: 'Type and name are not checked. Part "the new VSpace root": N-147 requires "a VSpace capability to an ASID-assigned root" and N-148 installs the roots; N-145 rejects a wrong kind.'
+  - id: S-223
+    evidence: [N-148]
+    supported: true
+    reason: 'Type and name are not checked. Part "has no effect on x86 or ARM processors": N-148 "updates VSpace data from the supplied word only on RISC-V".'
+  - id: S-224
+    evidence: [N-41, N-147]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-147 "SetSpace succeeds" under the valid conditions and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-225
+    evidence: [N-41, N-144, N-145]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-144 and N-145 return them for SetSpace.'
+  - id: S-228
+    evidence: [N-144, N-145, N-146]
+    supported: true
+    reason: 'Part "cspace_root or vspace_root is of the wrong type": N-145 "a CSpace slot of the wrong capability kind" and "a VSpace slot of the wrong capability kind" (N-144 also covers absent slots). Part "vspace_root is not assigned to an ASID pool": N-145 "a VSpace root without an ASID pool assignment". Part "cspace_root_data is invalid": N-145 "invalid guard data for a CNode capability’s root radix". All with seL4_IllegalOperation; N-146 extends them to the service slot.'
+  - id: S-229
+    evidence: [N-144]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-144 "SetSpace can return seL4_InvalidCapability for a non-TCB service".'
+  - id: S-230
+    evidence: [N-118]
+    supported: true
+    reason: 'Part "set the TLS base of the target TCB": N-118 "it writes the sanitized value to that field" (the TLSBase field in the target register bank).'
+  - id: S-231
+    evidence: [N-117, N-118]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-117 rejects a non-TCB service and N-118 acts "With a TCB capability" on the target.'
+  - id: S-232
+    evidence: [N-118]
+    supported: true
+    reason: 'Type and name are not checked. Part "the TLS base to set": N-118 takes "a TLSBase value fitting one word" and writes it.'
+  - id: S-233
+    evidence: [N-41, N-118]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-118 "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-234
+    evidence: [N-41, N-117]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-117 returns seL4_InvalidCapability for SetTLSBase.'
+  - id: S-236
+    evidence: [N-09, N-118]
+    supported: true
+    reason: 'Part "an invocation for setting the TLS base address": N-118 writes the value to the "TLSBase field", which N-09 identifies in the user context.'
+  - id: S-237
+    evidence: [N-118]
+    supported: true
+    reason: 'Part "across all platforms the TLSBase register is mutable like the general purpose registers": N-118 writes the TLSBase field for the caller or another thread with no architecture restriction, so it is writable on every modelled platform. Parts "This ensures ..." and "even on platforms where modification is a privileged operation" give the purpose and background and are not checked.'
+  - id: S-238
+    evidence: [N-60, N-61, N-118, N-181]
+    supported: true
+    reason: 'Part "the value is subject to the same architecture-specific sanitisation as WriteRegisters": N-118 "writes the sanitized value", and N-181 states WriteRegisters stores "the architecture-sanitized input word"; both use sanitize as defined in N-60 and N-61.'
+  - id: S-239
+    evidence: [N-60]
+    supported: true
+    reason: 'Part "on x86_64 non-canonical addresses are replaced by 0": N-60 "sanitize returns zero for an x86_64 TLSBase input from 2^47 inclusive to 2^64 − 2^47 exclusive", which is exactly the range of non-canonical 48-bit addresses.'
+  - id: S-240
+    evidence: [N-117]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-117 "SetTLSBase returns seL4_InvalidCapability for a non-TCB service".'
+  - id: S-241
+    evidence: [N-112]
+    supported: true
+    reason: 'Part "suspend a thread": N-112 "Suspend suspends it".'
+  - id: S-242
+    evidence: [N-111, N-112]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-111 rejects a non-TCB service and N-112 acts "With a TCB capability" on the target.'
+  - id: S-243
+    evidence: [N-41, N-113]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-113 Suspend "report success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-244
+    evidence: [N-41, N-111]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-111 returns seL4_InvalidCapability for Suspend.'
+  - id: S-247
+    evidence: [N-111]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-111 "Resume and Suspend return seL4_InvalidCapability for a service other than a TCB capability".'
+  - id: S-248
+    evidence: [N-120]
+    supported: true
+    reason: 'Part "unbinds any notification object from a TCB": N-120 "A TCB linked to a notification that names it as owner loses the association on both sides".'
+  - id: S-249
+    evidence: [N-119, N-120]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-119 rejects a non-TCB service and N-120 unbinds the TCB.'
+  - id: S-250
+    evidence: [N-41, N-120]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-120 "the request succeeds" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-251
+    evidence: [N-41, N-119]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-119 returns them for UnbindNotification.'
+  - id: S-254
+    evidence: [N-119]
+    supported: true
+    reason: 'Part "IllegalOperation when _service is not bound to a notification": N-119 "seL4_IllegalOperation for a TCB with no bound notification".'
+  - id: S-255
+    evidence: [N-119]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-119 "UnbindNotification returns seL4_InvalidCapability for a non-TCB service".'
+  - id: S-256
+    evidence: [N-177, N-178, N-181]
+    supported: true
+    reason: 'Part "set a thread’s registers to the first count fields of a given user context": N-177 "a positive count within both the profile and input lengths selects the leading cells", N-178 "Each selected cell receives the input word at its index for sanitization", and N-181 stores it. The type name seL4_UserContext is not checked.'
+  - id: S-257
+    evidence: [N-176, N-177]
+    supported: true
+    reason: 'Type and name are not checked. Part "capability to the TCB being operated on": N-176 rejects a non-TCB service and N-177 writes the target named by it.'
+  - id: S-258
+    evidence: [N-179]
+    supported: true
+    reason: 'Type and name are not checked. Part "the invocation should also resume the destination thread": N-179 "The request optionally makes the target runnable".'
+  - id: S-259
+    evidence: [N-05, N-92]
+    supported: true
+    reason: 'Type and name are not checked. Part "architecture dependent flags with no meaning on x86, ARM and RISC-V": N-92 only requires "architecture flags below 256" for WriteRegisters and no statement gives them an effect on any modelled architecture (N-05).'
+  - id: S-260
+    evidence: [N-177]
+    supported: true
+    reason: 'Type and name are not checked. Part "the number of registers to be set": N-177 "a positive count within both the profile and input lengths selects the leading cells".'
+  - id: S-261
+    evidence: [N-93, N-178]
+    supported: true
+    reason: 'Type and name are not checked. Part "data structure containing the new register values": N-178 "Each selected cell receives the input word at its index" and N-93 requires "every supplied register word to fit the machine word width".'
+  - id: S-262
+    evidence: [N-41, N-179]
+    supported: true
+    reason: 'Part "a return value of 0 indicates success": N-179 "reports success" and N-41 has the success result. The IR names success rather than the numeric code 0.'
+  - id: S-263
+    evidence: [N-41, N-176]
+    supported: true
+    reason: 'Part "a non-zero value indicates that an error occurred": N-41 lists error results and N-176 returns them for WriteRegisters.'
+  - id: S-266
+    evidence: [N-176]
+    supported: true
+    reason: 'Part "IllegalOperation when _service is the current thread’s TCB": N-176 "seL4_IllegalOperation for writing the caller’s own TCB".'
+  - id: S-267
+    evidence: [N-176]
+    supported: true
+    reason: 'Part "InvalidCapability when _service is of the wrong type": N-176 "WriteRegisters can return seL4_InvalidCapability for a non-TCB service".'

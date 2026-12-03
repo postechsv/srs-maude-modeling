@@ -1,0 +1,131 @@
+omod RULES-BindNotification is
+  protecting CLASSES .
+
+  vars serviceKind suppliedKind : CapabilityKind .
+  vars callerBuffer oldBinding oldOwner : MaybeOid .
+  vars caller notificationObject service serviceSpace targetThread : Oid .
+  var spaceSlots : OidSet .
+  var accessRights : RightSet .
+
+  crl [RULE-26] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-27] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : spaceSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), (not contains(spaceSlots, capabilitySlot(slotSpace(service), notification:Nat))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-28] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | kind : suppliedKind, rights : accessRights >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), ((suppliedKind =/= notificationCap) or (not contains(accessRights, read))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-29] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : serviceKind, rights : accessRights >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), ((serviceKind =/= notificationCap) or (not contains(accessRights, read))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (service == capabilitySlot(slotSpace(service), notification:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-30] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : oldBinding >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+     < caller : TCB | >
+   if (contains(errors(false, (oldBinding =/= noOid), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-31] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | notification : oldBinding, cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+   if ((contains(errors(false, (oldBinding =/= noOid), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-32] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | kind : notificationCap, resource : notificationObject, rights : accessRights >
+     < notificationObject : Resource | kind : notification, boundThread : oldOwner >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | >
+     < notificationObject : Resource | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), ((oldOwner =/= noOid) or (not contains(accessRights, read))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-33] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : notificationCap, resource : notificationObject, rights : accessRights >
+     < notificationObject : Resource | kind : notification, boundThread : oldOwner >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < notificationObject : Resource | >
+     < caller : TCB | >
+   if ((contains(errors((notificationCap =/= tcbCap), ((oldOwner =/= noOid) or (not contains(accessRights, read))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (service == capabilitySlot(slotSpace(service), notification:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-34] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | kind : notificationCap, resource : notificationObject, rights : accessRights >
+     < targetThread : TCB | notification : oldBinding >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < notificationObject : Resource | kind : notification, boundThread : oldOwner >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | >
+     < targetThread : TCB | notification : notificationObject >
+     < caller : TCB | >
+     < notificationObject : Resource | boundThread : targetThread >
+   if ((errors(false, (((oldBinding =/= noOid) or (oldOwner =/= noOid)) or (not contains(accessRights, read))), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-35] :
+     BindNotification(service, caller, notification:Nat)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | kind : notificationCap, resource : notificationObject, rights : accessRights >
+     < targetThread : TCB | notification : oldBinding, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < notificationObject : Resource | kind : notification, boundThread : oldOwner >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, notification:Nat) : CapabilitySlot | >
+     < targetThread : TCB | notification : notificationObject >
+     < notificationObject : Resource | boundThread : targetThread >
+   if (((errors(false, (((oldBinding =/= noOid) or (oldOwner =/= noOid)) or (not contains(accessRights, read))), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

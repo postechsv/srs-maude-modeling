@@ -1,0 +1,45 @@
+---
+version: v1
+failed_step: 06
+rerun: A
+pass: false
+findings:
+  - id: S-22
+    evidence: [N-09, N-69]
+    reason: 'Part 1 "it can be disabled for individual threads": N-09 per-TCB "supported feature flags" and N-69 "SetFlags ... applies the machine-word clear and set masks to the old low flag bit" give a per-thread flag that can be set. Part 2 "access to the Floating Point Unit ... can be disabled": no statement mentions the Floating Point Unit or states that any flag bit removes a thread''s access to it; the IR only stores the bit (N-38 "flagValue sets bit zero") without any effect on FPU access. The clause "to maximise context switching speed" is purpose and is not checked. Part 2 is not supported.'
+    source: ir
+---
+version: v2
+failed_step: 04
+rerun: A
+pass: false
+conflicts:
+  - report_id: DEC-STATIC-14
+    srs: [S-42]
+    reason: 'The decision restarts a thread after an unknown-syscall or user-exception reply only when the reply label is zero, and leaves the thread suspended after it consumes a reply with a nonzero label. S-42 states without condition that replying to the exception message restarts the thread. Under this decision a reply with a nonzero label does not restart the faulting thread, so S-42 is false.'
+  - report_id: DEC-DYNAMIC-09
+    srs: [S-42]
+    reason: 'The decision says that for faults other than capability and VM faults, a reply restarts the thread only on label zero, and a reply with a nonzero label consumes the fault and suspends the thread. S-42 states without condition that replying to the exception message restarts the thread. Under this decision an unknown-syscall or user-exception reply with a nonzero label leaves the thread suspended, so S-42 is false.'
+---
+version: v3
+failed_step: 04
+rerun: A
+pass: false
+conflicts:
+  - report_id: DEC-DYNAMIC-09
+    srs: [S-47, S-39]
+    reason: 'The decision pauses a faulting thread only when its handler address is zero and suspends it for any other resolution failure. Under DEC-STATIC-03 a slot at a nonzero address can hold a null capability, and S-39 allows a thread without an exception handler to use a null capability. A thread whose handler CPtr is nonzero but names a null-capability slot is therefore set to a null capability, yet on a standard fault it enters the suspended state instead of the paused state. This makes S-47 false, which requires the kernel to pause a thread that faults while its handler is set to a null capability.'
+---
+version: v4
+failed_step: 06
+rerun: A
+pass: false
+findings:
+  - id: S-71
+    evidence: [N-229, N-230, N-231]
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply "to a thread awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 states "matching target fields receive sanitized words from the supplied prefix", with length from N-231. Part "and/or": the sentence allows the register set to be modified without the thread being restarted (with S-72 making restart depend on a zero label), but N-229 makes the thread runnable on "A reply with any tag label", so no statement supports a reply that modifies registers without restarting the thread. This alternative is stated differently.'
+    source: ir
+  - id: S-76
+    evidence: [N-229, N-230, N-231]
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply to a thread "awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 and N-231 update matching fields from the reply prefix. Part "and/or": the sentence allows the register set to be modified without restarting the thread (restart depending on a zero label per S-77), but N-229 makes the thread runnable for "A reply with any tag label", so no statement supports modifying registers without restarting. This alternative is stated differently.'
+    source: ir

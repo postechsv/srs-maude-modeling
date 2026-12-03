@@ -1,0 +1,691 @@
+sentences:
+  - id: S-01
+    section: "Chapter 6 Threads and Execution > 6.1 Threads"
+    text: "seL4 provides threads to represent an execution context."
+  - id: S-02
+    section: "Chapter 6 Threads and Execution > 6.1 Threads"
+    text: "Without MCS, processor time is also represented by the thread abstraction."
+  - id: S-03
+    section: "Chapter 6 Threads and Execution > 6.1 Threads"
+    text: "A thread is represented in seL4 by its thread control block object (TCB)."
+  - id: S-04
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.1 Thread control blocks"
+    text: "Each TCB has an associated CSpace (see Chapter 3) and VSpace (see Chapter 7) which may be shared with other threads."
+  - id: S-05
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.1 Thread control blocks"
+    text: "A TCB may also have an IPC buffer (see Chapter 4), which is used to pass extra arguments during IPC or kernel object invocation that do not fit in the architecture-defined message registers."
+  - id: S-06
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.1 Thread control blocks"
+    text: "While it is not compulsory that a thread has an IPC buffer, it will not be able to perform most kernel invocations, as they require cap transfer."
+  - id: S-07
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.1 Thread control blocks"
+    text: "Each thread belongs to exactly one security domain (see Section 6.3)."
+  - id: S-08
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "Like other objects, TCBs are created with the seL4_Untyped_Retype() method (see Section 2.4)."
+  - id: S-09
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "A newly created thread is initially inactive."
+  - id: S-10
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "It is configured by setting its CSpace and VSpace with the seL4_TCB_SetSpace() or seL4_TCB_Configure() methods and then calling seL4_TCB_WriteRegisters() with an initial stack pointer and instruction pointer."
+  - id: S-11
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "The thread can then be activated either by setting the resume_target parameter in the seL4_TCB_WriteRegisters() invocation to true or by separately calling the seL4_TCB_Resume() method."
+  - id: S-12
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "Both of these methods place the thread in a runnable state."
+  - id: S-13
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "In non-MCS configurations of the kernel, this will result in the thread immediately being added to the scheduler."
+  - id: S-14
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "In a SMP configuration of the kernel, the thread will resume on the node corresponding to the affinity of the thread."
+  - id: S-15
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.2 Thread Creation"
+    text: "For non-MCS configurations, the default thread affinity is the node the thread’s TCB object was created on, and seL4_TCB_SetAffinity() can be used to explicitly set the affinity."
+  - id: S-16
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.3 Thread Deactivation"
+    text: "The seL4_TCB_Suspend() method deactivates a thread."
+  - id: S-17
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.3 Thread Deactivation"
+    text: "Suspended threads can later be resumed."
+  - id: S-18
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.3 Thread Deactivation"
+    text: "Their suspended state can be retrieved with the seL4_TCB_ReadRegisters() and seL4_TCB_CopyRegisters() methods."
+  - id: S-19
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.3 Thread Deactivation"
+    text: "They can also be reconfigured and reused or left suspended indefinitely if not needed."
+  - id: S-20
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.3 Thread Deactivation"
+    text: "Threads will be automatically suspended when the last capability to their TCB is deleted."
+  - id: S-21
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.4 Thread Feature Flags"
+    text: "Specific features can be enabled or disabled on a per TCB basis with seL4_TCB_SetFlags()."
+  - id: S-22
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.4 Thread Feature Flags"
+    text: "If access to the Floating Point Unit is not needed, it can be disabled for individual threads to maximise context switching speed."
+  - id: S-23
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.5 Affinity"
+    text: "It is architecture and platform specific, how an affinity value maps to a specific node (core, hart) on a specific platform."
+  - id: S-25
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "seL4 uses a preemptive scheduler with 256 priority levels (0 — 255)."
+  - id: S-26
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "All threads have a maximum controlled priority (MCP) and a priority, the latter being the effective priority of the thread."
+  - id: S-27
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "When a thread modifies another thread’s priority (including itself) it must provide a thread capability from which to use the MCP from."
+  - id: S-28
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Threads can only set priorities and MCPs to be less than or equal to the provided thread’s MCP."
+  - id: S-29
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "The initial task starts with an MCP and priority as the highest priority in the system (seL4_MaxPrio)."
+  - id: S-30
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Thread priority and MCP can be set with seL4_TCB_SetSchedParams() and seL4_TCB_SetPriority(), seL4_TCB_SetMCPriority() methods."
+  - id: S-31
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Of threads eligible for scheduling, the highest priority thread in a runnable state is chosen."
+  - id: S-32
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Thread priority (structure seL4_PrioProps_t) consists of two values as follows:"
+  - id: S-33
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Priority the priority a thread will be scheduled with."
+  - id: S-34
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.6 Scheduling"
+    text: "Maximum controlled priority (MCP) the highest priority a thread can set itself or another thread to."
+  - id: S-35
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "If the thread causes an exception, the kernel creates an IPC message with the relevant details and sends this to the thread’s exception-handler endpoint."
+  - id: S-38
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "With the seL4_TCB_SetSpace() method, a capability address for the exception handler can be associated with a thread."
+  - id: S-39
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "For threads without an exception handler, a null capability can be used."
+  - id: S-40
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "Before raising an exception the handler capability is validated."
+  - id: S-41
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "The exception endpoint must have Write and either Grant or GrantReply rights."
+  - id: S-42
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "Replying to the exception message restarts the thread."
+  - id: S-43
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions"
+    text: "For certain exception types, the contents of the reply message may be used to set the values in the registers of the thread being restarted."
+  - id: S-45
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions > 6.1.13.1 Standard Exceptions"
+    text: "The standard exception handler is used when a fault is triggered by a thread which cannot be recovered without action by another thread."
+  - id: S-46
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions > 6.1.13.1 Standard Exceptions"
+    text: "For example, if a thread raises a fault due to an unmapped virtual memory page, the thread cannot make any more progress until the page is mapped."
+  - id: S-47
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions > 6.1.13.1 Standard Exceptions"
+    text: "If a thread experiences a fault that would trigger the standard exception handler while it is set to a null capability, the kernel will pause the thread and it will not run again."
+  - id: S-48
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.13 Exceptions > 6.1.13.1 Standard Exceptions"
+    text: "This is because without action by another thread, standard exceptions cannot be recovered from."
+  - id: S-50
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.14 Message Layout of the Read-/Write-Registers Methods"
+    text: "The registers of a thread can be read and written with the seL4_TCB_ReadRegisters() and seL4_TCB_WriteRegisters() methods."
+  - id: S-51
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.14 Message Layout of the Read-/Write-Registers Methods"
+    text: "For some registers, the kernel will silently mask certain bits or ranges of bits off, and force them to contain certain values to ensure that they cannot be maliciously set to values that would compromise the running system, or to respect values that the architecture specifications have mandated to be certain values."
+  - id: S-52
+    section: "Chapter 6 Threads and Execution > 6.1 Threads > 6.1.14 Message Layout of the Read-/Write-Registers Methods"
+    text: "The register contents are transferred via the IPC buffer."
+  - id: S-53
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "A thread’s actions may result in a fault."
+  - id: S-54
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "Faults are delivered to the thread’s exception handler so that it can take the appropriate action."
+  - id: S-55
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "The fault type is specified in the message label and is one of:\n• seL4_Fault_CapFault\n• seL4_Fault_VMFault\n• seL4_Fault_UnknownSyscall\n• seL4_Fault_UserException\n• seL4_Fault_NullFault (indicating no fault occurred and this is a normal IPC message)"
+  - id: S-56
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "Faults are delivered in such a way as to imitate a Call from the faulting thread."
+  - id: S-57
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "This means that to send a fault message the fault endpoint must have Write and either Grant or GrantReply permissions."
+  - id: S-58
+    section: "Chapter 6 Threads and Execution > 6.2 Faults"
+    text: "If this is not the case, a double fault happens (generally the thread is simply suspended)."
+  - id: S-59
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Capability faults may occur in two places."
+  - id: S-60
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Firstly, a capability fault can occur when lookup of a capability referenced by a seL4_Call() or seL4_Send() system call failed (seL4_NBSend() calls on invalid capabilities silently fail)."
+  - id: S-61
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "In this case, the capability on which the fault occurred may be the capability being invoked or an extra capability passed in the caps field in the IPC buffer."
+  - id: S-62
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Secondly, a capability fault can occur when seL4_Recv() or seL4_NBRecv() is called on a capability that does not exist, is not an endpoint or notification capability or does not have receive permissions."
+  - id: S-63
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Replying to the fault IPC will restart the faulting thread."
+  - id: S-65
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Meaning: Address at which to restart execution | IPC buffer location: seL4_CapFault_IP"
+  - id: S-66
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Meaning: Capability address | IPC buffer location: seL4_CapFault_Addr"
+  - id: S-67
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Meaning: In receive phase (1 if the fault happened during a receive system call, 0 otherwise) | IPC buffer location: seL4_CapFault_InRecvPhase"
+  - id: S-68
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.1 Capability Faults"
+    text: "Meaning: Lookup failure description. As described in Section 3.4 | IPC buffer location: seL4_CapFault_LookupFailureType"
+  - id: S-69
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "This fault occurs when a thread executes a system call with a syscall number that is unknown to seL4."
+  - id: S-70
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "The register set of the faulting thread is passed to the thread’s exception handler so that it may, for example, emulate the system call if a thread is being virtualised."
+  - id: S-71
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "Replying to the fault IPC allows the thread to be restarted and/or the thread’s register set to be modified."
+  - id: S-72
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "If the reply has a label of zero, the thread will be restarted."
+  - id: S-73
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "Additionally, if the message length is non-zero, the faulting thread’s register set will be updated."
+  - id: S-74
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.2 Unknown Syscall"
+    text: "In this case, the number of registers updated is controlled with the length field of the message tag."
+  - id: S-75
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.3 User Exception"
+    text: "User exceptions are used to deliver architecture-defined exceptions."
+  - id: S-76
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.3 User Exception"
+    text: "Replying to the fault IPC allows the thread to be restarted and/or the thread’s register set to be modified."
+  - id: S-77
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.3 User Exception"
+    text: "If the reply has a label of zero, the thread will be restarted."
+  - id: S-78
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.3 User Exception"
+    text: "Additionally, if the message length is non-zero, the faulting thread’s register set will be updated."
+  - id: S-79
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.3 User Exception"
+    text: "In this case, the number of registers updated is controlled with the length field of the message tag."
+  - id: S-80
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "The thread caused a page fault."
+  - id: S-81
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "Replying to the fault IPC will restart the thread."
+  - id: S-83
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "Meaning: Program counter to restart execution at. | IPC buffer location: seL4_VMFault_IP"
+  - id: S-84
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "Meaning: Address that caused the fault. | IPC buffer location: seL4_VMFault_Addr"
+  - id: S-85
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "Meaning: Instruction fault (1 if the fault was caused by an instruction fetch). | IPC buffer location: seL4_VMFault_PrefetchFault"
+  - id: S-86
+    section: "Chapter 6 Threads and Execution > 6.2 Faults > 6.2.7 VM Fault"
+    text: "Meaning: Fault status register (FSR). Contains information about the cause of the fault. Architecture dependent. | IPC buffer location: seL4_VMFault_FSR"
+  - id: S-87
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "Domains are used to isolate independent subsystems, so as to limit information flow between them."
+  - id: S-88
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The kernel switches between domains according to a dynamically configurable, time-triggered schedule."
+  - id: S-89
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "Domain support is enabled by setting KernelNumDomains to a value greater than the default of one at compile time."
+  - id: S-90
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The maximum number of domain schedule entries is fixed and equal to KernelNumDomainSchedules."
+  - id: S-91
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "A thread belongs to exactly one domain, and will only run when that domain is active."
+  - id: S-92
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The seL4_DomainSet_Set() method changes the domain of a thread."
+  - id: S-93
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The caller must possess a Domain cap and the thread’s TCB cap."
+  - id: S-94
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The initial thread starts with a Domain cap (see Section 9.2)."
+  - id: S-95
+    section: "Chapter 6 Threads and Execution > 6.3 Domains"
+    text: "The domain schedule is configured with seL4_DomainSet_ScheduleConfigure() and seL4_DomainSet_ScheduleSetStart()."
+  - id: S-96
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Binds a notification object to a TCB"
+  - id: S-97
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-98
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Type: seL4_CPtr | Name: notification | Description: Notification to bind."
+  - id: S-99
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-100
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-103
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: The notification is a CPtr to a capability of the wrong type. Or, _service or notification is already bound. Or, notification does not have Read rights to the Notification (see Section 3.1.4)."
+  - id: S-104
+    section: "10.3.7 seL4_TCB > 10.3.7.1 Bind Notification"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-105
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Set the parameters of a TCB"
+  - id: S-106
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-107
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_Word | Name: fault_ep | Description: CPtr to the endpoint which receives IPCs when this thread faults. This capability is in the CSpace of the thread being configured."
+  - id: S-108
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_CNode | Name: cspace_root | Description: The new CSpace root."
+  - id: S-109
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_Word | Name: cspace_root_data | Description: Optionally set the guard and guard size of the new root CNode. If set to zero, this parameter has no effect."
+  - id: S-110
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_CPtr | Name: vspace_root | Description: The new VSpace root."
+  - id: S-111
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_Word | Name: vspace_root_data | Description: Has no effect on x86 or ARM processors."
+  - id: S-112
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_Word | Name: buffer | Description: Location of the thread’s IPC buffer. Must be aligned to seL4_IPCBufferSizeBits. The IPC buffer may not cross a page boundary."
+  - id: S-113
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Type: seL4_CPtr | Name: bufferFrame | Description: Capability to a page containing the thread’s IPC buffer."
+  - id: S-114
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-115
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-118
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: The bufferFrame, cspace_root, or vspace_root is a CPtr to a capability of the wrong type. Or, vspace_root is not assigned to an ASID pool. Or, cspace_root_data is invalid. Or, buffer is not aligned. Or, bufferFrame is retyped from a device untyped (see Section 2.4)."
+  - id: S-119
+    section: "10.3.7 seL4_TCB > 10.3.7.3 Configure"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-120
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Copy the registers from one thread to another"
+  - id: S-121
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on. This is the destination TCB."
+  - id: S-122
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_TCB | Name: source | Description: Cap to the source TCB."
+  - id: S-123
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_Bool | Name: suspend_source | Description: The invocation should also suspend the source thread."
+  - id: S-124
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_Bool | Name: resume_target | Description: The invocation should also resume the destination thread."
+  - id: S-125
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_Bool | Name: transfer_frame | Description: Frame registers should be transferred."
+  - id: S-126
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_Bool | Name: transfer_integer | Description: Integer registers should be transferred."
+  - id: S-127
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Type: seL4_Uint8 | Name: arch_flags | Description: Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V."
+  - id: S-128
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-129
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-131
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Description: In the context of this function, frame registers are those that are read, modified or preserved by a system call and integer registers are those that are not."
+  - id: S-134
+    section: "10.3.7 seL4_TCB > 10.3.7.4 Copy Registers"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service or source is a CPtr to a capability of the wrong type."
+  - id: S-135
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Read a thread’s registers into the first count fields of a given seL4_UserContext"
+  - id: S-136
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-137
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Type: seL4_Bool | Name: suspend_source | Description: The invocation should also suspend the source thread."
+  - id: S-138
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Type: seL4_Uint8 | Name: arch_flags | Description: Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V."
+  - id: S-139
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Type: seL4_Word | Name: count | Description: The number of registers to read."
+  - id: S-140
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Type: seL4_UserContext * | Name: regs | Description: The structure to read the registers into."
+  - id: S-141
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-142
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-145
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB."
+  - id: S-146
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-147
+    section: "10.3.7 seL4_TCB > 10.3.7.6 Read Registers"
+    text: "Error Code: seL4_RangeError | Possible Cause: The count requested too few or too many registers."
+  - id: S-148
+    section: "10.3.7 seL4_TCB > 10.3.7.7 Resume"
+    text: "Resume a thread"
+  - id: S-149
+    section: "10.3.7 seL4_TCB > 10.3.7.7 Resume"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-150
+    section: "10.3.7 seL4_TCB > 10.3.7.7 Resume"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-151
+    section: "10.3.7 seL4_TCB > 10.3.7.7 Resume"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-154
+    section: "10.3.7 seL4_TCB > 10.3.7.7 Resume"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-155
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Change a thread’s current CPU in multicore machine"
+  - id: S-156
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-157
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Type: seL4_Word | Name: affinity | Description: The thread’s new CPU to run."
+  - id: S-158
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-159
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-162
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: affinity is not a valid CPU number."
+  - id: S-163
+    section: "10.3.7 seL4_TCB > 10.3.7.9 Set CPU Affinity"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-164
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Set or clear seL4_TCBFlag feature flags of the target TCB."
+  - id: S-165
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-166
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Type: seL4_Word | Name: clear | Description: Bitwise OR’d set of seL4_TCBFlag to clear."
+  - id: S-167
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Type: seL4_Word | Name: set | Description: Bitwise OR’d set of seL4_TCBFlag to set."
+  - id: S-168
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Return value: The resulting TCB flags value is returned in the first message register."
+  - id: S-169
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Description: A newly created TCB has all flags cleared."
+  - id: S-170
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Currently the only flag supported is seL4_TCBFlag_fpuDisabled."
+  - id: S-171
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "The flags are cleared and set in the given order, i.e. when a flag is both cleared and set, it will be set."
+  - id: S-172
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Unknown flags are ignored."
+  - id: S-173
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Use zero for both clear and set to retrieve the current flags value."
+  - id: S-174
+    section: "10.3.7 seL4_TCB > 10.3.7.10 Set Feature Flags"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-175
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Set a thread’s IPC buffer"
+  - id: S-176
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-177
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Type: seL4_Word | Name: buffer | Description: Location of the thread’s IPC buffer. Must be aligned to seL4_IPCBufferSizeBits. The IPC buffer may not cross a page boundary."
+  - id: S-178
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Type: seL4_CPtr | Name: bufferFrame | Description: Capability to a page containing the thread’s IPC buffer."
+  - id: S-179
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-180
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-183
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Error Code: seL4_AlignmentError | Possible Cause: The buffer is not aligned."
+  - id: S-184
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: The bufferFrame is a CPtr to a capability of the wrong type. Or, bufferFrame is retyped from a device untyped (see Section 2.4)."
+  - id: S-185
+    section: "10.3.7 seL4_TCB > 10.3.7.11 Set IPC Buffer"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-186
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Change a thread’s maximum controlled priority"
+  - id: S-187
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-188
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Type: seL4_TCB | Name: authority | Description: Capability to the TCB to use the MCP from when setting the MCP."
+  - id: S-189
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Type: seL4_Word | Name: mcp | Description: The thread’s new maximum controlled priority."
+  - id: S-190
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-191
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-194
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type."
+  - id: S-195
+    section: "10.3.7 seL4_TCB > 10.3.7.12 Set Maximum Controlled Priority"
+    text: "Error Code: seL4_RangeError | Possible Cause: The mcp is greater than the maximum controlled priority of authority."
+  - id: S-196
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Change a thread’s priority"
+  - id: S-197
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-198
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Type: seL4_TCB | Name: authority | Description: Capability to the TCB to use the MCP from when setting the priority."
+  - id: S-199
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Type: seL4_Word | Name: priority | Description: The thread’s new priority."
+  - id: S-200
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-201
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-204
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type."
+  - id: S-205
+    section: "10.3.7 seL4_TCB > 10.3.7.13 Set Priority"
+    text: "Error Code: seL4_RangeError | Possible Cause: The priority is greater than the maximum controlled priority of authority."
+  - id: S-206
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Change a thread’s priority and maximum controlled priority."
+  - id: S-207
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-208
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Type: seL4_TCB | Name: authority | Description: Capability to the TCB to use the MCP from when setting the priority and MCP."
+  - id: S-209
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Type: seL4_Word | Name: mcp | Description: The thread’s new maximum controlled priority."
+  - id: S-210
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Type: seL4_Word | Name: priority | Description: The thread’s new priority."
+  - id: S-211
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-212
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-215
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type."
+  - id: S-216
+    section: "10.3.7 seL4_TCB > 10.3.7.14 Set Sched Params"
+    text: "Error Code: seL4_RangeError | Possible Cause: The mcp is greater than the maximum controlled priority of authority. Or, priority is greater than the maximum controlled priority of authority."
+  - id: S-217
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Set the fault endpoint, CSpace and VSpace of a thread"
+  - id: S-218
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-219
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_Word | Name: fault_ep | Description: CPtr to the endpoint which receives IPCs when this thread faults. This capability is in the CSpace of the thread being configured."
+  - id: S-220
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_CNode | Name: cspace_root | Description: The new CSpace root."
+  - id: S-221
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_Word | Name: cspace_root_data | Description: Optionally set the guard and guard size of the new root CNode. If set to zero, this parameter has no effect."
+  - id: S-222
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_CPtr | Name: vspace_root | Description: The new VSpace root."
+  - id: S-223
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Type: seL4_Word | Name: vspace_root_data | Description: Has no effect on x86 or ARM processors."
+  - id: S-224
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-225
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-228
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: The cspace_root or vspace_root is a CPtr to a capability of the wrong type. Or, vspace_root is not assigned to an ASID pool. Or, cspace_root_data is invalid."
+  - id: S-229
+    section: "10.3.7 seL4_TCB > 10.3.7.15 Set Space"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-230
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Set the TLS base of the target TCB."
+  - id: S-231
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-232
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Type: seL4_Word | Name: tls_base | Description: The TLS base to set."
+  - id: S-233
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-234
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-236
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Description: An invocation for setting the Thread Local Storage (TLS) base address."
+  - id: S-237
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "This ensures that across all platforms, the TLSBase register is viewed as being completely mutable, just like all of the general purpose registers, even on platforms where modification is a privileged operation."
+  - id: S-238
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "The value is subject to the same architecture-specific sanitisation as seL4_TCB_WriteRegisters."
+  - id: S-239
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "In particular, on x86_64 non-canonical addresses are replaced by 0."
+  - id: S-240
+    section: "10.3.7 seL4_TCB > 10.3.7.16 Set TLS Base"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-241
+    section: "10.3.7 seL4_TCB > 10.3.7.17 Suspend"
+    text: "Suspend a thread"
+  - id: S-242
+    section: "10.3.7 seL4_TCB > 10.3.7.17 Suspend"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-243
+    section: "10.3.7 seL4_TCB > 10.3.7.17 Suspend"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-244
+    section: "10.3.7 seL4_TCB > 10.3.7.17 Suspend"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-247
+    section: "10.3.7 seL4_TCB > 10.3.7.17 Suspend"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-248
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "Unbinds any notification object from a TCB"
+  - id: S-249
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-250
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-251
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-254
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: _service is not bound to a notification."
+  - id: S-255
+    section: "10.3.7 seL4_TCB > 10.3.7.18 Unbind Notification"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."
+  - id: S-256
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Set a thread’s registers to the first count fields of a given seL4_UserContext"
+  - id: S-257
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Type: seL4_TCB | Name: _service | Description: Capability to the TCB which is being operated on."
+  - id: S-258
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Type: seL4_Bool | Name: resume_target | Description: The invocation should also resume the destination thread."
+  - id: S-259
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Type: seL4_Uint8 | Name: arch_flags | Description: Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V."
+  - id: S-260
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Type: seL4_Word | Name: count | Description: The number of registers to be set."
+  - id: S-261
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Type: seL4_UserContext * | Name: regs | Description: Data structure containing the new register values."
+  - id: S-262
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Return value: A return value of 0 indicates success."
+  - id: S-263
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "A non-zero value indicates that an error occurred."
+  - id: S-266
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Error Code: seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB."
+  - id: S-267
+    section: "10.3.7 seL4_TCB > 10.3.7.20 Write Registers"
+    text: "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type."

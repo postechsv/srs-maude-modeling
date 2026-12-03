@@ -1,0 +1,34 @@
+omod RULES-ScheduleConfigure is
+  protecting CLASSES .
+
+  vars activeIndex capacity domain domainCount duration index : Nat .
+  vars caller service serviceSpace : Oid .
+  vars allCores tableEntries : OidSet .
+
+  crl [RULE-127] :
+     ScheduleConfigure(service, caller, index, domain, duration)
+     < service : CapabilitySlot | kind : domainCap >
+     < kernel : Kernel | domainCount : domainCount, scheduleCapacity : capacity, entries : tableEntries, cores : allCores, currentEntry : activeIndex >
+     < scheduleEntry(index) : ScheduleEntry | >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     RefreshDispatchToEach((if index == activeIndex then allCores else emptyOidSet fi))
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < scheduleEntry(index) : ScheduleEntry | domain : domain, duration : duration >
+     < caller : TCB | >
+   if ((((index < capacity) and (domain < domainCount)) and (duration > 0)) and contains(tableEntries, scheduleEntry(index))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-128] :
+     ScheduleConfigure(service, caller, index, domain, duration)
+     < service : CapabilitySlot | kind : domainCap >
+     < kernel : Kernel | domainCount : domainCount, scheduleCapacity : capacity, entries : tableEntries, cores : allCores, currentEntry : activeIndex >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     RefreshDispatchToEach((if index == activeIndex then allCores else emptyOidSet fi))
+     < service : CapabilitySlot | >
+     < kernel : Kernel | entries : oidUnion(tableEntries, scheduleEntry(index)) >
+     < caller : TCB | >
+     < scheduleEntry(index) : ScheduleEntry | domain : domain, duration : duration >
+   if ((((index < capacity) and (domain < domainCount)) and (duration > 0)) and (not contains(tableEntries, scheduleEntry(index)))) and (serviceSpace == slotSpace(service)) .
+endom

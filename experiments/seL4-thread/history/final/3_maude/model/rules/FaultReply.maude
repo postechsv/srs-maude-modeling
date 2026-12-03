@@ -1,0 +1,72 @@
+omod RULES-FaultReply is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  var faultKind : MaybeFaultLabel .
+  vars activeDomain activeIndex label replyLength threadDomain threadPriority wordWidth : Nat .
+  vars replyOrder words : NatList .
+  vars target threadCore : Oid .
+  vars eligibleThreads targetBank : OidSet .
+  var readyBuckets : OidSetList .
+
+  crl [RULE-197] :
+     FaultReply(target, label, replyLength, words)
+     < target : TCB | status : awaitingReply, pendingFault : faultKind, core : threadCore, domain : threadDomain, priority : threadPriority >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : runnable, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((faultKind == seL4FaultCapFault) or (faultKind == seL4FaultVMFault)) and allWords(words, wordWidth)) .
+
+  crl [RULE-198] :
+     FaultReply(target, label, replyLength, words)
+     < target : TCB | status : awaitingReply, pendingFault : faultKind, core : threadCore, domain : threadDomain, priority : threadPriority, registers : targetBank >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, unknownReplyOrder : replyOrder, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     StoreRegisterToEachInReplyOrder(selectReplyFields(targetBank, replyOrder, minNat(length(replyOrder), minNat(replyLength, length(words)))), words, replyOrder)
+     < target : TCB | status : runnable, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((label == 0) and (faultKind == seL4FaultUnknownSyscall)) and allWords(words, wordWidth)) .
+
+  crl [RULE-199] :
+     FaultReply(target, label, replyLength, words)
+     < target : TCB | status : awaitingReply, pendingFault : faultKind, core : threadCore, domain : threadDomain, priority : threadPriority, registers : targetBank >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, userReplyOrder : replyOrder, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     StoreRegisterToEachInReplyOrder(selectReplyFields(targetBank, replyOrder, minNat(length(replyOrder), minNat(replyLength, length(words)))), words, replyOrder)
+     < target : TCB | status : runnable, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((not mcsBuild) or contains(eligibleThreads, target)), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((label == 0) and (faultKind == seL4FaultUserException)) and allWords(words, wordWidth)) .
+
+  crl [RULE-201] :
+     FaultReply(target, label, replyLength, words)
+     < target : TCB | status : awaitingReply, pendingFault : seL4FaultUnknownSyscall, registers : targetBank >
+     < kernel : Kernel | unknownReplyOrder : replyOrder, wordBits : wordWidth >
+   =>
+     StoreRegisterToEachInReplyOrder(selectReplyFields(targetBank, replyOrder, minNat(length(replyOrder), minNat(replyLength, length(words)))), words, replyOrder)
+     < target : TCB | >
+     < kernel : Kernel | >
+   if ((label =/= 0) and allWords(words, wordWidth)) .
+
+  crl [RULE-202] :
+     FaultReply(target, label, replyLength, words)
+     < target : TCB | status : awaitingReply, pendingFault : seL4FaultUserException, registers : targetBank >
+     < kernel : Kernel | userReplyOrder : replyOrder, wordBits : wordWidth >
+   =>
+     StoreRegisterToEachInReplyOrder(selectReplyFields(targetBank, replyOrder, minNat(length(replyOrder), minNat(replyLength, length(words)))), words, replyOrder)
+     < target : TCB | >
+     < kernel : Kernel | >
+   if ((label =/= 0) and allWords(words, wordWidth)) .
+endom

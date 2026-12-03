@@ -1,0 +1,264 @@
+Chapter 6
+Threads and Execution
+6.1 Threads
+seL4 provides threads to represent an execution context. Without MCS, processor time is also represented by the thread abstraction. A thread is represented in seL4 by its thread control block object (TCB).
+6.1.1 Thread control blocks
+Each TCB has an associated CSpace (see Chapter 3) and VSpace (see Chapter 7) which may be shared with other threads. A TCB may also have an IPC buffer (see Chapter 4), which is used to pass extra arguments during IPC or kernel object invocation that do not fit in the architecture-defined message registers. While it is not compulsory that a thread has an IPC buffer, it will not be able to perform most kernel invocations, as they require cap transfer. Each thread belongs to exactly one security domain (see Section 6.3).
+6.1.2 Thread Creation
+Like other objects, TCBs are created with the seL4_Untyped_Retype() method (see Section 2.4). A newly created thread is initially inactive. It is configured by setting its CSpace and VSpace with the seL4_TCB_SetSpace() or seL4_TCB_Configure() methods and then calling seL4_TCB_WriteRegisters() with an initial stack pointer and instruction pointer. The thread can then be activated either by setting the resume_target parameter in the seL4_TCB_WriteRegisters() invocation to true or by separately calling the seL4_TCB_Resume() method. Both of these methods place the thread in a runnable state.
+In non-MCS configurations of the kernel, this will result in the thread immediately being added to the scheduler.
+In a SMP configuration of the kernel, the thread will resume on the node corresponding to the affinity of the thread. For non-MCS configurations, the default thread affinity is the node the thread’s TCB object was created on, and seL4_TCB_SetAffinity() can be used to explicitly set the affinity.
+6.1.3 Thread Deactivation
+The seL4_TCB_Suspend() method deactivates a thread. Suspended threads can later be resumed. Their suspended state can be retrieved with the seL4_TCB_ReadRegisters() and seL4_TCB_CopyRegisters() methods. They can also be reconfigured and reused or left suspended indefinitely if not needed. Threads will be automatically suspended when the last capability to their TCB is deleted.
+6.1.4 Thread Feature Flags
+Specific features can be enabled or disabled on a per TCB basis with seL4_TCB_SetFlags(). If access to the Floating Point Unit is not needed, it can be disabled for individual threads to maximise context switching speed.
+6.1.5 Affinity
+It is architecture and platform specific, how an affinity value maps to a specific node (core, hart) on a specific platform. There is no guarantee that affinity values are compatible across different platforms.
+6.1.6 Scheduling
+seL4 uses a preemptive scheduler with 256 priority levels (0 — 255). All threads have a maximum controlled priority (MCP) and a priority, the latter being the effective priority of the thread. When a thread modifies another thread’s priority (including itself) it must provide a thread capability from which to use the MCP from. Threads can only set priorities and MCPs to be less than or equal to the provided thread’s MCP. The initial task starts with an MCP and priority as the highest priority in the system (seL4_MaxPrio). Thread priority and MCP can be set with seL4_TCB_SetSchedParams() and seL4_TCB_SetPriority(), seL4_TCB_SetMCPriority() methods.
+Of threads eligible for scheduling, the highest priority thread in a runnable state is chosen.
+Thread priority (structure seL4_PrioProps_t) consists of two values as follows:
+Priority the priority a thread will be scheduled with.
+Maximum controlled priority (MCP) the highest priority a thread can set itself or another thread to.
+6.1.13 Exceptions
+If the thread causes an exception, the kernel creates an IPC message with the relevant details and sends this to the thread’s exception-handler endpoint. This thread can then take the appropriate action. Fault IPC messages are described in Section 6.2. With the seL4_TCB_SetSpace() method, a capability address for the exception handler can be associated with a thread. For threads without an exception handler, a null capability can be used. Before raising an exception the handler capability is validated.
+The exception endpoint must have Write and either Grant or GrantReply rights. Replying to the exception message restarts the thread. For certain exception types, the contents of the reply message may be used to set the values in the registers of the thread being restarted. See Section 6.2 for details.
+6.1.13.1 Standard Exceptions
+The standard exception handler is used when a fault is triggered by a thread which cannot be recovered without action by another thread. For example, if a thread raises a fault due to an unmapped virtual memory page, the thread cannot make any more progress until the page is mapped. If a thread experiences a fault that would trigger the standard exception handler while it is set to a null capability, the kernel will pause the thread and it will not run again. This is because without action by another thread, standard exceptions cannot be recovered from. Consequently threads without standard exception handlers should be trusted not to fault at all.
+6.1.14 Message Layout of the Read-/Write-Registers Methods
+The registers of a thread can be read and written with the seL4_TCB_ReadRegisters() and seL4_TCB_WriteRegisters() methods. For some registers, the kernel will silently mask certain bits or ranges of bits off, and force them to contain certain values to ensure that they cannot be maliciously set to values that would compromise the running system, or to respect values that the architecture specifications have mandated to be certain values. The register contents are transferred via the IPC buffer.
+6.2 Faults
+A thread’s actions may result in a fault. Faults are delivered to the thread’s exception handler so that it can take the appropriate action. The fault type is specified in the message label and is one of:
+• seL4_Fault_CapFault
+• seL4_Fault_VMFault
+• seL4_Fault_UnknownSyscall
+• seL4_Fault_UserException
+• seL4_Fault_NullFault (indicating no fault occurred and this is a normal IPC message)
+Faults are delivered in such a way as to imitate a Call from the faulting thread. This means that to send a fault message the fault endpoint must have Write and either Grant or GrantReply permissions. If this is not the case, a double fault happens (generally the thread is simply suspended).
+6.2.1 Capability Faults
+Capability faults may occur in two places. Firstly, a capability fault can occur when lookup of a capability referenced by a seL4_Call() or seL4_Send() system call failed (seL4_NBSend() calls on invalid capabilities silently fail). In this case, the capability on which the fault occurred may be the capability being invoked or an extra capability passed in the caps field in the IPC buffer.
+Secondly, a capability fault can occur when seL4_Recv() or seL4_NBRecv() is called on a capability that does not exist, is not an endpoint or notification capability or does not have receive permissions.
+Replying to the fault IPC will restart the faulting thread. The contents of the IPC message are given in Table 6.1.
+Meaning | IPC buffer location
+Address at which to restart execution | seL4_CapFault_IP
+Capability address | seL4_CapFault_Addr
+In receive phase (1 if the fault happened during a receive system call, 0 otherwise) | seL4_CapFault_InRecvPhase
+Lookup failure description. As described in Section 3.4 | seL4_CapFault_LookupFailureType
+Table 6.1: Contents of an IPC message.
+6.2.2 Unknown Syscall
+This fault occurs when a thread executes a system call with a syscall number that is unknown to seL4. The register set of the faulting thread is passed to the thread’s exception handler so that it may, for example, emulate the system call if a thread is being virtualised.
+Replying to the fault IPC allows the thread to be restarted and/or the thread’s register set to be modified. If the reply has a label of zero, the thread will be restarted. Additionally, if the message length is non-zero, the faulting thread’s register set will be updated. In this case, the number of registers updated is controlled with the length field of the message tag.
+6.2.3 User Exception
+User exceptions are used to deliver architecture-defined exceptions.
+Replying to the fault IPC allows the thread to be restarted and/or the thread’s register set to be modified. If the reply has a label of zero, the thread will be restarted. Additionally, if the message length is non-zero, the faulting thread’s register set will be updated. In this case, the number of registers updated is controlled with the length field of the message tag.
+6.2.7 VM Fault
+The thread caused a page fault. Replying to the fault IPC will restart the thread. The contents of the IPC message are given below.
+Meaning | IPC buffer location
+Program counter to restart execution at. | seL4_VMFault_IP
+Address that caused the fault. | seL4_VMFault_Addr
+Instruction fault (1 if the fault was caused by an instruction fetch). | seL4_VMFault_PrefetchFault
+Fault status register (FSR). Contains information about the cause of the fault. Architecture dependent. | seL4_VMFault_FSR
+Table 6.5: VM Fault outcome on all architectures.
+6.3 Domains
+Domains are used to isolate independent subsystems, so as to limit information flow between them. The kernel switches between domains according to a dynamically configurable, time-triggered schedule.
+Domain support is enabled by setting KernelNumDomains to a value greater than the default of one at compile time. The maximum number of domain schedule entries is fixed and equal to KernelNumDomainSchedules.
+A thread belongs to exactly one domain, and will only run when that domain is active. The seL4_DomainSet_Set() method changes the domain of a thread. The caller must possess a Domain cap and the thread’s TCB cap. The initial thread starts with a Domain cap (see Section 9.2).
+The domain schedule is configured with seL4_DomainSet_ScheduleConfigure() and seL4_DomainSet_ScheduleSetStart().
+10.3.7 seL4_TCB
+10.3.7.1 Bind Notification
+static inline int seL4_TCB_BindNotification
+Binds a notification object to a TCB
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_CPtr | notification | Notification to bind.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 5.3
+Error Code | Possible Cause
+seL4_IllegalOperation | The notification is a CPtr to a capability of the wrong type. Or, _service or notification is already bound. Or, notification does not have Read rights to the Notification (see Section 3.1.4).
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.3 Configure
+static inline int seL4_TCB_Configure
+Set the parameters of a TCB
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | fault_ep | CPtr to the endpoint which receives IPCs when this thread faults. This capability is in the CSpace of the thread being configured.
+seL4_CNode | cspace_root | The new CSpace root.
+seL4_Word | cspace_root_data | Optionally set the guard and guard size of the new root CNode. If set to zero, this parameter has no effect.
+seL4_CPtr | vspace_root | The new VSpace root.
+seL4_Word | vspace_root_data | Has no effect on x86 or ARM processors.
+seL4_Word | buffer | Location of the thread’s IPC buffer. Must be aligned to seL4_IPCBufferSizeBits. The IPC buffer may not cross a page boundary.
+seL4_CPtr | bufferFrame | Capability to a page containing the thread’s IPC buffer.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1
+Error Code | Possible Cause
+seL4_IllegalOperation | The bufferFrame, cspace_root, or vspace_root is a CPtr to a capability of the wrong type. Or, vspace_root is not assigned to an ASID pool. Or, cspace_root_data is invalid. Or, buffer is not aligned. Or, bufferFrame is retyped from a device untyped (see Section 2.4).
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.4 Copy Registers
+static inline int seL4_TCB_CopyRegisters
+Copy the registers from one thread to another
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on. This is the destination TCB.
+seL4_TCB | source | Cap to the source TCB.
+seL4_Bool | suspend_source | The invocation should also suspend the source thread.
+seL4_Bool | resume_target | The invocation should also resume the destination thread.
+seL4_Bool | transfer_frame | Frame registers should be transferred.
+seL4_Bool | transfer_integer | Integer registers should be transferred.
+seL4_Uint8 | arch_flags | Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: In the context of this function, frame registers are those that are read, modified or preserved by a system call and integer registers are those that are not. Refer to the seL4 userland library source for specifics. Section 6.1.3
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service or source is a CPtr to a capability of the wrong type.
+10.3.7.6 Read Registers
+static inline int seL4_TCB_ReadRegisters
+Read a thread’s registers into the first count fields of a given seL4_UserContext
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Bool | suspend_source | The invocation should also suspend the source thread.
+seL4_Uint8 | arch_flags | Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V.
+seL4_Word | count | The number of registers to read.
+seL4_UserContext * | regs | The structure to read the registers into.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.14
+Error Code | Possible Cause
+seL4_IllegalOperation | _service is the current thread’s TCB.
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+seL4_RangeError | The count requested too few or too many registers.
+10.3.7.7 Resume
+static inline int seL4_TCB_Resume
+Resume a thread
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.3
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.9 Set CPU Affinity
+static inline int seL4_TCB_SetAffinity
+Change a thread’s current CPU in multicore machine
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | affinity | The thread’s new CPU to run.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.2
+Error Code | Possible Cause
+seL4_IllegalOperation | affinity is not a valid CPU number.
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.10 Set Feature Flags
+static inline seL4_TCB_SetFlags_t seL4_TCB_SetFlags
+Set or clear seL4_TCBFlag feature flags of the target TCB.
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | clear | Bitwise OR’d set of seL4_TCBFlag to clear.
+seL4_Word | set | Bitwise OR’d set of seL4_TCBFlag to set.
+Return value: The resulting TCB flags value is returned in the first message register.
+Description: A newly created TCB has all flags cleared. Currently the only flag supported is seL4_TCBFlag_fpuDisabled. The flags are cleared and set in the given order, i.e. when a flag is both cleared and set, it will be set. Unknown flags are ignored. Use zero for both clear and set to retrieve the current flags value.
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.11 Set IPC Buffer
+static inline int seL4_TCB_SetIPCBuffer
+Set a thread’s IPC buffer
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | buffer | Location of the thread’s IPC buffer. Must be aligned to seL4_IPCBufferSizeBits. The IPC buffer may not cross a page boundary.
+seL4_CPtr | bufferFrame | Capability to a page containing the thread’s IPC buffer.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Sections 6.1 and 4.1
+Error Code | Possible Cause
+seL4_AlignmentError | The buffer is not aligned.
+seL4_IllegalOperation | The bufferFrame is a CPtr to a capability of the wrong type. Or, bufferFrame is retyped from a device untyped (see Section 2.4).
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.12 Set Maximum Controlled Priority
+static inline int seL4_TCB_SetMCPriority
+Change a thread’s maximum controlled priority
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_TCB | authority | Capability to the TCB to use the MCP from when setting the MCP.
+seL4_Word | mcp | The thread’s new maximum controlled priority.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.6
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service or authority is a CPtr to a capability of the wrong type.
+seL4_RangeError | The mcp is greater than the maximum controlled priority of authority.
+10.3.7.13 Set Priority
+static inline int seL4_TCB_SetPriority
+Change a thread’s priority
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_TCB | authority | Capability to the TCB to use the MCP from when setting the priority.
+seL4_Word | priority | The thread’s new priority.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.6
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service or authority is a CPtr to a capability of the wrong type.
+seL4_RangeError | The priority is greater than the maximum controlled priority of authority.
+10.3.7.14 Set Sched Params
+static inline int seL4_TCB_SetSchedParams
+Change a thread’s priority and maximum controlled priority.
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_TCB | authority | Capability to the TCB to use the MCP from when setting the priority and MCP.
+seL4_Word | mcp | The thread’s new maximum controlled priority.
+seL4_Word | priority | The thread’s new priority.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.6
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service or authority is a CPtr to a capability of the wrong type.
+seL4_RangeError | The mcp is greater than the maximum controlled priority of authority. Or, priority is greater than the maximum controlled priority of authority.
+10.3.7.15 Set Space
+static inline int seL4_TCB_SetSpace
+Set the fault endpoint, CSpace and VSpace of a thread
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | fault_ep | CPtr to the endpoint which receives IPCs when this thread faults. This capability is in the CSpace of the thread being configured.
+seL4_CNode | cspace_root | The new CSpace root.
+seL4_Word | cspace_root_data | Optionally set the guard and guard size of the new root CNode. If set to zero, this parameter has no effect.
+seL4_CPtr | vspace_root | The new VSpace root.
+seL4_Word | vspace_root_data | Has no effect on x86 or ARM processors.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1
+Error Code | Possible Cause
+seL4_IllegalOperation | The cspace_root or vspace_root is a CPtr to a capability of the wrong type. Or, vspace_root is not assigned to an ASID pool. Or, cspace_root_data is invalid.
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.16 Set TLS Base
+static inline int seL4_TCB_SetTLSBase
+Set the TLS base of the target TCB.
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Word | tls_base | The TLS base to set.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: An invocation for setting the Thread Local Storage (TLS) base address. This ensures that across all platforms, the TLSBase register is viewed as being completely mutable, just like all of the general purpose registers, even on platforms where modification is a privileged operation. The value is subject to the same architecture-specific sanitisation as seL4_TCB_WriteRegisters. In particular, on x86_64 non-canonical addresses are replaced by 0.
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.17 Suspend
+static inline int seL4_TCB_Suspend
+Suspend a thread
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.3
+Error Code | Possible Cause
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.18 Unbind Notification
+static inline int seL4_TCB_UnbindNotification
+Unbinds any notification object from a TCB
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 5.3
+Error Code | Possible Cause
+seL4_IllegalOperation | _service is not bound to a notification.
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.
+10.3.7.20 Write Registers
+static inline int seL4_TCB_WriteRegisters
+Set a thread’s registers to the first count fields of a given seL4_UserContext
+Type | Name | Description
+seL4_TCB | _service | Capability to the TCB which is being operated on.
+seL4_Bool | resume_target | The invocation should also resume the destination thread.
+seL4_Uint8 | arch_flags | Architecture dependent flags. These have no meaning on x86, ARM, and RISC-V.
+seL4_Word | count | The number of registers to be set.
+seL4_UserContext * | regs | Data structure containing the new register values.
+Return value: A return value of 0 indicates success. A non-zero value indicates that an error occurred. See Section 10.1 for a description of the message register and tag contents upon error.
+Description: See Section 6.1.14
+Error Code | Possible Cause
+seL4_IllegalOperation | _service is the current thread’s TCB.
+seL4_InvalidCapability | The _service is a CPtr to a capability of the wrong type.

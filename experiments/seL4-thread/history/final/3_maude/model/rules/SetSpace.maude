@@ -1,0 +1,191 @@
+omod RULES-SetSpace is
+  protecting CLASSES .
+
+  var machine : Architecture .
+  var assigned : Bool .
+  vars argumentKind serviceKind : CapabilityKind .
+  var callerBuffer : MaybeOid .
+  vars cspaceRootData existingGuard existingVData faultEndpoint fieldBits rootRadix vspaceRootData wordWidth : Nat .
+  vars caller newCSpace newVSpace service serviceSpace targetThread : Oid .
+  var callerSlots : OidSet .
+
+  crl [RULE-59] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-60] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : callerSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), ((not contains(callerSlots, capabilitySlot(slotSpace(service), cspaceRoot:Nat))) or (not contains(callerSlots, capabilitySlot(slotSpace(service), vspaceRoot:Nat)))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-61] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (argumentKind =/= cnodeCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-62] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= cnodeCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), cspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-63] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < kernel : Kernel | guardSizeBits : fieldBits, wordBits : wordWidth >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < newCSpace : Resource | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if (((contains(errors((serviceKind =/= tcbCap), (not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-64] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < kernel : Kernel | guardSizeBits : fieldBits, wordBits : wordWidth >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newCSpace : Resource | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if ((((contains(errors((cnodeCap =/= tcbCap), (not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), cspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-65] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (argumentKind =/= vspaceCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-66] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= vspaceCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), vspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-67] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < newVSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (not assigned), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-68] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newVSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((vspaceCap =/= tcbCap), (not assigned), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), vspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-69] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < targetThread : TCB | guardData : existingGuard, vspaceData : existingVData >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | architecture : machine, guardSizeBits : fieldBits, wordBits : wordWidth >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < targetThread : TCB | cspace : newCSpace, vspace : newVSpace, handlerAddress : faultEndpoint, guardData : (if (cspaceRootData == 0) then existingGuard else cspaceRootData fi), vspaceData : (if (machine == riscv) then vspaceRootData else existingVData fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < newCSpace : Resource | >
+     < newVSpace : Resource | >
+   if ((((errors(false, ((not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)) or (not assigned)), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-70] :
+     SetSpace(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < targetThread : TCB | guardData : existingGuard, vspaceData : existingVData, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | architecture : machine, guardSizeBits : fieldBits, wordBits : wordWidth >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < targetThread : TCB | cspace : newCSpace, vspace : newVSpace, handlerAddress : faultEndpoint, guardData : (if (cspaceRootData == 0) then existingGuard else cspaceRootData fi), vspaceData : (if (machine == riscv) then vspaceRootData else existingVData fi) >
+     < kernel : Kernel | >
+     < newCSpace : Resource | >
+     < newVSpace : Resource | >
+   if (((((errors(false, ((not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)) or (not assigned)), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

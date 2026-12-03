@@ -1,0 +1,165 @@
+- id: DEC-STATIC-01
+  target: [CLASS-01, ATTR-28, ATTR-01, ATTR-02, ATTR-46, ATTR-04, ATTR-03]
+  issue: 'Object identities, allocation ownership and numbering are unspecified.'
+  decision: 'Use one kernel and two independent monotonically increasing natural-number allocators for TCBs and other kernel resources. Each allocator tracks its live identities. Retype receives the invoked untyped slot and obtains a TCB identity internally.'
+- id: DEC-STATIC-02
+  target: [CLASS-03, ATTR-47, ENUM-02, ATTR-49, ATTR-50, ATTR-51, ATTR-52]
+  issue: 'The specification names several kinds of objects while providing only selected observable properties.'
+  decision: 'Represent CSpace roots, VSpace roots, frames, endpoints, notifications, untyped memory, domain control and other resources with one tagged Resource class. Use boundThread on notifications, assignedASID on VSpaces, deviceFrame on frames and rootRadix on CSpace roots. Irrelevant fields use none, false, zero or the empty set.'
+- id: DEC-STATIC-03
+  target: [CLASS-04, ATTR-56, ATTR-57, ATTR-58, ATTR-59, ATTR-48, ATTR-43]
+  issue: 'The extract omits the detailed CSpace lookup algorithm, capability alias representation and address convention.'
+  decision: 'Represent addressable slots by a CSpace resource and a local natural-number address. A null slot has no target. A TCB cap carries a thread identity and other non-null cap kinds carry a resource identity. Each TCB indexes all slots holding its capabilities so deletion can detect its last cap. Addresses absent from the CSpace slot set fail lookup.'
+- id: DEC-STATIC-04
+  target: [MSG-03, MSG-05, MSG-10, MSG-19, MSG-01, MSG-02]
+  issue: 'A typed TCB identity alone cannot express an invocation whose service capability has the wrong type.'
+  decision: 'Deliver object invocations to the existing addressed service CapabilitySlot and identify the caller separately. The slot supplies the actual target after type checking. Interpret additional CPtrs in the caller CSpace except the installed fault endpoint, which is resolved in the target CSpace. Retype places a cap in an empty destination slot of the caller.'
+- id: DEC-STATIC-05
+  target: [ATTR-05, ATTR-63, ATTR-64, ATTR-65, ATTR-37, ATTR-13, ATTR-27]
+  issue: 'The representation of platform affinity, runnable queues, ties and MCS eligibility is unspecified.'
+  decision: 'Give each platform CPU its own affinity number. Keep per-core sets of runnable eligible TCB identities indexed by 256 times domain plus priority. Include the running TCB in its bucket and choose any member tied at the highest priority for the active domain. In an MCS build use the kernel configuration''s eligibility set. In a non-MCS build runnable status suffices.'
+- id: DEC-STATIC-06
+  target: [ENUM-01, ATTR-38, ATTR-45]
+  issue: 'The extract does not give an exhaustive thread-state encoding.'
+  decision: 'Use inactive after creation, runnable for dispatchable execution, suspended for explicit suspension or a double fault, awaitingReply for a delivered fault, and paused for an unrecoverable null-handler fault. Keep the delivered fault label until a reply is processed.'
+- id: DEC-STATIC-07
+  target: [ATTR-08, CLASS-07, ATTR-10, ATTR-11, ATTR-09, MSG-20, MSG-21, MSG-22]
+  issue: 'The schedule layout, timing granularity and update boundary are unspecified.'
+  decision: 'Represent a fixed table indexed from zero with one domain and a positive integer tick duration per entry. ScheduleConfigure replaces the indexed entry. ScheduleSetStart selects the entry and reloads its duration. A tick consumes one unit and moves cyclically through configured entries on expiration. An edit leaves the remaining time of the already-started slice unchanged.'
+- id: DEC-STATIC-08
+  target: [ATTR-12, ENUM-05, ATTR-16, ATTR-14, ATTR-15, ATTR-17, ATTR-52, ATTR-31, ATTR-32]
+  issue: 'The extract gives architecture-dependent behavior without its platform constants or root-data encoding.'
+  decision: 'Use a fixed boot profile selecting x86_64, x86_32, arm or riscv. Supply word width, buffer/page exponents and guard-size field width in that profile. Decode guard size from the low field and guard value from higher bits. A guard must fit its size, and guard size plus root radix must fit one word. Preserve effective CSpace guard data for a zero argument. For RISC-V store VSpace root data and for x86 and ARM ignore it.'
+- id: DEC-STATIC-09
+  target: [ATTR-18, ATTR-19, ATTR-20, ATTR-21, ATTR-22, ATTR-23, CLASS-05, MSG-15]
+  issue: 'The extract omits the architecture register ordering, reserved-bit tables and canonical address width.'
+  decision: 'Use one register cell per TCB and zero-based user-context field. A boot profile supplies equal-length keep-mask and force-bit lists, disjoint kept and forced positions, frame indices, and distinct stack, PC and TLS positions. Integer indices are the complement of frame indices. Compute each writable word as input AND keep-mask OR force-bits, truncated to word width. Model x86_64 with 48-bit canonical virtual addresses, mapping other TLSBase inputs to zero.'
+- id: DEC-STATIC-10
+  target: [MSG-08, MSG-09, MSG-30, ATTR-35, ATTR-34]
+  issue: 'The boundary between userspace IPC transport and kernel storage is unspecified.'
+  decision: 'Treat the request register list and successful read reply list as ordered words transported through the caller''s configured IPC buffer. The destination structure for a read is represented by the returned list. Extra transferred CPtrs in invocations likewise require a caller IPC buffer. Store the configured virtual address and frame on the target TCB.'
+- id: DEC-STATIC-11
+  target: [CLASS-08, ATTR-69, MSG-27, MSG-26]
+  issue: 'The extract leaves pager operation and address translation outside the thread interface.'
+  decision: 'Represent a VSpace mapping by the VSpace identity, virtual page number and backing frame. MapPage is an external pager event which installs or replaces one mapping. A reported page fault supplies the address, instruction-fetch indicator and fault status. Mapping permits the unmapped-page example to make progress when execution retries.'
+- id: DEC-STATIC-12
+  target: [ATTR-33, ATTR-59, ENUM-04, MSG-28, MSG-32]
+  issue: 'The extract omits the null address convention, fault call correlation mechanism and reply capability representation.'
+  decision: 'Reserve fault-handler address zero for null. Represent access rights by read, write, grant and grantReply. A delivered IPC carries endpoint and sender identities, and a reply directly identifies the TCB waiting for that fault. Interpret the fault label as the IPC message tag.'
+- id: DEC-STATIC-13
+  target: [MSG-23, MSG-24, ATTR-24, MSG-25, ATTR-25, ATTR-26, PARAM-116]
+  issue: 'The detailed syscall table, lookup-failure records, and architecture exception payloads are outside the extract.'
+  decision: 'Use a boot-supplied set of known syscall numbers and two ordered lists of register indices for unknown-syscall and user-exception transfers. Hardware supplies user-exception detail words. Represent a capability fault payload as restart PC, offending CPtr, receive-phase bit and a one-word lookup description (1 for missing or null, 2 for incorrect kind, 3 for missing rights). Represent a VM fault payload as restart PC, fault address, instruction-fetch bit and status word.'
+- id: DEC-STATIC-14
+  target: [MSG-28, PARAM-106, ATTR-45, ATTR-25, ATTR-26]
+  issue: 'The extract specifies the effect of a zero reply label and leaves the treatment of a length exceeding the supplied words or register fields unspecified.'
+  decision: 'For an unknown-syscall or user-exception reply, apply the register prefix in fault order up to the least of the declared length, supplied word count and available register fields. Consume the reply and restart the thread for every label as required by S-42, including zero as specified by S-72 and S-77.'
+- id: DEC-STATIC-15
+  target: [ATTR-41, MSG-31, ENUM-07, MSG-29]
+  issue: 'The feature bit position and numeric representation of nonzero error codes are unspecified.'
+  decision: 'Use bit zero of each TCB mask to represent its Floating Point Unit access permission. A set bit disables access for that thread and a clear bit enables it. Return the resulting mask in the dedicated flags reply. Represent success by the symbolic code success with numeric interpretation zero, and the four named errors by distinct nonzero symbolic codes. Return register data in the dedicated successful read reply and use the common status reply for named errors.'
+- id: DEC-STATIC-16
+  target: [INIT-02, INIT-03, INIT-01]
+  issue: 'The exact initial object inventory, platform build and domain schedule contents are unspecified.'
+  decision: 'Parameterize the boot state by a valid profile, CPU set, resources, slots and schedule. The initial task is runnable with its roots, register bank and a valid affinity. Initialize the active entry and countdown from the configured starting entry, and initially select the initial task on its core. The boot configuration places the initial task in the active domain with MCS eligibility when applicable.'
+- id: DEC-STATIC-17
+  target: [ATTR-29, ATTR-30, ATTR-39, ATTR-40, ATTR-36, MSG-01]
+  issue: 'The extract specifies inactivity and cleared flags on creation but omits other new-thread defaults.'
+  decision: 'A new TCB starts with no roots, buffer, binding or pending fault, a null handler address, zero root data, zero priority and MCP, the creator''s domain, and its creation core. Allocate zero-valued register cells and initially issue one TCB cap. Use the creator''s core as the creation core.'
+- id: DEC-STATIC-18
+  target: [PARAM-35, PARAM-40, PARAM-41, MSG-10]
+  issue: 'The excerpt omits exact count limits and the behavior of incomplete input contexts.'
+  decision: 'Take the supported register-count interval as one through the number of implemented fields. A successful prefix write requires at least count input words. Copy may select either, both or neither of the frame and integer index groups. Architecture flags carry no meaning for the four modeled platforms.'
+- id: DEC-STATIC-19
+  target: [MSG-23, MSG-32, ENUM-06]
+  issue: 'Ordinary IPC and architecture-specific exception details are only partially covered by the extract.'
+  decision: 'Expose ordinary delivered IPC using the NullFault label and its supplied payload. A user-exception fault conveys the profile''s ordered register words and supplied exception detail words. Ordinary IPC blocking, rendezvous queues and individual handler implementations lie beyond the modeled fault delivery boundary.'
+- id: DEC-STATIC-20
+  target: [ATTR-43, MSG-02, ENUM-01]
+  issue: 'The extract distinguishes last-cap suspension from destruction without describing object reclamation.'
+  decision: 'Keep the TCB and its registers after the last TCB cap is cleared, representing the required suspension while retaining recoverable state. Deletion clears the slot target and rights.'
+
+- id: DEC-DYNAMIC-01
+  target: [FUN-08, FUN-09]
+  issue: 'The omitted architecture chapters leave guard encoding and buffer range checks unspecified.'
+  decision: 'Use the low guardSizeBits field as a guard length, the remaining upper bits as its value and rootRadix as the number of index bits. Check byte alignment and whole-buffer containment in a single page.'
+- id: DEC-DYNAMIC-02
+  target: [FUN-11, FUN-12, FUN-13, FUN-14]
+  issue: 'A tie between eligible threads of equal priority needs a concrete dispatch result.'
+  decision: 'Inspect priority 255 down through zero within the active domain. Choose the smallest numeric TCB identity in the first nonempty bucket. Represent an idle core by none. Keep 256 buckets per configured domain including the selected thread.'
+- id: DEC-DYNAMIC-03
+  target: [FUN-04, FUN-05, FUN-06]
+  issue: 'The reserved-bit tables and the noncanonical TLS address policy depend on the platform.'
+  decision: 'Use the boot keep and force masks at the context index, truncating at the boot word width. For the x86_64 TLS field only, replace an input in the half-open interval from 2^47 through 2^64 minus 2^47 by zero before applying it. Other fields use the profile masks.'
+- id: DEC-DYNAMIC-04
+  target: [FUN-03, FUN-07, FUN-23, RULE-01, RULE-02, RULE-16, RULE-17]
+  issue: 'The numeric bit assigned to the single supported feature is unspecified.'
+  decision: 'Encode seL4_TCBFlag_fpuDisabled in bit zero of each TCB mask. Floating Point Unit access for that thread is enabled exactly when its low bit is zero. Apply the clear mask before the set mask, ignore higher bits, and use the resulting mask as both the stored access setting and the returned word.'
+- id: DEC-DYNAMIC-05
+  target: [RULE-01, RULE-02, RULE-03]
+  issue: 'Retype omits the identity, destination-slot allocation convention and register initialization mechanism.'
+  decision: 'Allocate the kernel nextThread number if unused and increment it by one. Install its TCB cap in the caller CSpace at the requested null or unallocated address. One InitializeCell message per profile field creates the zero-valued cell and inserts its identity in the new thread.'
+- id: DEC-DYNAMIC-06
+  target: [RULE-125, RULE-126, RULE-127, RULE-128, RULE-129, RULE-130, RULE-131, RULE-132]
+  issue: 'Schedule modification, tick boundaries and cross-core notification timing are unspecified.'
+  decision: 'Configure accepts positive durations at indices below capacity and domains below the boot count. It can install an unused entry. Replacing the current entry preserves its remaining ticks and refreshes the cores. SetStart activates its entry immediately. At expiration scan increasing configured indices, wrapping to scheduleStart. RefreshDispatch always reads the active entry on receipt, including after a later schedule change.'
+- id: DEC-DYNAMIC-07
+  target: [RULE-142, RULE-143, RULE-144, RULE-145, RULE-146, RULE-147, RULE-148, RULE-149, RULE-150, RULE-151, RULE-152, RULE-153, RULE-154, RULE-155, RULE-156, RULE-157, RULE-158, RULE-159, RULE-160]
+  issue: 'The profile specifies field order but the number of register objects varies.'
+  decision: 'StoreRegister updates one selected cell using the profile masks. CopyRegister reads a selected source cell and updates its corresponding destination in one transition. A self-copy only changes scheduling state, with resume applied after suspend. CollectRegister walks the supplied field order, accumulates one word at a time and emits one complete ordered reply. Each cell access observes its value at that transition.'
+- id: DEC-DYNAMIC-08
+  target: [RULE-161, RULE-162, RULE-163, RULE-164, RULE-165, RULE-166, RULE-167, RULE-168, RULE-169, RULE-170, RULE-171, RULE-172, RULE-173, RULE-174, RULE-175, RULE-176, RULE-177, RULE-178, RULE-179, RULE-180, RULE-181, RULE-182, RULE-183, RULE-184, RULE-185, RULE-186, RULE-187]
+  issue: 'The excerpt leaves lookup error encoding, extra-capability order, normal-IPC boundaries and page-fault resolution details open.'
+  decision: 'Check the invoked address first. Check send and call extra CPtrs from left to right. Report the first failure using 1 for missing or null, 2 for an unsuitable receive capability, or 3 for missing receive rights. Invalid nonblocking sends complete silently. Model recognized syscalls and permitted receives at the event boundary. Ordinary successful resource sends carry NullFault and the supplied words. Treat PageFault as an actual hardware-reported fault, including one on a mapped page. MapPage adds a mapping or replaces its frame. A later successful hardware access entails no fault event.'
+- id: DEC-DYNAMIC-09
+  target: [RULE-188, RULE-189, RULE-190, RULE-191, RULE-192, RULE-193, RULE-194, RULE-195, RULE-196, RULE-197, RULE-198, RULE-199]
+  issue: 'Fault handler failures, payload layout and replies need concrete state and word conventions.'
+  decision: 'RaiseFault processes one pending fault event on a runnable thread. Handler address zero pauses it; any other resolution or rights failure suspends it. A valid handler blocks the thread while its message is delivered. Cap and VM payloads prepend the PC. Unknown-syscall payloads follow the boot register order, and user-exception payloads append supplied detail words. Every fault reply clears the pending fault and restarts the thread for every label. For unknown-syscall and user-exception replies, write the register prefix whose length is the minimum of declared length, supplied words and supported indices.'
+- id: DEC-DYNAMIC-10
+  target: [MSG-33, MSG-34, MSG-35, MSG-36, MSG-37, MSG-38, MSG-39]
+  issue: 'The static interface omits the messages that coordinate the register bank, domain changes and multistage fault handling.'
+  decision: 'Add InitializeCell for allocating one cell, StoreRegister for a sanitized write, CopyRegister for a source-to-destination field transfer, CollectRegister for an ordered read, RefreshDispatch for reselecting a CPU on domain changes, RaiseFault for handler validation and CheckIPC for ordered capability lookup.'
+- id: DEC-DYNAMIC-11
+  target: [FUN-10, MSG-01, MSG-03, MSG-05, MSG-06, MSG-07, MSG-08, MSG-09, MSG-10, MSG-16, MSG-17, MSG-18, MSG-19]
+  issue: 'The extract omits the lookup and transfer preconditions shared across invocations.'
+  decision: 'A service slot must be in the caller CSpace. Retype, bind, root and buffer installation, register read/write/copy, priority-family and SetDomain requests require a configured caller IPC-buffer frame. Test each applicable error condition using its available capability or target values. Any applicable named error may be returned, and all named errors leave objects unchanged. Missing additional CPtrs have the same error as the wrong required capability type.'
+- id: DEC-DYNAMIC-12
+  target: [MSG-08, MSG-09, MSG-10, FUN-19]
+  issue: 'The modeled platform needs a concrete admissible input range for context transfer and machine words.'
+  decision: 'Require 0 through 255 for archFlags and ignore the admitted value. Machine-word inputs and payload words range from zero to 2^wordBits minus one. Reject transport of an out-of-representation input by disabling its rule. Read counts outside one through profile length return RangeError. For writes, require an implemented positive prefix, enough supplied words and a fully allocated bank; the interface specifies no separate count error for writes.'
+- id: DEC-DYNAMIC-13
+  target: [RULE-01, RULE-02]
+  issue: 'The excerpt does not specify a fresh cap rights set, IPC buffer transport for retype, or an immediate return code.'
+  decision: 'Retype uses a caller IPC buffer and an untyped capability to an untyped Resource. Install the TCB cap with an empty rights set because TCB invocations inspect its type. Use no return message for Retype.'
+- id: DEC-DYNAMIC-14
+  target: [RULE-04, RULE-05, RULE-06, RULE-07, RULE-08]
+  issue: 'The effect of clearing a slot and the fate of a pending fault on last-cap suspension are unspecified.'
+  decision: 'Keep the slot and clear its kind, both target references and its rights. Remove its identity from the target TCB cap set. If that set held only this slot, suspend the target, discard any pending fault and dispatch its CPU. Clearing another cap has no thread-state effect.'
+- id: DEC-DYNAMIC-15
+  target: [RULE-09, RULE-10, RULE-11, RULE-12, RULE-13, RULE-14]
+  issue: 'The excerpt does not define how explicit activation and suspension interact with an outstanding fault reply.'
+  decision: 'Explicit Suspend and Resume clear the pending fault, apply their requested state even when already in that state, and dispatch the thread core. The initial register setup is represented by installed roots and the supplied prefix, with zero permitted as a register value.'
+- id: DEC-DYNAMIC-16
+  target: [RULE-36, RULE-37, RULE-38, RULE-39, RULE-40, RULE-41]
+  issue: 'The extract omits migration behavior when both affinities identify the same CPU.'
+  decision: 'A request for the current valid affinity succeeds without changing its core. Otherwise remove the thread from the old buckets, insert it in the new buckets if runnable and eligible, and choose both running threads in the migration rule.'
+- id: DEC-DYNAMIC-17
+  target: [MSG-10, MSG-03, MSG-16, MSG-17, MSG-18]
+  issue: 'The extract does not enumerate all identity aliases among caller, service, source and authority.'
+  decision: 'Allow aliases when a capability and its referent have the required types. Treat a caller modifying its own priority or MCP like any other caller. Use the authority MCP before the update, including when the target supplies its own authority. Preserve the explicit self-read and self-write IllegalOperation cases.'
+- id: DEC-DYNAMIC-18
+  target: [MSG-08, MSG-09, MSG-28]
+  issue: 'The SRS does not specify synchronization between bulk register operations, rescheduling and per-cell delivery.'
+  decision: 'An invocation accepts a complete register bank and sends its per-cell notices in the same transition as its thread scheduling change. The next state may contain outstanding cell messages. A read emits the final result after collecting its entire prefix. A fault register reply updates the indices in its boot fault order.'
+- id: DEC-DYNAMIC-19
+  target: [MSG-05, MSG-06, MSG-07]
+  issue: 'The SRS omits the treatment of individual validation witnesses when several configuration capabilities are unusable, and the RISC-V root-data effect.'
+  decision: 'Resolve each root and frame CPtr in the caller CSpace. An absent address, wrong capability type, unassigned VSpace, invalid CNode guard or device frame fails its applicable check. Treat a page-crossing buffer as invalid alignment. Configure maps this failure to IllegalOperation and SetIPCBuffer to AlignmentError. Apply all validated fields together. Retain the old effective guard on zero data and retain effective VSpace root data on x86 or ARM. Store supplied VSpace data on RISC-V.'
+- id: DEC-DYNAMIC-20
+  target: [MSG-19, MSG-20, MSG-21, MSG-27, MSG-02]
+  issue: 'These interfaces or abstract environment events lack an explicit result contract in the excerpt.'
+  decision: 'Consume successful events without an additional invocation reply. Disable an unsupported domain, missing start entry, zero schedule duration, out-of-capacity index, inappropriate cap, or incompatible mapping operand.'
+- id: DEC-DYNAMIC-21
+  target: [MSG-23, MSG-24, MSG-25, MSG-26]
+  issue: 'The excerpt does not specify how simulated processor events select their thread.'
+  decision: 'Execute a processor-originated event only for a runnable TCB selected by its own core in the currently active domain. A queued CheckIPC rechecks that scheduling condition. Handler validation processes the already raised fault on its runnable TCB, independent of intervening CPU selection.'

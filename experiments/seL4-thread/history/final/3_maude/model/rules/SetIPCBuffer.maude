@@ -1,0 +1,126 @@
+omod RULES-SetIPCBuffer is
+  protecting CLASSES .
+
+  var device : Bool .
+  vars argumentKind serviceKind : CapabilityKind .
+  var callerBuffer : MaybeOid .
+  vars buffer bufferBits bufferFrame pageBits : Nat .
+  vars caller newFrame service serviceSpace targetThread : Oid .
+  var callerSlots : OidSet .
+
+  crl [RULE-71] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-72] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : callerSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), (not contains(callerSlots, capabilitySlot(slotSpace(service), bufferFrame))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-73] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), (argumentKind =/= frameCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-74] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= frameCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (service == capabilitySlot(slotSpace(service), bufferFrame))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-75] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < newFrame : Resource | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), device, false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-76] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newFrame : Resource | >
+     < caller : TCB | >
+   if ((contains(errors((frameCap =/= tcbCap), device, false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (service == capabilitySlot(slotSpace(service), bufferFrame))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-77] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < kernel : Kernel | bufferSizeBits : bufferBits, pageBits : pageBits >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4AlignmentError)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if (contains(errors((serviceKind =/= tcbCap), false, false, (not aligned(buffer, bufferBits, pageBits))), seL4AlignmentError) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-78] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < targetThread : TCB | >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | bufferSizeBits : bufferBits, pageBits : pageBits >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < targetThread : TCB | bufferFrame : newFrame, bufferAddress : buffer >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < newFrame : Resource | >
+   if ((errors(false, device, false, (not aligned(buffer, bufferBits, pageBits))) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-79] :
+     SetIPCBuffer(service, caller, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < targetThread : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | bufferSizeBits : bufferBits, pageBits : pageBits >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < targetThread : TCB | bufferFrame : newFrame, bufferAddress : buffer >
+     < kernel : Kernel | >
+     < newFrame : Resource | >
+   if (((errors(false, device, false, (not aligned(buffer, bufferBits, pageBits))) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

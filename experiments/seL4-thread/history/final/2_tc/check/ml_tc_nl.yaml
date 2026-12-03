@@ -1,0 +1,2368 @@
+statements:
+  - id: N-01
+    test_case: TC-N-01
+    text: 'The service capability in the caller''s capability space designates untyped memory.'
+  - id: N-02
+    test_case: TC-N-01
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-03
+    test_case: TC-N-01
+    text: 'The destination is an unused address in the caller''s capability space.'
+  - id: N-04
+    test_case: TC-N-01
+    text: 'The caller invokes RetypeTCB on the untyped service with the unused slot as the destination.'
+  - id: N-05
+    test_case: TC-N-01
+    text: 'The kernel''s thread set contains a new, inactive TCB with a flag mask of 0, so all its flags are clear.'
+  - id: N-06
+    test_case: TC-N-02
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-07
+    test_case: TC-N-02
+    text: 'The caller and the target are different threads.'
+  - id: N-08
+    test_case: TC-N-02
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-09
+    test_case: TC-N-02
+    text: 'The target starts inactive.'
+  - id: N-10
+    test_case: TC-N-02
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-11
+    test_case: TC-N-02
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-12
+    test_case: TC-N-02
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-13
+    test_case: TC-N-02
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-14
+    test_case: TC-N-02
+    text: 'The caller invokes SetSpace on the service with the fault-handler pointer and the two proposed root pointers, supplying 0 for both root-data words.'
+  - id: N-15
+    test_case: TC-N-02
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-16
+    test_case: TC-N-02
+    text: 'The target''s fault-handler address is the supplied endpoint pointer, and its capability space and virtual address space are the supplied new spaces.'
+  - id: N-17
+    test_case: TC-N-04
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-18
+    test_case: TC-N-04
+    text: 'The caller and the target are different threads.'
+  - id: N-19
+    test_case: TC-N-04
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-20
+    test_case: TC-N-04
+    text: 'The target starts inactive.'
+  - id: N-21
+    test_case: TC-N-04
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-22
+    test_case: TC-N-04
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-23
+    test_case: TC-N-04
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-24
+    test_case: TC-N-04
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-25
+    test_case: TC-N-04
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-26
+    test_case: TC-N-04
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-27
+    test_case: TC-N-04
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-28
+    test_case: TC-N-04
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-29
+    test_case: TC-N-04
+    text: 'The target''s fault-handler address is the supplied endpoint pointer, and its capability space and virtual address space are the supplied new spaces.'
+  - id: N-30
+    test_case: TC-N-04
+    text: 'The target''s IPC buffer uses the supplied address and the proposed frame.'
+  - id: N-31
+    test_case: TC-N-06
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-32
+    test_case: TC-N-06
+    text: 'The caller and the target are different threads.'
+  - id: N-33
+    test_case: TC-N-06
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-34
+    test_case: TC-N-06
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-35
+    test_case: TC-N-06
+    text: 'The target has a capability-space root, an assigned virtual-space root and its complete register bank.'
+  - id: N-36
+    test_case: TC-N-06
+    text: 'The target starts inactive.'
+  - id: N-37
+    test_case: TC-N-06
+    text: 'The register list contains the initial stack pointer and instruction pointer at their respective register indices.'
+  - id: N-38
+    test_case: TC-N-06
+    text: 'The requested count equals the number of supplied words, covers both pointer indices and does not exceed the number of entries in the kernel''s register keep-mask list.'
+  - id: N-39
+    test_case: TC-N-06
+    text: 'The caller invokes WriteRegisters on the service with the supplied register words and count, requesting target resumption and passing architecture flags of 0.'
+  - id: N-40
+    test_case: TC-N-06
+    text: 'The target is runnable and immediately appears in its core''s ready queue at index 256 times its domain number plus its priority.'
+  - id: N-41
+    test_case: TC-N-08
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-42
+    test_case: TC-N-08
+    text: 'The caller and the target are different threads.'
+  - id: N-43
+    test_case: TC-N-08
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-44
+    test_case: TC-N-08
+    text: 'The target has a capability-space root, an assigned virtual-space root and its complete register bank.'
+  - id: N-45
+    test_case: TC-N-08
+    text: 'The target starts inactive.'
+  - id: N-46
+    test_case: TC-N-08
+    text: 'The register list contains the initial stack pointer and instruction pointer at their respective register indices.'
+  - id: N-47
+    test_case: TC-N-08
+    text: 'The requested count equals the number of supplied words, covers both pointer indices and does not exceed the number of entries in the kernel''s register keep-mask list.'
+  - id: N-48
+    test_case: TC-N-08
+    text: 'The caller invokes WriteRegisters on the service with the supplied register words and count, leaving the resume option off and passing architecture flags of 0.'
+  - id: N-49
+    test_case: TC-N-08
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-50
+    test_case: TC-N-08
+    text: 'The target stays inactive.'
+  - id: N-51
+    test_case: TC-N-09
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-52
+    test_case: TC-N-09
+    text: 'The caller and the target are different threads.'
+  - id: N-53
+    test_case: TC-N-09
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-54
+    test_case: TC-N-09
+    text: 'The target has a capability-space root, an assigned virtual-space root and its complete register bank.'
+  - id: N-55
+    test_case: TC-N-09
+    text: 'The target starts inactive.'
+  - id: N-56
+    test_case: TC-N-09
+    text: 'The caller invokes Resume on the service.'
+  - id: N-57
+    test_case: TC-N-09
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-58
+    test_case: TC-N-09
+    text: 'The target is runnable and immediately appears in its core''s ready queue at index 256 times its domain number plus its priority.'
+  - id: N-59
+    test_case: TC-N-12
+    text: 'The kernel has at least two processor cores.'
+  - id: N-60
+    test_case: TC-N-12
+    text: 'The creation core initially runs the caller in the active domain.'
+  - id: N-61
+    test_case: TC-N-12
+    text: 'The caller''s priority is 0.'
+  - id: N-62
+    test_case: TC-N-12
+    text: 'The caller''s maximum controlled priority is at least 1, authorizing priority 1.'
+  - id: N-63
+    test_case: TC-N-12
+    text: 'Initially the creation core''s ready queues contain no eligible thread other than the caller.'
+  - id: N-64
+    test_case: TC-N-12
+    text: 'The service capability in the caller''s capability space designates untyped memory.'
+  - id: N-65
+    test_case: TC-N-12
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-66
+    test_case: TC-N-12
+    text: 'The destination is an unused address in the caller''s capability space.'
+  - id: N-67
+    test_case: TC-N-12
+    text: 'The caller invokes RetypeTCB on the untyped service with the unused slot as the destination.'
+  - id: N-68
+    test_case: TC-N-12
+    text: 'The new TCB is the target, and the caller uses its destination slot as the service for the following invocations.'
+  - id: N-69
+    test_case: TC-N-12
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-70
+    test_case: TC-N-12
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-71
+    test_case: TC-N-12
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-72
+    test_case: TC-N-12
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-73
+    test_case: TC-N-12
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-74
+    test_case: TC-N-12
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-75
+    test_case: TC-N-12
+    text: 'The caller invokes Configure on the new TCB''s destination slot with the fault-handler pointer, both proposed roots, 0 for each root-data word, and the proposed buffer address and frame pointer.'
+  - id: N-76
+    test_case: TC-N-12
+    text: 'The authority pointer in the caller''s capability space selects a TCB capability for the caller itself.'
+  - id: N-77
+    test_case: TC-N-12
+    text: 'The caller invokes SetPriority on the new TCB''s destination slot with its own TCB as authority and 1 as the requested priority.'
+  - id: N-78
+    test_case: TC-N-12
+    text: 'The caller issues no SetAffinity request for the new TCB during creation, configuration or resumption.'
+  - id: N-79
+    test_case: TC-N-12
+    text: 'Finally the caller invokes Resume on the new TCB''s destination slot.'
+  - id: N-80
+    test_case: TC-N-12
+    text: 'The new TCB is runnable, is assigned to the core on which the caller issued RetypeTCB, and is now the thread running on that core.'
+  - id: N-81
+    test_case: TC-N-13
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-82
+    test_case: TC-N-13
+    text: 'The caller and the target are different threads.'
+  - id: N-83
+    test_case: TC-N-13
+    text: 'The target starts runnable.'
+  - id: N-84
+    test_case: TC-N-13
+    text: 'The caller invokes Suspend on the service.'
+  - id: N-85
+    test_case: TC-N-13
+    text: 'After suspension the caller invokes Resume on the same service.'
+  - id: N-86
+    test_case: TC-N-13
+    text: 'The external observer receives a successful InvocationResult for Suspend.'
+  - id: N-87
+    test_case: TC-N-13
+    text: 'Immediately after Suspend, the target is suspended.'
+  - id: N-88
+    test_case: TC-N-13
+    text: 'The external observer receives a successful InvocationResult for Resume.'
+  - id: N-89
+    test_case: TC-N-13
+    text: 'After Resume, the same target is runnable.'
+  - id: N-90
+    test_case: TC-N-14
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-91
+    test_case: TC-N-14
+    text: 'The caller and the target are different threads.'
+  - id: N-92
+    test_case: TC-N-14
+    text: 'The target is runnable, and the service capability is its only capability reference.'
+  - id: N-93
+    test_case: TC-N-14
+    text: 'The caller invokes DeleteCapability on the service slot.'
+  - id: N-94
+    test_case: TC-N-14
+    text: 'The target is suspended.'
+  - id: N-95
+    test_case: TC-N-15
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-96
+    test_case: TC-N-15
+    text: 'The caller and the target are different threads.'
+  - id: N-97
+    test_case: TC-N-15
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-98
+    test_case: TC-N-15
+    text: 'The register banks involved have a register at every index in the kernel''s register keep-mask list.'
+  - id: N-99
+    test_case: TC-N-15
+    text: 'The target starts suspended.'
+  - id: N-100
+    test_case: TC-N-15
+    text: 'The requested count is at least 1 and at most the number of entries in the kernel''s register keep-mask list, inclusive.'
+  - id: N-101
+    test_case: TC-N-15
+    text: 'The caller invokes ReadRegisters on the service for the chosen count with the suspend option off and architecture flags of 0.'
+  - id: N-102
+    test_case: TC-N-15
+    text: 'The external observer receives a successful RegistersRead reply containing the target''s original register values in order from index 0 through the requested count minus one.'
+  - id: N-103
+    test_case: TC-N-16
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-104
+    test_case: TC-N-16
+    text: 'The caller and the target are different threads.'
+  - id: N-105
+    test_case: TC-N-16
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-106
+    test_case: TC-N-16
+    text: 'The register banks involved have a register at every index in the kernel''s register keep-mask list.'
+  - id: N-107
+    test_case: TC-N-16
+    text: 'The target starts runnable.'
+  - id: N-108
+    test_case: TC-N-16
+    text: 'The requested count is at least 1 and at most the number of entries in the kernel''s register keep-mask list, inclusive.'
+  - id: N-109
+    test_case: TC-N-16
+    text: 'The caller invokes ReadRegisters on the service for the chosen count with source suspension requested and architecture flags of 0.'
+  - id: N-110
+    test_case: TC-N-16
+    text: 'The external observer receives a successful RegistersRead reply containing the target''s original register values in order from index 0 through the requested count minus one.'
+  - id: N-111
+    test_case: TC-N-16
+    text: 'The target is suspended.'
+  - id: N-112
+    test_case: TC-N-17
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-113
+    test_case: TC-N-17
+    text: 'The caller and the target are different threads.'
+  - id: N-114
+    test_case: TC-N-17
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-115
+    test_case: TC-N-17
+    text: 'The source pointer in the caller''s capability space selects a TCB capability for the source thread.'
+  - id: N-116
+    test_case: TC-N-17
+    text: 'The source, target and caller are three different threads.'
+  - id: N-117
+    test_case: TC-N-17
+    text: 'The register banks involved have a register at every index in the kernel''s register keep-mask list.'
+  - id: N-118
+    test_case: TC-N-17
+    text: 'The source starts runnable and the target starts suspended.'
+  - id: N-119
+    test_case: TC-N-17
+    text: 'At least one frame register and at least one integer register outside the frame group have different source and destination values at the same index.'
+  - id: N-120
+    test_case: TC-N-17
+    text: 'Each chosen source value is preserved by register sanitization at its index.'
+  - id: N-121
+    test_case: TC-N-17
+    text: 'The caller invokes CopyRegisters on the service with the source pointer, requesting source suspension, target resumption and transfer of both frame and integer registers, with architecture flags of 0.'
+  - id: N-122
+    test_case: TC-N-17
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-123
+    test_case: TC-N-17
+    text: 'Every destination frame and integer register equals the source register''s pre-invocation value at the same index.'
+  - id: N-124
+    test_case: TC-N-17
+    text: 'The source is suspended and the target is runnable.'
+  - id: N-125
+    test_case: TC-N-18
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-126
+    test_case: TC-N-18
+    text: 'The caller and the target are different threads.'
+  - id: N-127
+    test_case: TC-N-18
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-128
+    test_case: TC-N-18
+    text: 'The source pointer in the caller''s capability space selects a TCB capability for the source thread.'
+  - id: N-129
+    test_case: TC-N-18
+    text: 'The source, target and caller are three different threads.'
+  - id: N-130
+    test_case: TC-N-18
+    text: 'The register banks involved have a register at every index in the kernel''s register keep-mask list.'
+  - id: N-131
+    test_case: TC-N-18
+    text: 'The source starts runnable and the target starts suspended.'
+  - id: N-132
+    test_case: TC-N-18
+    text: 'At least one frame register and at least one integer register outside the frame group have different source and destination values at the same index.'
+  - id: N-133
+    test_case: TC-N-18
+    text: 'Each chosen source value is preserved by register sanitization at its index.'
+  - id: N-134
+    test_case: TC-N-18
+    text: 'The caller invokes CopyRegisters on the service with the source pointer, requesting only frame registers, leaving source suspension and target resumption off, and supplying architecture flags of 0.'
+  - id: N-135
+    test_case: TC-N-18
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-136
+    test_case: TC-N-18
+    text: 'Every destination frame register equals the source register''s pre-invocation value at the same index.'
+  - id: N-137
+    test_case: TC-N-18
+    text: 'The other destination registers retain their original values.'
+  - id: N-138
+    test_case: TC-N-18
+    text: 'The source stays runnable and the target stays suspended.'
+  - id: N-139
+    test_case: TC-N-19
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-140
+    test_case: TC-N-19
+    text: 'The caller and the target are different threads.'
+  - id: N-141
+    test_case: TC-N-19
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-142
+    test_case: TC-N-19
+    text: 'The source pointer in the caller''s capability space selects a TCB capability for the source thread.'
+  - id: N-143
+    test_case: TC-N-19
+    text: 'The source, target and caller are three different threads.'
+  - id: N-144
+    test_case: TC-N-19
+    text: 'The register banks involved have a register at every index in the kernel''s register keep-mask list.'
+  - id: N-145
+    test_case: TC-N-19
+    text: 'The source starts runnable and the target starts suspended.'
+  - id: N-146
+    test_case: TC-N-19
+    text: 'At least one frame register and at least one integer register outside the frame group have different source and destination values at the same index.'
+  - id: N-147
+    test_case: TC-N-19
+    text: 'Each chosen source value is preserved by register sanitization at its index.'
+  - id: N-148
+    test_case: TC-N-19
+    text: 'The caller invokes CopyRegisters on the service with the source pointer, requesting only integer registers, leaving source suspension and target resumption off, and supplying architecture flags of 0.'
+  - id: N-149
+    test_case: TC-N-19
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-150
+    test_case: TC-N-19
+    text: 'Every destination register outside the frame group equals the source register''s pre-invocation value at the same index.'
+  - id: N-151
+    test_case: TC-N-19
+    text: 'The other destination registers retain their original values.'
+  - id: N-152
+    test_case: TC-N-19
+    text: 'The source stays runnable and the target stays suspended.'
+  - id: N-153
+    test_case: TC-N-20
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-154
+    test_case: TC-N-20
+    text: 'The caller and the target are different threads.'
+  - id: N-155
+    test_case: TC-N-20
+    text: 'The caller invokes SetFlags on the service with clear mask 0 and set mask 1, requesting that the flag disabling floating-point access be set.'
+  - id: N-156
+    test_case: TC-N-20
+    text: 'After the first reply, the caller invokes SetFlags with clear mask 1 and set mask 0 to clear the floating-point-disable flag.'
+  - id: N-157
+    test_case: TC-N-20
+    text: 'The external observer receives a FlagsResult of 1 with the floating-point-disable flag set and then a FlagsResult of 0 with all flags clear.'
+  - id: N-158
+    test_case: TC-N-21
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-159
+    test_case: TC-N-21
+    text: 'The caller and the target are different threads.'
+  - id: N-160
+    test_case: TC-N-21
+    text: 'The caller invokes SetFlags on the service with both clear and set masks equal to 1, selecting the floating-point-disable flag in both masks.'
+  - id: N-161
+    test_case: TC-N-21
+    text: 'The target''s flag mask is 1 with the floating-point-disable flag set, and the external FlagsResult reports 1.'
+  - id: N-162
+    test_case: TC-N-22
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-163
+    test_case: TC-N-22
+    text: 'The caller and the target are different threads.'
+  - id: N-164
+    test_case: TC-N-22
+    text: 'The target starts with flag mask 1, with only the floating-point-disable flag set.'
+  - id: N-165
+    test_case: TC-N-22
+    text: 'The caller invokes SetFlags on the service with clear and set masks of 0, selecting no bits.'
+  - id: N-166
+    test_case: TC-N-22
+    text: 'The target keeps flag mask 1 with the floating-point-disable flag set, and the external FlagsResult reports 1.'
+  - id: N-167
+    test_case: TC-N-23
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-168
+    test_case: TC-N-23
+    text: 'The caller and the target are different threads.'
+  - id: N-169
+    test_case: TC-N-23
+    text: 'The caller invokes SetFlags on the service with clear mask 0 and set mask 2, selecting bit 1 for setting.'
+  - id: N-170
+    test_case: TC-N-23
+    text: 'The target''s flags stay unchanged, and the external FlagsResult reports the pre-invocation flag mask.'
+  - id: N-171
+    test_case: TC-N-24
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-172
+    test_case: TC-N-24
+    text: 'The caller and the target are different threads.'
+  - id: N-173
+    test_case: TC-N-24
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-174
+    test_case: TC-N-24
+    text: 'The target has no bound notification.'
+  - id: N-175
+    test_case: TC-N-24
+    text: 'In the caller''s capability space, the notification pointer selects a capability for the proposed notification object with rights that include read access.'
+  - id: N-176
+    test_case: TC-N-24
+    text: 'The proposed notification object is initially unbound.'
+  - id: N-177
+    test_case: TC-N-24
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-178
+    test_case: TC-N-24
+    text: 'After the first reply, the caller invokes UnbindNotification on the same service.'
+  - id: N-179
+    test_case: TC-N-24
+    text: 'The external observer receives a successful InvocationResult for BindNotification.'
+  - id: N-180
+    test_case: TC-N-24
+    text: 'After binding, the target references the proposed notification and that notification identifies the target as its bound thread.'
+  - id: N-181
+    test_case: TC-N-24
+    text: 'The external observer receives a successful InvocationResult for UnbindNotification.'
+  - id: N-182
+    test_case: TC-N-24
+    text: 'After unbinding, the target references no notification and the notification identifies no bound thread.'
+  - id: N-183
+    test_case: TC-N-25
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-184
+    test_case: TC-N-25
+    text: 'The caller and the target are different threads.'
+  - id: N-185
+    test_case: TC-N-25
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-186
+    test_case: TC-N-25
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-187
+    test_case: TC-N-25
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-188
+    test_case: TC-N-25
+    text: 'The caller invokes SetIPCBuffer on the service with the proposed buffer address and frame pointer.'
+  - id: N-189
+    test_case: TC-N-25
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-190
+    test_case: TC-N-25
+    text: 'The target''s IPC buffer uses the supplied address and the proposed frame.'
+  - id: N-191
+    test_case: TC-N-26
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-192
+    test_case: TC-N-26
+    text: 'The caller and the target are different threads.'
+  - id: N-193
+    test_case: TC-N-26
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-194
+    test_case: TC-N-26
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-195
+    test_case: TC-N-26
+    text: 'The authority thread''s maximum controlled priority is 255.'
+  - id: N-196
+    test_case: TC-N-26
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 255.'
+  - id: N-197
+    test_case: TC-N-26
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-198
+    test_case: TC-N-26
+    text: 'The target''s priority is 255.'
+  - id: N-199
+    test_case: TC-N-27
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the caller itself.'
+  - id: N-200
+    test_case: TC-N-27
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-201
+    test_case: TC-N-27
+    text: 'The caller''s maximum controlled priority is 100, and the service capability designates the caller.'
+  - id: N-202
+    test_case: TC-N-27
+    text: 'The caller invokes SetPriority on its own TCB service, using the same service address as authority and requesting priority 50.'
+  - id: N-203
+    test_case: TC-N-27
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-204
+    test_case: TC-N-27
+    text: 'The caller''s priority is 50.'
+  - id: N-205
+    test_case: TC-N-28
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-206
+    test_case: TC-N-28
+    text: 'The caller and the target are different threads.'
+  - id: N-207
+    test_case: TC-N-28
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-208
+    test_case: TC-N-28
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-209
+    test_case: TC-N-28
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-210
+    test_case: TC-N-28
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 50.'
+  - id: N-211
+    test_case: TC-N-28
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-212
+    test_case: TC-N-28
+    text: 'The target''s maximum controlled priority is 50.'
+  - id: N-213
+    test_case: TC-N-29
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-214
+    test_case: TC-N-29
+    text: 'The caller and the target are different threads.'
+  - id: N-215
+    test_case: TC-N-29
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-216
+    test_case: TC-N-29
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-217
+    test_case: TC-N-29
+    text: 'The authority thread''s maximum controlled priority is 255.'
+  - id: N-218
+    test_case: TC-N-29
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 255.'
+  - id: N-219
+    test_case: TC-N-29
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-220
+    test_case: TC-N-29
+    text: 'The target''s maximum controlled priority is 255.'
+  - id: N-221
+    test_case: TC-N-30
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-222
+    test_case: TC-N-30
+    text: 'The caller and the target are different threads.'
+  - id: N-223
+    test_case: TC-N-30
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-224
+    test_case: TC-N-30
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-225
+    test_case: TC-N-30
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-226
+    test_case: TC-N-30
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-227
+    test_case: TC-N-30
+    text: 'The caller invokes SetSchedParams on the service with the authority pointer, requested maximum controlled priority 80 and requested scheduling priority 60.'
+  - id: N-228
+    test_case: TC-N-30
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-229
+    test_case: TC-N-30
+    text: 'The target has maximum controlled priority 80 and scheduling priority 60.'
+  - id: N-230
+    test_case: TC-N-34
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-231
+    test_case: TC-N-34
+    text: 'The caller and the target are different threads.'
+  - id: N-232
+    test_case: TC-N-34
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-233
+    test_case: TC-N-34
+    text: 'The requested affinity is the number of an existing kernel core other than the target''s current core.'
+  - id: N-234
+    test_case: TC-N-34
+    text: 'The caller invokes SetAffinity on the service with the chosen core number.'
+  - id: N-235
+    test_case: TC-N-34
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-236
+    test_case: TC-N-34
+    text: 'The target is assigned to the core with the requested affinity number.'
+  - id: N-237
+    test_case: TC-N-35
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-238
+    test_case: TC-N-35
+    text: 'The caller and the target are different threads.'
+  - id: N-239
+    test_case: TC-N-35
+    text: 'The kernel uses x86_64 with 64-bit words, and the target''s register bank includes the TLS base register.'
+  - id: N-240
+    test_case: TC-N-35
+    text: 'The kernel''s keep masks and forced bits preserve the canonical TLS address 4096 when the TLS base value is sanitized.'
+  - id: N-241
+    test_case: TC-N-35
+    text: 'The caller invokes SetTLSBase on the service with TLS base address 4096.'
+  - id: N-242
+    test_case: TC-N-35
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-243
+    test_case: TC-N-35
+    text: 'The target''s TLS base register contains 4096.'
+  - id: N-244
+    test_case: TC-N-36
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-245
+    test_case: TC-N-36
+    text: 'The caller and the target are different threads.'
+  - id: N-246
+    test_case: TC-N-36
+    text: 'The kernel uses x86_64 with 64-bit words, and the target''s register bank includes the TLS base register.'
+  - id: N-247
+    test_case: TC-N-36
+    text: 'The caller invokes SetTLSBase on the service with TLS base address 140737488355328.'
+  - id: N-248
+    test_case: TC-N-36
+    text: 'The external observer receives a successful InvocationResult.'
+  - id: N-249
+    test_case: TC-N-36
+    text: 'The target''s TLS base register contains 0.'
+  - id: N-250
+    test_case: TC-N-47
+    text: 'The test observes the initial TCB at kernel startup.'
+  - id: N-251
+    test_case: TC-N-47
+    text: 'The initial thread''s scheduling priority and maximum controlled priority are both 255.'
+  - id: N-252
+    test_case: TC-N-48
+    text: 'Two runnable threads with priorities 100 and 50 share a core, belong to the current schedule entry''s domain and are simultaneously eligible in that core''s ready queues.'
+  - id: N-253
+    test_case: TC-N-48
+    text: 'Every other runnable thread on that core has priority below 100.'
+  - id: N-254
+    test_case: TC-N-48
+    text: 'The shared core receives RefreshDispatch.'
+  - id: N-255
+    test_case: TC-N-48
+    text: 'The shared core runs the thread with priority 100.'
+  - id: N-256
+    test_case: TC-N-49
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-257
+    test_case: TC-N-49
+    text: 'The caller and the target are different threads.'
+  - id: N-258
+    test_case: TC-N-49
+    text: 'The caller is running at priority 50.'
+  - id: N-259
+    test_case: TC-N-49
+    text: 'The target is suspended at priority 100.'
+  - id: N-260
+    test_case: TC-N-49
+    text: 'The caller and target share a core and both belong to the current schedule entry''s domain.'
+  - id: N-261
+    test_case: TC-N-49
+    text: 'Every other runnable thread on that core has priority below 100.'
+  - id: N-262
+    test_case: TC-N-49
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-263
+    test_case: TC-N-49
+    text: 'The caller invokes Resume on the service.'
+  - id: N-264
+    test_case: TC-N-49
+    text: 'The shared core switches from running the caller to running the target.'
+  - id: N-265
+    test_case: TC-N-73
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-266
+    test_case: TC-N-73
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-267
+    test_case: TC-N-73
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-268
+    test_case: TC-N-73
+    text: 'The target has a virtual-space root, and the virtual page containing the fault address is unmapped in that space.'
+  - id: N-269
+    test_case: TC-N-73
+    text: 'A frame is available for mapping.'
+  - id: N-270
+    test_case: TC-N-73
+    text: 'The target receives a PageFault for the specified address with the instruction-fetch indicator false and fault status 0.'
+  - id: N-271
+    test_case: TC-N-73
+    text: 'Once the handler receives the fault, the target''s virtual space receives a MapPage request for the available frame and the page number obtained by dividing the fault address by the page size and taking the integer quotient.'
+  - id: N-272
+    test_case: TC-N-73
+    text: 'After the mapping, the target receives a FaultReply with label 0, length 0 and no words.'
+  - id: N-273
+    test_case: TC-N-73
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_VMFault, carrying the target''s original instruction pointer, the fault address, instruction-fetch indicator 0 and fault status 0 in that order.'
+  - id: N-274
+    test_case: TC-N-73
+    text: 'After the fault reply, the target is runnable.'
+  - id: N-275
+    test_case: TC-N-74
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-276
+    test_case: TC-N-74
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-277
+    test_case: TC-N-74
+    text: 'The handler endpoint capability has exactly the write and grant-reply rights.'
+  - id: N-278
+    test_case: TC-N-74
+    text: 'There is no capability slot at the invoked address in the target''s capability space.'
+  - id: N-279
+    test_case: TC-N-74
+    text: 'The target receives an IPC call request at that address with no extra capabilities and no message words.'
+  - id: N-280
+    test_case: TC-N-74
+    text: 'After fault delivery, the target receives a FaultReply with label 0, length 0 and no words.'
+  - id: N-281
+    test_case: TC-N-74
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_CapFault, carrying the target''s original instruction pointer, the invoked address, receive-phase indicator 0 and lookup-failure code 1 in that order.'
+  - id: N-282
+    test_case: TC-N-74
+    text: 'After the fault reply, the target is runnable.'
+  - id: N-283
+    test_case: TC-N-75
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-284
+    test_case: TC-N-75
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-285
+    test_case: TC-N-75
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-286
+    test_case: TC-N-75
+    text: 'The invoked pointer in the target''s capability space selects an endpoint capability with write access to an endpoint.'
+  - id: N-287
+    test_case: TC-N-75
+    text: 'The target has an IPC buffer frame.'
+  - id: N-288
+    test_case: TC-N-75
+    text: 'The extra-capability list contains exactly one address, which is absent from the target''s capability space.'
+  - id: N-289
+    test_case: TC-N-75
+    text: 'The target receives an IPC send request to the invoked endpoint with that single extra-capability address and no message words.'
+  - id: N-290
+    test_case: TC-N-75
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_CapFault, carrying the target''s original instruction pointer, the sole extra-capability address, receive-phase indicator 0 and lookup-failure code 1 in that order.'
+  - id: N-291
+    test_case: TC-N-76
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-292
+    test_case: TC-N-76
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-293
+    test_case: TC-N-76
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-294
+    test_case: TC-N-76
+    text: 'There is no capability slot at the invoked address in the target''s capability space.'
+  - id: N-295
+    test_case: TC-N-76
+    text: 'The target receives an IPC receive request at the invoked address with no extra capabilities and no message words.'
+  - id: N-296
+    test_case: TC-N-76
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_CapFault, carrying the target''s original instruction pointer, the invoked address, receive-phase indicator 1 and lookup-failure code 1 in that order.'
+  - id: N-297
+    test_case: TC-N-77
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-298
+    test_case: TC-N-77
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-299
+    test_case: TC-N-77
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-300
+    test_case: TC-N-77
+    text: 'The invoked pointer in the target''s capability space selects a slot holding a capability of the otherCap kind.'
+  - id: N-301
+    test_case: TC-N-77
+    text: 'The target receives a nonblocking IPC receive request at the invoked address with no extra capabilities and no message words.'
+  - id: N-302
+    test_case: TC-N-77
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_CapFault, carrying the target''s original instruction pointer, the invoked address, receive-phase indicator 1 and lookup-failure code 2 in that order.'
+  - id: N-303
+    test_case: TC-N-78
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-304
+    test_case: TC-N-78
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-305
+    test_case: TC-N-78
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-306
+    test_case: TC-N-78
+    text: 'The invoked pointer in the target''s capability space selects a capability for an endpoint with an empty rights set.'
+  - id: N-307
+    test_case: TC-N-78
+    text: 'The target receives an IPC receive request at the invoked address with no extra capabilities and no message words.'
+  - id: N-308
+    test_case: TC-N-78
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_CapFault, carrying the target''s original instruction pointer, the invoked address, receive-phase indicator 1 and lookup-failure code 3 in that order.'
+  - id: N-309
+    test_case: TC-N-79
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-310
+    test_case: TC-N-79
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-311
+    test_case: TC-N-79
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-312
+    test_case: TC-N-79
+    text: 'The chosen system-call number is outside the kernel''s set of known system calls.'
+  - id: N-313
+    test_case: TC-N-79
+    text: 'The target receives a SystemCall request with the chosen number.'
+  - id: N-314
+    test_case: TC-N-79
+    text: 'The unknown-system-call register order is nonempty, and the chosen reply word, after sanitization, differs from the initial value of the first register in that order.'
+  - id: N-315
+    test_case: TC-N-79
+    text: 'After fault delivery, the target receives a FaultReply with label 0, length 1 and the single chosen reply word.'
+  - id: N-316
+    test_case: TC-N-79
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_UnknownSyscall, carrying the target''s original register values in the specified unknown-system-call register order.'
+  - id: N-317
+    test_case: TC-N-79
+    text: 'After the fault reply, the target is runnable.'
+  - id: N-318
+    test_case: TC-N-79
+    text: 'The first register in unknown-system-call reply order takes the sanitized value of the supplied word, and every remaining register keeps its original value.'
+  - id: N-319
+    test_case: TC-N-80
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-320
+    test_case: TC-N-80
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-321
+    test_case: TC-N-80
+    text: 'The unknown-system-call register order contains at least one register whose delivered value can be compared with its value after the reply.'
+  - id: N-322
+    test_case: TC-N-80
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-323
+    test_case: TC-N-80
+    text: 'The chosen system-call number is outside the kernel''s set of known system calls.'
+  - id: N-324
+    test_case: TC-N-80
+    text: 'The target receives a SystemCall request with the chosen number.'
+  - id: N-325
+    test_case: TC-N-80
+    text: 'After fault delivery, the target receives a FaultReply with label 0, length 0 and no words.'
+  - id: N-326
+    test_case: TC-N-80
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_UnknownSyscall, carrying the target''s original register values in the specified unknown-system-call register order.'
+  - id: N-327
+    test_case: TC-N-80
+    text: 'After the fault reply, the target is runnable and every target register retains its original value.'
+  - id: N-328
+    test_case: TC-N-81
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-329
+    test_case: TC-N-81
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-330
+    test_case: TC-N-81
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-331
+    test_case: TC-N-81
+    text: 'The target receives a UserException message with an empty list of detail words.'
+  - id: N-332
+    test_case: TC-N-81
+    text: 'The user-exception register order is nonempty, and the chosen reply word, after sanitization, differs from the initial value of the first register in that order.'
+  - id: N-333
+    test_case: TC-N-81
+    text: 'After fault delivery, the target receives a FaultReply with label 0, length 1 and the single chosen reply word.'
+  - id: N-334
+    test_case: TC-N-81
+    text: 'The external observer sees a DeliveredIPC from the target to the handler labelled seL4_Fault_UserException, carrying the target''s original register values in the specified user-exception register order.'
+  - id: N-335
+    test_case: TC-N-81
+    text: 'After the fault reply, the target is runnable.'
+  - id: N-336
+    test_case: TC-N-81
+    text: 'The first register in user-exception reply order takes the sanitized value of the supplied word, and every remaining register keeps its original value.'
+  - id: N-337
+    test_case: TC-N-82
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-338
+    test_case: TC-N-82
+    text: 'The target''s fault-handler address is 0, designating no handler.'
+  - id: N-339
+    test_case: TC-N-82
+    text: 'The chosen system-call number is outside the kernel''s set of known system calls.'
+  - id: N-340
+    test_case: TC-N-82
+    text: 'The target receives a SystemCall request with the chosen number.'
+  - id: N-341
+    test_case: TC-N-82
+    text: 'The target is paused, and its core never runs it during subsequent scheduling while no further invocation is made on it.'
+  - id: N-342
+    test_case: TC-N-92
+    text: 'The kernel has more than one scheduling domain.'
+  - id: N-343
+    test_case: TC-N-92
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-344
+    test_case: TC-N-92
+    text: 'The thread pointer in the caller''s capability space selects a TCB capability for the target thread.'
+  - id: N-345
+    test_case: TC-N-92
+    text: 'The service slot in the caller''s capability space holds a domain capability.'
+  - id: N-346
+    test_case: TC-N-92
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-347
+    test_case: TC-N-92
+    text: 'The kernel is configured with two scheduling domains.'
+  - id: N-348
+    test_case: TC-N-92
+    text: 'The domain schedule has capacity for two entries.'
+  - id: N-349
+    test_case: TC-N-92
+    text: 'The schedule cycle starts at entry 0.'
+  - id: N-350
+    test_case: TC-N-92
+    text: 'The current schedule entry is 0.'
+  - id: N-351
+    test_case: TC-N-92
+    text: 'Entry 0 selects domain 0.'
+  - id: N-352
+    test_case: TC-N-92
+    text: 'Entry 1 selects domain 1.'
+  - id: N-353
+    test_case: TC-N-92
+    text: 'Entry 0 lasts one tick.'
+  - id: N-354
+    test_case: TC-N-92
+    text: 'Entry 1 lasts one tick.'
+  - id: N-355
+    test_case: TC-N-92
+    text: 'One tick remains in the current entry.'
+  - id: N-356
+    test_case: TC-N-92
+    text: 'The target starts in domain 0.'
+  - id: N-357
+    test_case: TC-N-92
+    text: 'The target is runnable.'
+  - id: N-358
+    test_case: TC-N-92
+    text: 'The target''s priority exceeds that of every other eligible thread on its core in domain 1.'
+  - id: N-359
+    test_case: TC-N-92
+    text: 'The caller invokes SetDomain on the service with the target''s thread pointer and domain number 1.'
+  - id: N-360
+    test_case: TC-N-92
+    text: 'After the domain change, the kernel receives one TimerTick.'
+  - id: N-361
+    test_case: TC-N-92
+    text: 'After dispatch for domain 1, the kernel receives a second TimerTick.'
+  - id: N-362
+    test_case: TC-N-92
+    text: 'After SetDomain, the target belongs to domain 1.'
+  - id: N-363
+    test_case: TC-N-92
+    text: 'The core does not run the target while domain 0 is active, runs it after the switch to domain 1 and ceases to run it when domain 0 becomes active again.'
+  - id: N-364
+    test_case: TC-N-93
+    text: 'The kernel has more than one scheduling domain.'
+  - id: N-365
+    test_case: TC-N-93
+    text: 'The test observes the initial TCB at kernel startup.'
+  - id: N-366
+    test_case: TC-N-93
+    text: 'The initial thread''s capability space contains a slot holding a domain capability.'
+  - id: N-367
+    test_case: TC-F-01
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-368
+    test_case: TC-F-01
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-369
+    test_case: TC-F-01
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-370
+    test_case: TC-F-01
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-371
+    test_case: TC-F-01
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-372
+    test_case: TC-F-01
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-373
+    test_case: TC-F-01
+    text: 'The caller invokes SetSpace on the service with the fault-handler pointer and the two proposed root pointers, supplying 0 for both root-data words.'
+  - id: N-374
+    test_case: TC-F-01
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-375
+    test_case: TC-F-01
+    text: 'Every TCB keeps its original fault-handler address, capability space and virtual address space.'
+  - id: N-376
+    test_case: TC-F-02
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-377
+    test_case: TC-F-02
+    text: 'The caller and the target are different threads.'
+  - id: N-378
+    test_case: TC-F-02
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-379
+    test_case: TC-F-02
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-380
+    test_case: TC-F-02
+    text: 'In the caller''s capability space, the proposed CSpace root pointer selects a capability of the otherCap kind.'
+  - id: N-381
+    test_case: TC-F-02
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-382
+    test_case: TC-F-02
+    text: 'The fault-handler pointer is a valid nonzero endpoint pointer.'
+  - id: N-383
+    test_case: TC-F-02
+    text: 'The caller invokes SetSpace on the service with the fault-handler pointer and the two proposed root pointers, supplying 0 for both root-data words.'
+  - id: N-384
+    test_case: TC-F-02
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-385
+    test_case: TC-F-02
+    text: 'The target keeps its original fault-handler address, capability space and virtual address space.'
+  - id: N-386
+    test_case: TC-F-03
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-387
+    test_case: TC-F-03
+    text: 'The caller and the target are different threads.'
+  - id: N-388
+    test_case: TC-F-03
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-389
+    test_case: TC-F-03
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-390
+    test_case: TC-F-03
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-391
+    test_case: TC-F-03
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-392
+    test_case: TC-F-03
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-393
+    test_case: TC-F-03
+    text: 'The chosen CSpace root data fits in a kernel word but fails guard validation for the new CNode''s radix, the guard-size field width and the machine-word width.'
+  - id: N-394
+    test_case: TC-F-03
+    text: 'The caller invokes SetSpace on the service with the fault-handler and root pointers, supplying the chosen invalid guard data for the CSpace root and 0 for the VSpace root data.'
+  - id: N-395
+    test_case: TC-F-03
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-396
+    test_case: TC-F-03
+    text: 'The target keeps its original fault-handler address, capability space and virtual address space.'
+  - id: N-397
+    test_case: TC-F-04
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-398
+    test_case: TC-F-04
+    text: 'The caller and the target are different threads.'
+  - id: N-399
+    test_case: TC-F-04
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-400
+    test_case: TC-F-04
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-401
+    test_case: TC-F-04
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-402
+    test_case: TC-F-04
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has no assigned address-space identifier.'
+  - id: N-403
+    test_case: TC-F-04
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-404
+    test_case: TC-F-04
+    text: 'The caller invokes SetSpace on the service with the fault-handler pointer and the two proposed root pointers, supplying 0 for both root-data words.'
+  - id: N-405
+    test_case: TC-F-04
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-406
+    test_case: TC-F-04
+    text: 'The target keeps its original fault-handler address, capability space and virtual address space.'
+  - id: N-407
+    test_case: TC-F-05
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-408
+    test_case: TC-F-05
+    text: 'The caller and the target are different threads.'
+  - id: N-409
+    test_case: TC-F-05
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-410
+    test_case: TC-F-05
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-411
+    test_case: TC-F-05
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-412
+    test_case: TC-F-05
+    text: 'In the caller''s capability space, the proposed VSpace root pointer selects a capability of the otherCap kind.'
+  - id: N-413
+    test_case: TC-F-05
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-414
+    test_case: TC-F-05
+    text: 'The caller invokes SetSpace on the service with the fault-handler pointer and the two proposed root pointers, supplying 0 for both root-data words.'
+  - id: N-415
+    test_case: TC-F-05
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-416
+    test_case: TC-F-05
+    text: 'The target keeps its original fault-handler address, capability space and virtual address space.'
+  - id: N-417
+    test_case: TC-F-08
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-418
+    test_case: TC-F-08
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-419
+    test_case: TC-F-08
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-420
+    test_case: TC-F-08
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-421
+    test_case: TC-F-08
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-422
+    test_case: TC-F-08
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-423
+    test_case: TC-F-08
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-424
+    test_case: TC-F-08
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-425
+    test_case: TC-F-08
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-426
+    test_case: TC-F-08
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-427
+    test_case: TC-F-08
+    text: 'Every TCB keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-428
+    test_case: TC-F-09
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-429
+    test_case: TC-F-09
+    text: 'The caller and the target are different threads.'
+  - id: N-430
+    test_case: TC-F-09
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-431
+    test_case: TC-F-09
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-432
+    test_case: TC-F-09
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-433
+    test_case: TC-F-09
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-434
+    test_case: TC-F-09
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-435
+    test_case: TC-F-09
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-436
+    test_case: TC-F-09
+    text: 'In the caller''s capability space, the buffer-frame pointer selects a capability of the otherCap kind.'
+  - id: N-437
+    test_case: TC-F-09
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-438
+    test_case: TC-F-09
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-439
+    test_case: TC-F-09
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-440
+    test_case: TC-F-10
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-441
+    test_case: TC-F-10
+    text: 'The caller and the target are different threads.'
+  - id: N-442
+    test_case: TC-F-10
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-443
+    test_case: TC-F-10
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-444
+    test_case: TC-F-10
+    text: 'In the caller''s capability space, the proposed CSpace root pointer selects a capability of the otherCap kind.'
+  - id: N-445
+    test_case: TC-F-10
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-446
+    test_case: TC-F-10
+    text: 'The fault-handler pointer is a valid nonzero endpoint pointer.'
+  - id: N-447
+    test_case: TC-F-10
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-448
+    test_case: TC-F-10
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-449
+    test_case: TC-F-10
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-450
+    test_case: TC-F-10
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-451
+    test_case: TC-F-10
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-452
+    test_case: TC-F-11
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-453
+    test_case: TC-F-11
+    text: 'The caller and the target are different threads.'
+  - id: N-454
+    test_case: TC-F-11
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-455
+    test_case: TC-F-11
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-456
+    test_case: TC-F-11
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-457
+    test_case: TC-F-11
+    text: 'In the caller''s capability space, the proposed VSpace root pointer selects a capability of the otherCap kind.'
+  - id: N-458
+    test_case: TC-F-11
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-459
+    test_case: TC-F-11
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-460
+    test_case: TC-F-11
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-461
+    test_case: TC-F-11
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-462
+    test_case: TC-F-11
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-463
+    test_case: TC-F-11
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-464
+    test_case: TC-F-12
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-465
+    test_case: TC-F-12
+    text: 'The caller and the target are different threads.'
+  - id: N-466
+    test_case: TC-F-12
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-467
+    test_case: TC-F-12
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-468
+    test_case: TC-F-12
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-469
+    test_case: TC-F-12
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has no assigned address-space identifier.'
+  - id: N-470
+    test_case: TC-F-12
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-471
+    test_case: TC-F-12
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-472
+    test_case: TC-F-12
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-473
+    test_case: TC-F-12
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-474
+    test_case: TC-F-12
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-475
+    test_case: TC-F-12
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-476
+    test_case: TC-F-13
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-477
+    test_case: TC-F-13
+    text: 'The caller and the target are different threads.'
+  - id: N-478
+    test_case: TC-F-13
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-479
+    test_case: TC-F-13
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-480
+    test_case: TC-F-13
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-481
+    test_case: TC-F-13
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-482
+    test_case: TC-F-13
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-483
+    test_case: TC-F-13
+    text: 'The chosen CSpace root data fits in a kernel word but fails guard validation for the new CNode''s radix, the guard-size field width and the machine-word width.'
+  - id: N-484
+    test_case: TC-F-13
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-485
+    test_case: TC-F-13
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-486
+    test_case: TC-F-13
+    text: 'The caller invokes Configure on the service with the fault-handler and root pointers, the chosen invalid guard data for the CSpace root, 0 for the VSpace root data, and the proposed buffer address and frame pointer.'
+  - id: N-487
+    test_case: TC-F-13
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-488
+    test_case: TC-F-13
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-489
+    test_case: TC-F-14
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-490
+    test_case: TC-F-14
+    text: 'The caller and the target are different threads.'
+  - id: N-491
+    test_case: TC-F-14
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-492
+    test_case: TC-F-14
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-493
+    test_case: TC-F-14
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-494
+    test_case: TC-F-14
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-495
+    test_case: TC-F-14
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-496
+    test_case: TC-F-14
+    text: 'The proposed IPC buffer address is not a multiple of the buffer size in bytes.'
+  - id: N-497
+    test_case: TC-F-14
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-498
+    test_case: TC-F-14
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-499
+    test_case: TC-F-14
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-500
+    test_case: TC-F-14
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-501
+    test_case: TC-F-16
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-502
+    test_case: TC-F-16
+    text: 'The caller and the target are different threads.'
+  - id: N-503
+    test_case: TC-F-16
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-504
+    test_case: TC-F-16
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-505
+    test_case: TC-F-16
+    text: 'In the caller''s capability space, the proposed CSpace root pointer names a CNode capability for the new capability-space root.'
+  - id: N-506
+    test_case: TC-F-16
+    text: 'In the caller''s capability space, the proposed VSpace root pointer names a VSpace capability for the new virtual-space root, which has an assigned address-space identifier.'
+  - id: N-507
+    test_case: TC-F-16
+    text: 'The fault-handler pointer is nonzero and names an endpoint capability in the new capability space.'
+  - id: N-508
+    test_case: TC-F-16
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-509
+    test_case: TC-F-16
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed device frame.'
+  - id: N-510
+    test_case: TC-F-16
+    text: 'The caller invokes Configure on the service with the fault-handler pointer, the proposed CSpace and VSpace roots, 0 for each root-data word, and the proposed IPC buffer address and frame pointer.'
+  - id: N-511
+    test_case: TC-F-16
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-512
+    test_case: TC-F-16
+    text: 'The target keeps its original fault-handler address, capability space, CSpace guard data, virtual address space, VSpace root data, IPC buffer address and IPC buffer frame.'
+  - id: N-513
+    test_case: TC-F-17
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the caller itself.'
+  - id: N-514
+    test_case: TC-F-17
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-515
+    test_case: TC-F-17
+    text: 'The register input contains one valid machine word, and the kernel''s register keep-mask list has at least one entry.'
+  - id: N-516
+    test_case: TC-F-17
+    text: 'The caller invokes WriteRegisters on the service with a count of 1 and the supplied word, requesting target resumption and passing architecture flags of 0.'
+  - id: N-517
+    test_case: TC-F-17
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-518
+    test_case: TC-F-18
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-519
+    test_case: TC-F-18
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-520
+    test_case: TC-F-18
+    text: 'The register input contains one valid machine word, and the kernel''s register keep-mask list has at least one entry.'
+  - id: N-521
+    test_case: TC-F-18
+    text: 'The caller invokes WriteRegisters on the service with a count of 1 and the supplied word, requesting target resumption and passing architecture flags of 0.'
+  - id: N-522
+    test_case: TC-F-18
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-523
+    test_case: TC-F-18
+    text: 'WriteRegisters activates no thread.'
+  - id: N-524
+    test_case: TC-F-19
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-525
+    test_case: TC-F-19
+    text: 'The caller invokes Resume on the service.'
+  - id: N-526
+    test_case: TC-F-19
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-527
+    test_case: TC-F-19
+    text: 'The request resumes no thread.'
+  - id: N-528
+    test_case: TC-F-20
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-529
+    test_case: TC-F-20
+    text: 'The caller invokes Suspend on the service.'
+  - id: N-530
+    test_case: TC-F-20
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-531
+    test_case: TC-F-20
+    text: 'The request suspends no thread.'
+  - id: N-532
+    test_case: TC-F-21
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the caller itself.'
+  - id: N-533
+    test_case: TC-F-21
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-534
+    test_case: TC-F-21
+    text: 'The kernel''s register keep-mask list contains at least one entry.'
+  - id: N-535
+    test_case: TC-F-21
+    text: 'The caller invokes ReadRegisters on the service for one register with the suspend option off and architecture flags of 0.'
+  - id: N-536
+    test_case: TC-F-21
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-537
+    test_case: TC-F-22
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-538
+    test_case: TC-F-22
+    text: 'The caller and the target are different threads.'
+  - id: N-539
+    test_case: TC-F-22
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-540
+    test_case: TC-F-22
+    text: 'The kernel''s register keep-mask list contains at least one entry.'
+  - id: N-541
+    test_case: TC-F-22
+    text: 'The caller invokes ReadRegisters on the service with a count one greater than the length of the register keep-mask list, the suspend option off and architecture flags of 0.'
+  - id: N-542
+    test_case: TC-F-22
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-543
+    test_case: TC-F-23
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-544
+    test_case: TC-F-23
+    text: 'The caller and the target are different threads.'
+  - id: N-545
+    test_case: TC-F-23
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-546
+    test_case: TC-F-23
+    text: 'The kernel''s register keep-mask list contains at least one entry.'
+  - id: N-547
+    test_case: TC-F-23
+    text: 'The caller invokes ReadRegisters on the service with a count of 0, the suspend option off and architecture flags of 0.'
+  - id: N-548
+    test_case: TC-F-23
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-549
+    test_case: TC-F-24
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-550
+    test_case: TC-F-24
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-551
+    test_case: TC-F-24
+    text: 'The kernel''s register keep-mask list contains at least one entry.'
+  - id: N-552
+    test_case: TC-F-24
+    text: 'The caller invokes ReadRegisters on the service for one register with the suspend option off and architecture flags of 0.'
+  - id: N-553
+    test_case: TC-F-24
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-554
+    test_case: TC-F-25
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-555
+    test_case: TC-F-25
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-556
+    test_case: TC-F-25
+    text: 'The source pointer in the caller''s capability space selects a TCB capability for the source thread.'
+  - id: N-557
+    test_case: TC-F-25
+    text: 'The caller invokes CopyRegisters on the service with the source pointer, requesting both frame and integer registers, leaving source suspension and target resumption off, and supplying architecture flags of 0.'
+  - id: N-558
+    test_case: TC-F-25
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-559
+    test_case: TC-F-25
+    text: 'Every register retains its pre-invocation value.'
+  - id: N-560
+    test_case: TC-F-26
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-561
+    test_case: TC-F-26
+    text: 'The caller and the target are different threads.'
+  - id: N-562
+    test_case: TC-F-26
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-563
+    test_case: TC-F-26
+    text: 'In the caller''s capability space, the source pointer selects a capability of the otherCap kind.'
+  - id: N-564
+    test_case: TC-F-26
+    text: 'The caller invokes CopyRegisters on the service with the source pointer, requesting both frame and integer registers, leaving source suspension and target resumption off, and supplying architecture flags of 0.'
+  - id: N-565
+    test_case: TC-F-26
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-566
+    test_case: TC-F-26
+    text: 'Every register retains its pre-invocation value.'
+  - id: N-567
+    test_case: TC-F-27
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-568
+    test_case: TC-F-27
+    text: 'The caller invokes SetFlags on the service with clear mask 0 and set mask 1, requesting that the flag disabling floating-point access be set.'
+  - id: N-569
+    test_case: TC-F-27
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-570
+    test_case: TC-F-27
+    text: 'Every TCB retains its original flag mask.'
+  - id: N-571
+    test_case: TC-F-28
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-572
+    test_case: TC-F-28
+    text: 'The caller and the target are different threads.'
+  - id: N-573
+    test_case: TC-F-28
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-574
+    test_case: TC-F-28
+    text: 'The target already references a different notification, which identifies the target as its bound thread.'
+  - id: N-575
+    test_case: TC-F-28
+    text: 'In the caller''s capability space, the notification pointer selects a capability for the proposed notification object with read as its only right.'
+  - id: N-576
+    test_case: TC-F-28
+    text: 'The proposed notification object is initially unbound.'
+  - id: N-577
+    test_case: TC-F-28
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-578
+    test_case: TC-F-28
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-579
+    test_case: TC-F-28
+    text: 'The target continues to reference its original notification.'
+  - id: N-580
+    test_case: TC-F-29
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-581
+    test_case: TC-F-29
+    text: 'The caller and the target are different threads.'
+  - id: N-582
+    test_case: TC-F-29
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-583
+    test_case: TC-F-29
+    text: 'The target has no bound notification.'
+  - id: N-584
+    test_case: TC-F-29
+    text: 'In the caller''s capability space, the notification pointer selects a capability for the proposed notification object with an empty rights set.'
+  - id: N-585
+    test_case: TC-F-29
+    text: 'The proposed notification object is initially unbound.'
+  - id: N-586
+    test_case: TC-F-29
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-587
+    test_case: TC-F-29
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-588
+    test_case: TC-F-29
+    text: 'The target still has no bound notification.'
+  - id: N-589
+    test_case: TC-F-30
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-590
+    test_case: TC-F-30
+    text: 'The caller and the target are different threads.'
+  - id: N-591
+    test_case: TC-F-30
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-592
+    test_case: TC-F-30
+    text: 'The target has no bound notification.'
+  - id: N-593
+    test_case: TC-F-30
+    text: 'In the caller''s capability space, the notification pointer selects a capability for the proposed notification object with read as its only right.'
+  - id: N-594
+    test_case: TC-F-30
+    text: 'The proposed notification is bound to another thread, which references that notification.'
+  - id: N-595
+    test_case: TC-F-30
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-596
+    test_case: TC-F-30
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-597
+    test_case: TC-F-30
+    text: 'The notification stays bound exclusively to the other thread, and the target still has no bound notification.'
+  - id: N-598
+    test_case: TC-F-31
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-599
+    test_case: TC-F-31
+    text: 'The caller and the target are different threads.'
+  - id: N-600
+    test_case: TC-F-31
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-601
+    test_case: TC-F-31
+    text: 'The target has no bound notification.'
+  - id: N-602
+    test_case: TC-F-31
+    text: 'In the caller''s capability space, the notification pointer selects a capability of the otherCap kind.'
+  - id: N-603
+    test_case: TC-F-31
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-604
+    test_case: TC-F-31
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-605
+    test_case: TC-F-31
+    text: 'The target still has no bound notification.'
+  - id: N-606
+    test_case: TC-F-32
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-607
+    test_case: TC-F-32
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-608
+    test_case: TC-F-32
+    text: 'In the caller''s capability space, the notification pointer selects a capability for the proposed notification object with read as its only right.'
+  - id: N-609
+    test_case: TC-F-32
+    text: 'The proposed notification object is initially unbound.'
+  - id: N-610
+    test_case: TC-F-32
+    text: 'The caller invokes BindNotification on the service with the proposed notification pointer.'
+  - id: N-611
+    test_case: TC-F-32
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-612
+    test_case: TC-F-32
+    text: 'The proposed notification remains unbound.'
+  - id: N-613
+    test_case: TC-F-33
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-614
+    test_case: TC-F-33
+    text: 'The caller and the target are different threads.'
+  - id: N-615
+    test_case: TC-F-33
+    text: 'The target has no bound notification.'
+  - id: N-616
+    test_case: TC-F-33
+    text: 'The caller invokes UnbindNotification on the service.'
+  - id: N-617
+    test_case: TC-F-33
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-618
+    test_case: TC-F-34
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-619
+    test_case: TC-F-34
+    text: 'The caller invokes UnbindNotification on the service.'
+  - id: N-620
+    test_case: TC-F-34
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-621
+    test_case: TC-F-35
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-622
+    test_case: TC-F-35
+    text: 'The caller and the target are different threads.'
+  - id: N-623
+    test_case: TC-F-35
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-624
+    test_case: TC-F-35
+    text: 'The proposed IPC buffer address is not a multiple of the buffer size in bytes.'
+  - id: N-625
+    test_case: TC-F-35
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-626
+    test_case: TC-F-35
+    text: 'The caller invokes SetIPCBuffer on the service with the proposed buffer address and frame pointer.'
+  - id: N-627
+    test_case: TC-F-35
+    text: 'The external observer receives an InvocationResult reporting seL4_AlignmentError.'
+  - id: N-628
+    test_case: TC-F-35
+    text: 'The target keeps its original IPC buffer address and frame.'
+  - id: N-629
+    test_case: TC-F-36
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-630
+    test_case: TC-F-36
+    text: 'The caller and the target are different threads.'
+  - id: N-631
+    test_case: TC-F-36
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-632
+    test_case: TC-F-36
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-633
+    test_case: TC-F-36
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed device frame.'
+  - id: N-634
+    test_case: TC-F-36
+    text: 'The caller invokes SetIPCBuffer on the service with the proposed buffer address and frame pointer.'
+  - id: N-635
+    test_case: TC-F-36
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-636
+    test_case: TC-F-36
+    text: 'The target keeps its original IPC buffer address and frame.'
+  - id: N-637
+    test_case: TC-F-37
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-638
+    test_case: TC-F-37
+    text: 'The caller and the target are different threads.'
+  - id: N-639
+    test_case: TC-F-37
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-640
+    test_case: TC-F-37
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-641
+    test_case: TC-F-37
+    text: 'In the caller''s capability space, the buffer-frame pointer selects a capability of the otherCap kind.'
+  - id: N-642
+    test_case: TC-F-37
+    text: 'The caller invokes SetIPCBuffer on the service with the proposed buffer address and frame pointer.'
+  - id: N-643
+    test_case: TC-F-37
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-644
+    test_case: TC-F-37
+    text: 'The target keeps its original IPC buffer address and frame.'
+  - id: N-645
+    test_case: TC-F-38
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-646
+    test_case: TC-F-38
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-647
+    test_case: TC-F-38
+    text: 'The proposed IPC buffer starts on a buffer-size boundary and fits within one page.'
+  - id: N-648
+    test_case: TC-F-38
+    text: 'In the caller''s capability space, the buffer-frame pointer names a frame capability for the proposed non-device frame.'
+  - id: N-649
+    test_case: TC-F-38
+    text: 'The caller invokes SetIPCBuffer on the service with the proposed buffer address and frame pointer.'
+  - id: N-650
+    test_case: TC-F-38
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-651
+    test_case: TC-F-39
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-652
+    test_case: TC-F-39
+    text: 'The caller and the target are different threads.'
+  - id: N-653
+    test_case: TC-F-39
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-654
+    test_case: TC-F-39
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-655
+    test_case: TC-F-39
+    text: 'The authority thread''s maximum controlled priority is 255.'
+  - id: N-656
+    test_case: TC-F-39
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 256.'
+  - id: N-657
+    test_case: TC-F-39
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-658
+    test_case: TC-F-39
+    text: 'The target keeps its original scheduling priority.'
+  - id: N-659
+    test_case: TC-F-40
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-660
+    test_case: TC-F-40
+    text: 'The caller and the target are different threads.'
+  - id: N-661
+    test_case: TC-F-40
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-662
+    test_case: TC-F-40
+    text: 'In the caller''s capability space, the authority pointer selects a capability of the otherCap kind.'
+  - id: N-663
+    test_case: TC-F-40
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 50.'
+  - id: N-664
+    test_case: TC-F-40
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-665
+    test_case: TC-F-40
+    text: 'The target keeps its original scheduling priority.'
+  - id: N-666
+    test_case: TC-F-41
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-667
+    test_case: TC-F-41
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-668
+    test_case: TC-F-41
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-669
+    test_case: TC-F-41
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-670
+    test_case: TC-F-41
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 50.'
+  - id: N-671
+    test_case: TC-F-41
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-672
+    test_case: TC-F-42
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-673
+    test_case: TC-F-42
+    text: 'The caller and the target are different threads.'
+  - id: N-674
+    test_case: TC-F-42
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-675
+    test_case: TC-F-42
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-676
+    test_case: TC-F-42
+    text: 'The authority thread''s maximum controlled priority is 255.'
+  - id: N-677
+    test_case: TC-F-42
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 256.'
+  - id: N-678
+    test_case: TC-F-42
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-679
+    test_case: TC-F-42
+    text: 'The target keeps its original maximum controlled priority.'
+  - id: N-680
+    test_case: TC-F-43
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-681
+    test_case: TC-F-43
+    text: 'The caller and the target are different threads.'
+  - id: N-682
+    test_case: TC-F-43
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-683
+    test_case: TC-F-43
+    text: 'In the caller''s capability space, the authority pointer selects a capability of the otherCap kind.'
+  - id: N-684
+    test_case: TC-F-43
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 50.'
+  - id: N-685
+    test_case: TC-F-43
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-686
+    test_case: TC-F-43
+    text: 'The target keeps its original maximum controlled priority.'
+  - id: N-687
+    test_case: TC-F-44
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-688
+    test_case: TC-F-44
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-689
+    test_case: TC-F-44
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-690
+    test_case: TC-F-44
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-691
+    test_case: TC-F-44
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 50.'
+  - id: N-692
+    test_case: TC-F-44
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-693
+    test_case: TC-F-45
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-694
+    test_case: TC-F-45
+    text: 'The caller and the target are different threads.'
+  - id: N-695
+    test_case: TC-F-45
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-696
+    test_case: TC-F-45
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-697
+    test_case: TC-F-45
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-698
+    test_case: TC-F-45
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-699
+    test_case: TC-F-45
+    text: 'The target is runnable and the caller is the current thread.'
+  - id: N-700
+    test_case: TC-F-45
+    text: 'The caller invokes SetSchedParams on the service with the authority pointer, requested maximum controlled priority 80 and requested scheduling priority 101.'
+  - id: N-701
+    test_case: TC-F-45
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-702
+    test_case: TC-F-45
+    text: 'The target keeps both its original scheduling priority and its original maximum controlled priority.'
+  - id: N-703
+    test_case: TC-F-46
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-704
+    test_case: TC-F-46
+    text: 'The caller and the target are different threads.'
+  - id: N-705
+    test_case: TC-F-46
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-706
+    test_case: TC-F-46
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-707
+    test_case: TC-F-46
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-708
+    test_case: TC-F-46
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-709
+    test_case: TC-F-46
+    text: 'The target is runnable and the caller is the current thread.'
+  - id: N-710
+    test_case: TC-F-46
+    text: 'The caller invokes SetSchedParams on the service with the authority pointer, requested maximum controlled priority 101 and requested scheduling priority 60.'
+  - id: N-711
+    test_case: TC-F-46
+    text: 'The external observer receives an InvocationResult reporting seL4_RangeError.'
+  - id: N-712
+    test_case: TC-F-46
+    text: 'The target keeps both its original scheduling priority and its original maximum controlled priority.'
+  - id: N-713
+    test_case: TC-F-47
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-714
+    test_case: TC-F-47
+    text: 'The caller and the target are different threads.'
+  - id: N-715
+    test_case: TC-F-47
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-716
+    test_case: TC-F-47
+    text: 'In the caller''s capability space, the authority pointer selects a capability of the otherCap kind.'
+  - id: N-717
+    test_case: TC-F-47
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-718
+    test_case: TC-F-47
+    text: 'The target is runnable and the caller is the current thread.'
+  - id: N-719
+    test_case: TC-F-47
+    text: 'The caller invokes SetSchedParams on the service with the authority pointer, requested maximum controlled priority 80 and requested scheduling priority 60.'
+  - id: N-720
+    test_case: TC-F-47
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-721
+    test_case: TC-F-47
+    text: 'The target keeps both its original scheduling priority and its original maximum controlled priority.'
+  - id: N-722
+    test_case: TC-F-48
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-723
+    test_case: TC-F-48
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-724
+    test_case: TC-F-48
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-725
+    test_case: TC-F-48
+    text: 'The authority thread''s maximum controlled priority is 100.'
+  - id: N-726
+    test_case: TC-F-48
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-727
+    test_case: TC-F-48
+    text: 'The caller invokes SetSchedParams on the service with the authority pointer, requested maximum controlled priority 80 and requested scheduling priority 60.'
+  - id: N-728
+    test_case: TC-F-48
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-729
+    test_case: TC-F-60
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-730
+    test_case: TC-F-60
+    text: 'The caller and the target are different threads.'
+  - id: N-731
+    test_case: TC-F-60
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-732
+    test_case: TC-F-60
+    text: 'The kernel has at least two processor cores.'
+  - id: N-733
+    test_case: TC-F-60
+    text: 'No kernel core has the number chosen for the requested affinity.'
+  - id: N-734
+    test_case: TC-F-60
+    text: 'The caller invokes SetAffinity on the service with the chosen core number.'
+  - id: N-735
+    test_case: TC-F-60
+    text: 'The external observer receives an InvocationResult reporting seL4_IllegalOperation.'
+  - id: N-736
+    test_case: TC-F-60
+    text: 'The target remains assigned to its original core.'
+  - id: N-737
+    test_case: TC-F-61
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-738
+    test_case: TC-F-61
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-739
+    test_case: TC-F-61
+    text: 'The kernel has at least two processor cores.'
+  - id: N-740
+    test_case: TC-F-61
+    text: 'The requested affinity is the number of an existing kernel core.'
+  - id: N-741
+    test_case: TC-F-61
+    text: 'The caller invokes SetAffinity on the service with the chosen core number.'
+  - id: N-742
+    test_case: TC-F-61
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-743
+    test_case: TC-F-62
+    text: 'The service slot in the caller''s capability space holds a capability of the otherCap kind.'
+  - id: N-744
+    test_case: TC-F-62
+    text: 'The caller invokes SetTLSBase on the service with TLS base address 0.'
+  - id: N-745
+    test_case: TC-F-62
+    text: 'The external observer receives an InvocationResult reporting seL4_InvalidCapability.'
+  - id: N-746
+    test_case: TC-F-77
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-747
+    test_case: TC-F-77
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-748
+    test_case: TC-F-77
+    text: 'The handler endpoint capability has write as its only right.'
+  - id: N-749
+    test_case: TC-F-77
+    text: 'The kernel uses a non-MCS build.'
+  - id: N-750
+    test_case: TC-F-77
+    text: 'The chosen system-call number is outside the kernel''s set of known system calls.'
+  - id: N-751
+    test_case: TC-F-77
+    text: 'The target receives a SystemCall request with the chosen number.'
+  - id: N-752
+    test_case: TC-F-77
+    text: 'The kernel delivers no IPC message to the handler.'
+  - id: N-753
+    test_case: TC-F-77
+    text: 'The double fault leaves the target suspended.'
+  - id: N-754
+    test_case: TC-F-78
+    text: 'The faulting target is runnable, is currently executing on its core and belongs to the domain selected by the current schedule entry.'
+  - id: N-755
+    test_case: TC-F-78
+    text: 'The target''s fault-handler pointer is nonzero and selects a capability for the handler endpoint in the target''s capability space.'
+  - id: N-756
+    test_case: TC-F-78
+    text: 'The handler endpoint capability has exactly the write and grant rights.'
+  - id: N-757
+    test_case: TC-F-78
+    text: 'There is no capability slot at the invoked address in the target''s capability space.'
+  - id: N-758
+    test_case: TC-F-78
+    text: 'The target receives a nonblocking IPC send request at the invoked address with no extra capabilities and no message words.'
+  - id: N-759
+    test_case: TC-F-78
+    text: 'The nonblocking send is consumed silently, with no IPC delivered to the handler and no seL4_Fault_CapFault.'
+  - id: N-760
+    test_case: TC-F-79
+    text: 'The kernel has more than one scheduling domain.'
+  - id: N-761
+    test_case: TC-F-79
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-762
+    test_case: TC-F-79
+    text: 'The thread pointer in the caller''s capability space selects a TCB capability for the target thread.'
+  - id: N-763
+    test_case: TC-F-79
+    text: 'The caller''s capability space contains no domain capability, and its chosen service slot holds a capability of the otherCap kind.'
+  - id: N-764
+    test_case: TC-F-79
+    text: 'The requested domain number is below the kernel''s domain count and differs from the target''s current domain.'
+  - id: N-765
+    test_case: TC-F-79
+    text: 'The caller invokes SetDomain on the service with the target''s thread pointer and the chosen domain number.'
+  - id: N-766
+    test_case: TC-F-79
+    text: 'The request cannot move the target because SetDomain requires a domain capability as its service.'
+  - id: N-767
+    test_case: TC-F-79
+    text: 'The target remains in its original domain.'
+  - id: N-768
+    test_case: TC-I-01
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-769
+    test_case: TC-I-01
+    text: 'The caller and the target are different threads.'
+  - id: N-770
+    test_case: TC-I-01
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-771
+    test_case: TC-I-01
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-772
+    test_case: TC-I-01
+    text: 'The authority thread is distinct from the target and has maximum controlled priority 100.'
+  - id: N-773
+    test_case: TC-I-01
+    text: 'The target starts with scheduling priority 50.'
+  - id: N-774
+    test_case: TC-I-01
+    text: 'Each of the following three requests is issued exactly once, with all orderings allowed.'
+  - id: N-775
+    test_case: TC-I-01
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 50.'
+  - id: N-776
+    test_case: TC-I-01
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 100.'
+  - id: N-777
+    test_case: TC-I-01
+    text: 'The caller invokes SetPriority on the service with the authority pointer and requested priority 101.'
+  - id: N-778
+    test_case: TC-I-01
+    text: 'In every ordering, the target''s scheduling priority stays at or below 100 in all reachable states, including the initial state and each intermediate state.'
+  - id: N-779
+    test_case: TC-I-02
+    text: 'The service slot in the caller''s capability space holds a TCB capability for the target thread.'
+  - id: N-780
+    test_case: TC-I-02
+    text: 'The caller and the target are different threads.'
+  - id: N-781
+    test_case: TC-I-02
+    text: 'The calling thread has an IPC buffer frame.'
+  - id: N-782
+    test_case: TC-I-02
+    text: 'In the caller''s capability space, the authority pointer selects a TCB capability for the authority thread.'
+  - id: N-783
+    test_case: TC-I-02
+    text: 'The authority thread is distinct from the target and has maximum controlled priority 100.'
+  - id: N-784
+    test_case: TC-I-02
+    text: 'The target starts with maximum controlled priority 50.'
+  - id: N-785
+    test_case: TC-I-02
+    text: 'Each of the following three requests is issued exactly once, with all orderings allowed.'
+  - id: N-786
+    test_case: TC-I-02
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 50.'
+  - id: N-787
+    test_case: TC-I-02
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 100.'
+  - id: N-788
+    test_case: TC-I-02
+    text: 'The caller invokes SetMCPriority on the service with the authority pointer and requested maximum controlled priority 101.'
+  - id: N-789
+    test_case: TC-I-02
+    text: 'In every ordering, the target''s maximum controlled priority stays at or below 100 in all reachable states, including the initial state and each intermediate state.'

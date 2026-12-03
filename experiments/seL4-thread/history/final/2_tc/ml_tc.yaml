@@ -1,0 +1,383 @@
+- id: TC-N-01
+  scenario: 'Use an untypedCap service in caller.cspace for a Resource of kind untyped. The invoking TCB caller has bufferFrame different from none. Choose destination as an unoccupied address in caller.cspace. Send RetypeTCB(service, caller, destination) to service.'
+  expected: 'A new TCB is in Kernel.threads with status inactive and flags 0.'
+
+- id: TC-N-02
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has status inactive. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has handlerAddress equal to faultEndpoint, cspace equal to newCSpace and vspace equal to newVSpace.'
+
+- id: TC-N-04
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has status inactive. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has handlerAddress equal to faultEndpoint, cspace equal to newCSpace and vspace equal to newVSpace. Its bufferAddress equals buffer and its bufferFrame equals newFrame.'
+
+- id: TC-N-06
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The targetThread has a cspaceRoot in cspace, an assigned vspaceRoot in vspace, and its complete set of RegisterCell objects in registers. The targetThread has status inactive. Use regs containing the initial stack pointer at Kernel.stackIndex and instruction pointer at Kernel.pcIndex. Use count equal to length(regs), covering both indices and no more than length(Kernel.registerKeepMasks). Send WriteRegisters(service, caller, true, 0, count, regs) to service.'
+  expected: 'The targetThread has status runnable and is immediately in bucket(targetThread.core.ready, targetThread.domain * 256 + targetThread.priority).'
+
+- id: TC-N-08
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has a cspaceRoot in cspace, an assigned vspaceRoot in vspace, and its complete set of RegisterCell objects in registers. The targetThread has status inactive. Use regs containing the initial stack pointer at Kernel.stackIndex and instruction pointer at Kernel.pcIndex. Use count equal to length(regs), covering both indices and no more than length(Kernel.registerKeepMasks). Send WriteRegisters(service, caller, false, 0, count, regs) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread retains status inactive.'
+
+- id: TC-N-09
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Kernel.mcs is false. The targetThread has a cspaceRoot in cspace, an assigned vspaceRoot in vspace, and its complete set of RegisterCell objects in registers. The targetThread has status inactive. Send Resume(service, caller) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has status runnable and is immediately in bucket(targetThread.core.ready, targetThread.domain * 256 + targetThread.priority).'
+
+- id: TC-N-12
+  scenario: 'Kernel.cores contains at least two Core objects. Initially the creation core has running equal to caller, whose domain is active. Give caller priority 0. Give caller mcp at least 1 to authorize a priority of 1. Apart from caller, the creation core''s ready buckets initially contain no eligible TCB. Use an untypedCap service in caller.cspace for a Resource of kind untyped. The invoking TCB caller has bufferFrame different from none. Choose destination as an unoccupied address in caller.cspace. Send RetypeTCB(service, caller, destination) to service. Let targetThread be the new TCB, and use CapabilitySlot(caller.cspace, destination) as its service for subsequent invocations. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Next send Configure(CapabilitySlot(caller.cspace, destination), caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to CapabilitySlot(caller.cspace, destination). The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread caller. Next send SetPriority(CapabilitySlot(caller.cspace, destination), caller, authority, 1) to CapabilitySlot(caller.cspace, destination). No SetAffinity invocation is issued on the new TCB during creation, configuration or resumption. Finally send Resume(CapabilitySlot(caller.cspace, destination), caller) to CapabilitySlot(caller.cspace, destination).'
+  expected: 'The new TCB has status runnable, its core equals the core on which caller issued RetypeTCB, and that Core has running equal to the new TCB.'
+
+- id: TC-N-13
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The targetThread has status runnable. Send Suspend(service, caller) to service. After suspension send Resume(service, caller) to service.'
+  expected: 'For Suspend observe InvocationResult(success) at outside. Immediately after Suspend the targetThread has status suspended. For Resume observe InvocationResult(success) at outside. After Resume the same targetThread has status runnable.'
+
+- id: TC-N-14
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The targetThread has status runnable and its caps contain only service. Send DeleteCapability(service, caller) to service.'
+  expected: 'The targetThread has status suspended.'
+
+- id: TC-N-15
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list. The targetThread has status suspended. Choose count from 1 through length(Kernel.registerKeepMasks), inclusive. Send ReadRegisters(service, caller, false, 0, count) to service.'
+  expected: 'At outside observe RegistersRead(success, regs), where regs contains the pre-invocation RegisterCell.value for targetThread at each index from 0 through count minus one, in that order.'
+
+- id: TC-N-16
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list. The targetThread has status runnable. Choose count from 1 through length(Kernel.registerKeepMasks), inclusive. Send ReadRegisters(service, caller, true, 0, count) to service.'
+  expected: 'At outside observe RegistersRead(success, regs), where regs contains the pre-invocation RegisterCell.value for targetThread at each index from 0 through count minus one, in that order. The targetThread has status suspended.'
+
+- id: TC-N-17
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The source CPtr resolves in caller.cspace to a slot of kind tcbCap with thread sourceThread. The sourceThread, targetThread and caller are pairwise distinct. The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list. The sourceThread has status runnable and targetThread has status suspended. Use at least one index in Kernel.frameIndices and at least one integer register index outside it, with different source and destination values in each group. Choose source values unchanged by sanitize for their index. Send CopyRegisters(service, caller, source, true, true, true, true, 0) to service.'
+  expected: 'Observe InvocationResult(success) at outside. For all frame and integer indices the destination RegisterCell.value equals the pre-invocation source value at that index. The sourceThread has status suspended and targetThread has status runnable.'
+
+- id: TC-N-18
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The source CPtr resolves in caller.cspace to a slot of kind tcbCap with thread sourceThread. The sourceThread, targetThread and caller are pairwise distinct. The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list. The sourceThread has status runnable and targetThread has status suspended. Use at least one index in Kernel.frameIndices and at least one integer register index outside it, with different source and destination values in each group. Choose source values unchanged by sanitize for their index. Send CopyRegisters(service, caller, source, false, false, true, false, 0) to service.'
+  expected: 'Observe InvocationResult(success) at outside. For indices in Kernel.frameIndices the destination RegisterCell.value equals the pre-invocation source value at that index. The remaining destination values retain their pre-invocation values. The sourceThread retains status runnable and targetThread retains status suspended.'
+
+- id: TC-N-19
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The source CPtr resolves in caller.cspace to a slot of kind tcbCap with thread sourceThread. The sourceThread, targetThread and caller are pairwise distinct. The register banks used by the invocation contain RegisterCell objects for each index in the Kernel.registerKeepMasks list. The sourceThread has status runnable and targetThread has status suspended. Use at least one index in Kernel.frameIndices and at least one integer register index outside it, with different source and destination values in each group. Choose source values unchanged by sanitize for their index. Send CopyRegisters(service, caller, source, false, false, false, true, 0) to service.'
+  expected: 'Observe InvocationResult(success) at outside. For indices outside Kernel.frameIndices the destination RegisterCell.value equals the pre-invocation source value at that index. The remaining destination values retain their pre-invocation values. The sourceThread retains status runnable and targetThread retains status suspended.'
+
+- id: TC-N-20
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Send SetFlags(service, caller, 0, 1) to service. After the first reply send SetFlags(service, caller, 1, 0) to service.'
+  expected: 'At outside observe FlagsResult(1) for the first invocation followed by FlagsResult(0) for the second.'
+
+- id: TC-N-21
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Send SetFlags(service, caller, 1, 1) to service.'
+  expected: 'The targetThread has flags 1 and outside receives FlagsResult(1).'
+
+- id: TC-N-22
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The targetThread has flags 1. Send SetFlags(service, caller, 0, 0) to service.'
+  expected: 'The targetThread retains flags 1 and outside receives FlagsResult(1).'
+
+- id: TC-N-23
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Send SetFlags(service, caller, 0, 2) to service.'
+  expected: 'The targetThread retains its prior flags and outside receives FlagsResult(oldFlags), where oldFlags is the pre-invocation flags value.'
+
+- id: TC-N-24
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has notification none. The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights containing read for notificationObject of kind notification. The notificationObject has boundThread none. Send BindNotification(service, caller, notification) to service. After the first reply send UnbindNotification(service, caller) to service.'
+  expected: 'For BindNotification observe InvocationResult(success) at outside. After binding, targetThread.notification equals notificationObject and notificationObject.boundThread equals targetThread. For UnbindNotification observe InvocationResult(success) at outside. After unbinding, targetThread.notification and notificationObject.boundThread both equal none.'
+
+- id: TC-N-25
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has bufferAddress equal to buffer and bufferFrame equal to newFrame.'
+
+- id: TC-N-26
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 255. Send SetPriority(service, caller, authority, 255) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has priority 255.'
+
+- id: TC-N-27
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread caller. The invoking TCB caller has bufferFrame different from none. The caller has mcp 100 and service.thread equals caller. Send SetPriority(service, caller, service.address, 50) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The caller has priority 50.'
+
+- id: TC-N-28
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Send SetMCPriority(service, caller, authority, 50) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has mcp 50.'
+
+- id: TC-N-29
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 255. Send SetMCPriority(service, caller, authority, 255) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has mcp 255.'
+
+- id: TC-N-30
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Send SetSchedParams(service, caller, authority, 80, 60) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has mcp 80 and priority 60.'
+
+- id: TC-N-34
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Kernel.mcs is false. Choose a Core in Kernel.cores different from targetThread.core, and use its number as affinity. Send SetAffinity(service, caller, affinity) to service.'
+  expected: 'Observe InvocationResult(success) at outside. The targetThread has core equal to Core(affinity).'
+
+- id: TC-N-35
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Kernel.architecture is x86_64, Kernel.wordBits is 64 and RegisterCell(targetThread, Kernel.tlsIndex) is in targetThread.registers. Choose Kernel.registerKeepMasks and Kernel.registerForceBits such that sanitize preserves the canonical TLS address 4096 at Kernel.tlsIndex. Send SetTLSBase(service, caller, 4096) to service.'
+  expected: 'Observe InvocationResult(success) at outside. RegisterCell(targetThread, Kernel.tlsIndex) has value 4096.'
+
+- id: TC-N-36
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Kernel.architecture is x86_64, Kernel.wordBits is 64 and RegisterCell(targetThread, Kernel.tlsIndex) is in targetThread.registers. Send SetTLSBase(service, caller, 140737488355328) to service.'
+  expected: 'Observe InvocationResult(success) at outside. RegisterCell(targetThread, Kernel.tlsIndex) has value 0.'
+
+- id: TC-N-47
+  scenario: 'Observe the initial TCB at kernel startup.'
+  expected: 'Its priority and mcp both equal 255.'
+
+- id: TC-N-48
+  scenario: 'Two TCB objects with priorities 100 and 50 have status runnable, share the Core named core, belong to the domain of ScheduleEntry(Kernel.currentEntry), and are simultaneously eligible in its ready buckets. No other runnable TCB on core has priority at least 100. Send RefreshDispatch(core) to core.'
+  expected: 'The shared Core has running equal to the TCB with priority 100.'
+
+- id: TC-N-49
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The caller is running with priority 50. The targetThread has status suspended and priority 100. Both have the same core and the domain of ScheduleEntry(Kernel.currentEntry). The core has no other runnable TCB of priority at least 100. Kernel.mcs is false. Send Resume(service, caller) to service.'
+  expected: 'The shared Core changes running from caller to targetThread.'
+
+- id: TC-N-73
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The target has a vspaceRoot in vspace and address belongs to a page absent from its pages. A Resource of kind frame is available as frame. Send PageFault(target, address, false, 0) to target. After the handler receives the fault send MapPage(target.vspace, divide(address, powerTwo(Kernel.pageBits)), frame) to target.vspace. After the mapping send FaultReply(target, 0, 0, []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_VMFault, [restartPC, address, 0, 0]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value. After FaultReply, target has status runnable.'
+
+- id: TC-N-74
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grantReply}. The invoked address has no CapabilitySlot in target.cspace. Send IPC(target, call, invoked, [], []) to target. After fault delivery send FaultReply(target, 0, 0, []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 0, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value. After FaultReply, target has status runnable.'
+
+- id: TC-N-75
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The invoked CPtr in target.cspace selects an endpointCap with write for an endpoint. The target has bufferFrame different from none. Use one extra capability address, absent from target.cspace, as the first and only element of extraCaps. Send IPC(target, send, invoked, extraCaps, []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, first(extraCaps), 0, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: TC-N-76
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The invoked address has no CapabilitySlot in target.cspace. Send IPC(target, recv, invoked, [], []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 1]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: TC-N-77
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The invoked CPtr in target.cspace selects a slot of kind otherCap. Send IPC(target, nbRecv, invoked, [], []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 2]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: TC-N-78
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The invoked CPtr in target.cspace selects an endpointCap for an endpoint with rights {}. Send IPC(target, recv, invoked, [], []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_CapFault, [restartPC, invoked, 1, 3]), where restartPC is the original RegisterCell(target, Kernel.pcIndex).value.'
+
+- id: TC-N-79
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. Choose a system call number outside Kernel.knownSyscalls. Send SystemCall(target, number) to target. Use a nonempty Kernel.unknownReplyOrder and choose a reply word whose sanitize result differs from the initial value of the first register in that order. After fault delivery send FaultReply(target, 0, 1, [word]) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_UnknownSyscall, words), with words containing the original RegisterCell values of target in Kernel.unknownReplyOrder order. After FaultReply the target has status runnable. The first register in Kernel.unknownReplyOrder is updated with the supplied word after sanitize, and the remaining register values are unchanged.'
+
+- id: TC-N-80
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use a nonempty Kernel.unknownReplyOrder so that the delivered register context and the unchanged register values can be observed. Use handler endpoint rights exactly {write, grant}. Choose a system call number outside Kernel.knownSyscalls. Send SystemCall(target, number) to target. After fault delivery send FaultReply(target, 0, 0, []) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_UnknownSyscall, words), with words containing the original RegisterCell values of target in Kernel.unknownReplyOrder order. After FaultReply the target has status runnable and every RegisterCell.value of target is unchanged.'
+
+- id: TC-N-81
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. Send UserException(target, []) to target. Use a nonempty Kernel.userReplyOrder and choose a reply word whose sanitize result differs from the initial value of the first register in that order. After fault delivery send FaultReply(target, 0, 1, [word]) to target.'
+  expected: 'At outside observe DeliveredIPC(handler, target, seL4_Fault_UserException, words), with words containing the original RegisterCell values of target in Kernel.userReplyOrder order. After FaultReply the target has status runnable. The first register in Kernel.userReplyOrder is updated with the supplied word after sanitize, and the remaining register values are unchanged.'
+
+- id: TC-N-82
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). Set target.handlerAddress to 0. Choose a system call number outside Kernel.knownSyscalls. Send SystemCall(target, number) to target.'
+  expected: 'The target has status paused and its core never has running equal to target in subsequent scheduling with no further invocation on target.'
+
+- id: TC-N-92
+  scenario: 'Kernel.domainCount is greater than one. The invoking TCB caller has bufferFrame different from none. The thread CPtr in caller.cspace refers to a tcbCap for targetThread. The service in caller.cspace has kind domainCap. Kernel.mcs is false. Set Kernel.domainCount to 2. Set Kernel.scheduleCapacity to 2. Set Kernel.scheduleStart to 0. Set Kernel.currentEntry to 0. ScheduleEntry(0) selects domain 0. ScheduleEntry(1) selects domain 1. Set the duration of ScheduleEntry(0) to 1. Set the duration of ScheduleEntry(1) to 1. Set Kernel.ticksLeft to 1. Initially targetThread.domain is 0. Give targetThread status runnable. Give targetThread a priority greater than that of every other eligible TCB on its core in domain 1. Send SetDomain(service, caller, thread, 1) to service. After the domain change send TimerTick(Kernel()) to Kernel(). After dispatch for domain 1 send TimerTick(Kernel()) to Kernel().'
+  expected: 'The targetThread has domain 1 after SetDomain. Its Core.running differs from targetThread while domain 0 is active, equals targetThread after the switch to domain 1 and differs from targetThread again on the return to domain 0.'
+
+- id: TC-N-93
+  scenario: 'Kernel.domainCount is greater than one. Observe the initial TCB at kernel startup.'
+  expected: 'Its cspace contains a CapabilitySlot of kind domainCap.'
+
+- id: TC-F-01
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. Every TCB retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: TC-F-02
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a valid nonzero endpoint CPtr as faultEndpoint. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: TC-F-03
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Choose cspaceRootData within Kernel.wordBits such that guardValid(cspaceRootData, newCSpace.rootRadix, Kernel.guardSizeBits, Kernel.wordBits) is false. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, cspaceRootData, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: TC-F-04
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID false. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: TC-F-05
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Send SetSpace(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace and vspace.'
+
+- id: TC-F-08
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. Every TCB retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-09
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a slot of kind otherCap. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-10
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a valid nonzero endpoint CPtr as faultEndpoint. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-11
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a slot of kind otherCap. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-12
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID false. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-13
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Choose cspaceRootData within Kernel.wordBits such that guardValid(cspaceRootData, newCSpace.rootRadix, Kernel.guardSizeBits, Kernel.wordBits) is false. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, cspaceRootData, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-14
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address not divisible by powerTwo(Kernel.bufferSizeBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-16
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Kernel.mcs is false. The cspaceRoot CPtr resolves in caller.cspace to a cnodeCap for newCSpace of kind cspaceRoot. The vspaceRoot CPtr resolves in caller.cspace to a vspaceCap for newVSpace of kind vspaceRoot with assignedASID true. Use a nonzero faultEndpoint CPtr for an endpointCap in newCSpace. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame true. Send Configure(service, caller, faultEndpoint, cspaceRoot, 0, vspaceRoot, 0, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its pre-invocation handlerAddress, cspace, guardData, vspace, vspaceData, bufferAddress and bufferFrame.'
+
+- id: TC-F-17
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread caller. The invoking TCB caller has bufferFrame different from none. Use one valid machine word in regs and a Kernel.registerKeepMasks list with at least one entry. Send WriteRegisters(service, caller, true, 0, 1, regs) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside.'
+
+- id: TC-F-18
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. Use one valid machine word in regs and a Kernel.registerKeepMasks list with at least one entry. Send WriteRegisters(service, caller, true, 0, 1, regs) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. No TCB is activated by WriteRegisters.'
+
+- id: TC-F-19
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Send Resume(service, caller) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. No TCB is resumed.'
+
+- id: TC-F-20
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Send Suspend(service, caller) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. No TCB is suspended.'
+
+- id: TC-F-21
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread caller. The invoking TCB caller has bufferFrame different from none. The Kernel.registerKeepMasks list is nonempty. Send ReadRegisters(service, caller, false, 0, 1) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside.'
+
+- id: TC-F-22
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The Kernel.registerKeepMasks list is nonempty. Send ReadRegisters(service, caller, false, 0, length(Kernel.registerKeepMasks) + 1) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside.'
+
+- id: TC-F-23
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The Kernel.registerKeepMasks list is nonempty. Send ReadRegisters(service, caller, false, 0, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside.'
+
+- id: TC-F-24
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The Kernel.registerKeepMasks list is nonempty. Send ReadRegisters(service, caller, false, 0, 1) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-25
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The source CPtr resolves in caller.cspace to a slot of kind tcbCap with thread sourceThread. Send CopyRegisters(service, caller, source, false, false, true, true, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The invocation leaves every RegisterCell.value unchanged.'
+
+- id: TC-F-26
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The source CPtr resolves in caller.cspace to a slot of kind otherCap. Send CopyRegisters(service, caller, source, false, false, true, true, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The invocation leaves every RegisterCell.value unchanged.'
+
+- id: TC-F-27
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Send SetFlags(service, caller, 0, 1) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. Every TCB retains its pre-invocation flags.'
+
+- id: TC-F-28
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread.notification refers to a Resource of kind notification distinct from notificationObject, and that Resource has boundThread equal to targetThread. The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {read} for notificationObject of kind notification. The notificationObject has boundThread none. Send BindNotification(service, caller, notification) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread.notification still refers to its original notification Resource.'
+
+- id: TC-F-29
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has notification none. The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {} for notificationObject of kind notification. The notificationObject has boundThread none. Send BindNotification(service, caller, notification) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains notification none.'
+
+- id: TC-F-30
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has notification none. The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {read} for notificationObject of kind notification. The notificationObject has boundThread equal to another TCB, whose notification refers to notificationObject. Send BindNotification(service, caller, notification) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The notificationObject remains bound only to the other TCB, and targetThread.notification remains none.'
+
+- id: TC-F-31
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The targetThread has notification none. The notification CPtr resolves in caller.cspace to a slot of kind otherCap. Send BindNotification(service, caller, notification) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains notification none.'
+
+- id: TC-F-32
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The notification CPtr resolves in caller.cspace to a slot of kind notificationCap with rights {read} for notificationObject of kind notification. The notificationObject has boundThread none. Send BindNotification(service, caller, notification) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The notificationObject retains boundThread none.'
+
+- id: TC-F-33
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The targetThread has notification none. Send UnbindNotification(service, caller) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside.'
+
+- id: TC-F-34
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Send UnbindNotification(service, caller) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-35
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Use a buffer address not divisible by powerTwo(Kernel.bufferSizeBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_AlignmentError) at outside. The targetThread retains its previous bufferAddress and bufferFrame.'
+
+- id: TC-F-36
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame true. Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its previous bufferAddress and bufferFrame.'
+
+- id: TC-F-37
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a slot of kind otherCap. Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its previous bufferAddress and bufferFrame.'
+
+- id: TC-F-38
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. Use a buffer address satisfying aligned(buffer, Kernel.bufferSizeBits, Kernel.pageBits). The bufferFrame CPtr resolves in caller.cspace to a frameCap for newFrame of kind frame with deviceFrame false. Send SetIPCBuffer(service, caller, buffer, bufferFrame) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-39
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 255. Send SetPriority(service, caller, authority, 256) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside. The targetThread retains its previous priority.'
+
+- id: TC-F-40
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind otherCap. Send SetPriority(service, caller, authority, 50) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The targetThread retains its previous priority.'
+
+- id: TC-F-41
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Send SetPriority(service, caller, authority, 50) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-42
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 255. Send SetMCPriority(service, caller, authority, 256) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside. The targetThread retains its previous mcp.'
+
+- id: TC-F-43
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind otherCap. Send SetMCPriority(service, caller, authority, 50) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The targetThread retains its previous mcp.'
+
+- id: TC-F-44
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Send SetMCPriority(service, caller, authority, 50) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-45
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Kernel.mcs is false. The targetThread is runnable and caller is the current thread. Send SetSchedParams(service, caller, authority, 80, 101) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside. The targetThread retains its previous priority and mcp.'
+
+- id: TC-F-46
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Kernel.mcs is false. The targetThread is runnable and caller is the current thread. Send SetSchedParams(service, caller, authority, 101, 60) to service.'
+  expected: 'Observe InvocationResult(seL4_RangeError) at outside. The targetThread retains its previous priority and mcp.'
+
+- id: TC-F-47
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind otherCap. Kernel.mcs is false. The targetThread is runnable and caller is the current thread. Send SetSchedParams(service, caller, authority, 80, 60) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside. The targetThread retains its previous priority and mcp.'
+
+- id: TC-F-48
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. The authorityThread has mcp 100. Kernel.mcs is false. Send SetSchedParams(service, caller, authority, 80, 60) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-60
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. Kernel.mcs is false. Kernel.cores contains at least two Core objects. Choose affinity such that Core(affinity) is absent from Kernel.cores. Send SetAffinity(service, caller, affinity) to service.'
+  expected: 'Observe InvocationResult(seL4_IllegalOperation) at outside. The targetThread retains its previous core.'
+
+- id: TC-F-61
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Kernel.mcs is false. Kernel.cores contains at least two Core objects. Choose affinity as the number of a Core in Kernel.cores. Send SetAffinity(service, caller, affinity) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-62
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind otherCap. Send SetTLSBase(service, caller, 0) to service.'
+  expected: 'Observe InvocationResult(seL4_InvalidCapability) at outside.'
+
+- id: TC-F-77
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write}. Kernel.mcs is false. Choose a system call number outside Kernel.knownSyscalls. Send SystemCall(target, number) to target.'
+  expected: 'The kernel produces no DeliveredIPC to handler. The double fault leaves target with status suspended.'
+
+- id: TC-F-78
+  scenario: 'The faulting TCB target has status runnable, its core has running equal to target and its domain equals the domain of ScheduleEntry(Kernel.currentEntry). The nonzero target.handlerAddress resolves in target.cspace to an endpointCap for handler of kind endpoint. Use handler endpoint rights exactly {write, grant}. The invoked address has no CapabilitySlot in target.cspace. Send IPC(target, nbSend, invoked, [], []) to target.'
+  expected: 'The nbSend request is consumed silently, with no DeliveredIPC to the handler and no seL4_Fault_CapFault.'
+
+- id: TC-F-79
+  scenario: 'Kernel.domainCount is greater than one. The invoking TCB caller has bufferFrame different from none. The thread CPtr in caller.cspace refers to a tcbCap for targetThread. The caller has no domainCap in its cspace and the chosen service slot there has kind otherCap. Choose a domain below Kernel.domainCount different from targetThread.domain. Send SetDomain(service, caller, thread, domain) to service.'
+  expected: 'The request cannot move the TCB because the SetDomain rule requires a domainCap service. The targetThread retains its previous domain.'
+
+- id: TC-I-01
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. Use an authorityThread distinct from targetThread, with mcp 100. Initially targetThread.priority is 50. Issue each of the following three messages once, allowing every order. Send SetPriority(service, caller, authority, 50) to service. Send SetPriority(service, caller, authority, 100) to service. Send SetPriority(service, caller, authority, 101) to service.'
+  expected: 'In every reachable state, including the initial state and every intermediate state in each ordering, targetThread.priority is at most 100.'
+
+- id: TC-I-02
+  scenario: 'Use a CapabilitySlot service in caller.cspace with kind tcbCap and thread targetThread. Use a targetThread distinct from caller. The invoking TCB caller has bufferFrame different from none. The authority CPtr resolves in caller.cspace to a slot of kind tcbCap with thread authorityThread. Use an authorityThread distinct from targetThread, with mcp 100. Initially targetThread.mcp is 50. Issue each of the following three messages once, allowing every order. Send SetMCPriority(service, caller, authority, 50) to service. Send SetMCPriority(service, caller, authority, 100) to service. Send SetMCPriority(service, caller, authority, 101) to service.'
+  expected: 'In every reachable state, including the initial state and every intermediate state in each ordering, targetThread.mcp is at most 100.'

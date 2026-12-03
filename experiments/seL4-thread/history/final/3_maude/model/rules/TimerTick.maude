@@ -1,0 +1,24 @@
+omod RULES-TimerTick is
+  protecting CLASSES .
+
+  vars activeIndex capacity matchedNextEntry nextDuration startIndex ticksRemaining : Nat .
+  var target : Oid .
+  vars allCores tableEntries : OidSet .
+
+  crl [RULE-130] :
+     TimerTick(target)
+     < target : Kernel | ticksLeft : ticksRemaining >
+   =>
+     < target : Kernel | ticksLeft : sd(ticksRemaining, 1) >
+   if (ticksRemaining > 1) .
+
+  crl [RULE-131] :
+     TimerTick(target)
+     < target : Kernel | ticksLeft : 1, currentEntry : activeIndex, scheduleStart : startIndex, scheduleCapacity : capacity, entries : tableEntries, cores : allCores >
+     < scheduleEntry(matchedNextEntry) : ScheduleEntry | duration : nextDuration >
+   =>
+     RefreshDispatchToEach(allCores)
+     < target : Kernel | currentEntry : nextEntry(tableEntries, (activeIndex + 1), capacity, startIndex), ticksLeft : nextDuration >
+     < scheduleEntry(matchedNextEntry) : ScheduleEntry | >
+   if (nextDuration > 0) and (matchedNextEntry == nextEntry(tableEntries, (activeIndex + 1), capacity, startIndex)) .
+endom

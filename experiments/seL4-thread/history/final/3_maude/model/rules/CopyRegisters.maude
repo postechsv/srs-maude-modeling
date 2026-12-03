@@ -1,0 +1,266 @@
+omod RULES-CopyRegisters is
+  protecting CLASSES .
+
+  vars mcsBuild resumeTarget suspendSource transferFrame transferInteger : Bool .
+  vars serviceKind sourceKind : CapabilityKind .
+  var callerBuffer : MaybeOid .
+  vars activeDomain activeIndex archFlags source sourceDomain sourcePriority threadDomain threadPriority : Nat .
+  var keepMasks : NatList .
+  var frameFields : NatSet .
+  vars caller service serviceSpace sourceCore targetThread threadCore : Oid .
+  vars callerSlots eligibleThreads sourceBank targetBank : OidSet .
+  vars readyBuckets sourceReady : OidSetList .
+  vars sourceStatus targetStatus : ThreadStatus .
+
+  crl [RULE-143] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : callerSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+   if ((contains(errors(((serviceKind =/= tcbCap) or (not contains(callerSlots, capabilitySlot(slotSpace(service), source)))), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-144] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : sourceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < caller : TCB | >
+   if ((contains(errors(((serviceKind =/= tcbCap) or (sourceKind =/= tcbCap)), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-145] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if (((contains(errors(((serviceKind =/= tcbCap) or (serviceKind =/= tcbCap)), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (service == capabilitySlot(slotSpace(service), source))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-146] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if ((contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-147] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:MaybeOid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((sourceThread:MaybeOid == targetThread) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-148] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:MaybeOid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((sourceThread:MaybeOid == targetThread) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-149] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((targetThread == targetThread) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (service == capabilitySlot(slotSpace(service), source))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-150] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else (if suspendSource then suspended else targetStatus fi) fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((((targetThread == targetThread) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (service == capabilitySlot(slotSpace(service), source))) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-151] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < sourceThread:Oid : TCB | core : threadCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-152] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < sourceThread:Oid : TCB | core : threadCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-153] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < sourceThread:Oid : TCB | core : threadCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(updateReady(readyBuckets, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (sourceThread:Oid == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-154] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < sourceThread:Oid : TCB | core : sourceCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+     < sourceCore : Core | ready : sourceReady >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+     < sourceCore : Core | ready : updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), running : dispatch(updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), activeDomain, 255) >
+   if (((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (sourceCore =/= threadCore)) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-155] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < sourceThread:Oid : TCB | core : sourceCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+     < sourceCore : Core | ready : sourceReady >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+     < sourceCore : Core | ready : updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), running : dispatch(updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), activeDomain, 255) >
+   if ((((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (sourceCore =/= threadCore)) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-156] :
+     CopyRegisters(service, caller, source, suspendSource, resumeTarget, transferFrame, transferInteger, archFlags)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | kind : tcbCap, thread : sourceThread:Oid >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : targetStatus, registers : targetBank >
+     < sourceThread:Oid : TCB | core : sourceCore, status : sourceStatus, domain : sourceDomain, priority : sourcePriority, registers : sourceBank, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, frameIndices : frameFields, registerKeepMasks : keepMasks >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+     < sourceCore : Core | ready : sourceReady >
+   =>
+     CopyRegisterToEach(selectCopyFields(sourceBank, transferFrame, transferInteger, frameFields), targetThread)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, source) : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else targetStatus fi) >
+     < sourceThread:Oid : TCB | status : (if suspendSource then suspended else sourceStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else targetStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+     < sourceCore : Core | ready : updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), running : dispatch(updateReady(sourceReady, sourceThread:Oid, (((if suspendSource then suspended else sourceStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, sourceThread:Oid))), ((sourceDomain * 256) + sourcePriority), 0), activeDomain, 255) >
+   if ((((((((sourceThread:Oid =/= targetThread) and (size(sourceBank) == length(keepMasks))) and (size(targetBank) == length(keepMasks))) and (sourceCore =/= threadCore)) and (errors(false, false, false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and (sourceThread:Oid == caller)) and (serviceSpace == slotSpace(service)) .
+endom

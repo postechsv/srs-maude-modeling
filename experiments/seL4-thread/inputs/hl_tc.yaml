@@ -1,0 +1,823 @@
+# N = Normal behavior
+# F = Forbidden behavior
+# I = Invariant
+
+test_cases:
+  - id: TC-N-01
+    title: Create a thread that is initially inactive
+    scenario:
+      Request the creation of a TCB with seL4_Untyped_Retype().
+    expected:
+      A new thread is created, and the newly created thread is inactive.
+      All feature flags of the newly created TCB are cleared.
+
+  - id: TC-N-02
+    title: Configure the fault endpoint, CSpace, and VSpace of a thread
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_SetSpace on an inactive thread with a fault_ep CPtr to an
+      endpoint in the CSpace of the thread being configured, a CNode capability as the CSpace root with
+      cspace_root_data set to zero, and a VSpace root that is assigned to an ASID pool.
+    expected:
+      The invocation returns 0, and the thread has the supplied fault endpoint, CSpace root, and VSpace
+      root.
+
+  - id: TC-N-04
+    title: Configure a thread with seL4_TCB_Configure in a non-MCS configuration
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_Configure on an inactive thread with a fault_ep CPtr to an
+      endpoint in the CSpace of the thread being configured, a CNode capability as the CSpace root with
+      cspace_root_data set to zero, a VSpace root that is assigned to an ASID pool, a buffer location that
+      is aligned to seL4_IPCBufferSizeBits and does not cross a page boundary, and a bufferFrame that is a
+      capability to a page that is not retyped from a device untyped.
+    expected:
+      The invocation returns 0, and the thread has the supplied fault endpoint, CSpace root, VSpace root,
+      and IPC buffer.
+
+  - id: TC-N-06
+    title: Activate a configured thread by writing its registers
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_WriteRegisters on a configured, inactive thread with an
+      initial stack pointer and instruction pointer and with resume_target set to true.
+    expected:
+      The thread is placed in a runnable state, and the thread is immediately added to the scheduler.
+
+  - id: TC-N-08
+    title: Write the registers of a thread without activating it
+    scenario:
+      Invoke seL4_TCB_WriteRegisters on a configured, inactive thread with an initial stack pointer and
+      instruction pointer and with resume_target set to false.
+    expected:
+      The invocation returns 0, and the thread is not activated and remains inactive.
+
+  - id: TC-N-09
+    title: Activate a configured thread with seL4_TCB_Resume
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_Resume on a configured, inactive thread.
+    expected:
+      The invocation returns 0, the thread is placed in a runnable state, and the thread is immediately
+      added to the scheduler.
+
+  - id: TC-N-12
+    title: Resume a thread on the node of its default affinity
+    scenario:
+      In a non-MCS SMP configuration, create a TCB on one node, configure it without invoking
+      seL4_TCB_SetAffinity, and invoke seL4_TCB_Resume on it.
+    expected:
+      The thread resumes on the node on which its TCB object was created.
+
+  - id: TC-N-13
+    title: Suspend a thread and resume it later
+    scenario:
+      Invoke seL4_TCB_Suspend on a runnable thread other than the invoking thread, and then invoke
+      seL4_TCB_Resume on the same thread.
+    expected:
+      Both invocations return 0.
+      After seL4_TCB_Suspend the thread is deactivated, and after seL4_TCB_Resume the thread is placed in a
+      runnable state again.
+
+  - id: TC-N-14
+    title: Suspend a thread automatically when the last TCB capability is deleted
+    scenario:
+      Delete the last capability to the TCB of a runnable thread.
+    expected:
+      The thread is suspended.
+
+  - id: TC-N-15
+    title: Read the state of a suspended thread
+    scenario:
+      Invoke seL4_TCB_ReadRegisters on a suspended thread that is not the current thread, with
+      suspend_source set to false and a count that is neither too small nor too large.
+    expected:
+      The invocation returns 0, and the first count fields of the given seL4_UserContext contain the
+      registers of the suspended thread.
+
+  - id: TC-N-16
+    title: Read the registers of a thread and suspend it
+    scenario:
+      Invoke seL4_TCB_ReadRegisters on a runnable thread that is not the current thread, with suspend_source
+      set to true and a count that is neither too small nor too large.
+    expected:
+      The invocation returns 0, the thread is suspended, and the first count fields of the given
+      seL4_UserContext contain the registers of the thread.
+
+  - id: TC-N-17
+    title: Copy registers between threads and suspend the source
+    scenario:
+      Invoke seL4_TCB_CopyRegisters with a source TCB and a destination TCB that are distinct and are not
+      the invoking thread, with suspend_source, resume_target, transfer_frame, and transfer_integer all set
+      to true.
+    expected:
+      The invocation returns 0.
+      The frame and integer registers of the source thread are transferred to the destination thread, the
+      source thread is suspended, and the destination thread is resumed.
+
+  - id: TC-N-18
+    title: Copy only the frame registers between threads
+    scenario:
+      Invoke seL4_TCB_CopyRegisters with a source TCB and a destination TCB that are distinct and are not
+      the invoking thread, with transfer_frame set to true and suspend_source, resume_target, and
+      transfer_integer set to false.
+    expected:
+      The invocation returns 0.
+      The frame registers of the source thread are transferred to the destination thread, and the integer
+      registers are not transferred.
+      The source thread is not suspended, and the destination thread is not resumed.
+
+  - id: TC-N-19
+    title: Copy only the integer registers between threads
+    scenario:
+      Invoke seL4_TCB_CopyRegisters with a source TCB and a destination TCB that are distinct and are not
+      the invoking thread, with transfer_integer set to true and suspend_source, resume_target, and
+      transfer_frame set to false.
+    expected:
+      The invocation returns 0.
+      The integer registers of the source thread are transferred to the destination thread, and the frame
+      registers are not transferred.
+      The source thread is not suspended, and the destination thread is not resumed.
+
+  - id: TC-N-20
+    title: Set and clear the FPU-disabled feature flag
+    scenario:
+      Invoke seL4_TCB_SetFlags on a TCB with seL4_TCBFlag_fpuDisabled in set and zero in clear, and then
+      invoke it again with seL4_TCBFlag_fpuDisabled in clear and zero in set.
+    expected:
+      The first invocation returns a flags value in which seL4_TCBFlag_fpuDisabled is set.
+      The second invocation returns a flags value in which seL4_TCBFlag_fpuDisabled is cleared.
+
+  - id: TC-N-21
+    title: Set a flag that is both cleared and set in the same invocation
+    scenario:
+      Invoke seL4_TCB_SetFlags on a TCB with seL4_TCBFlag_fpuDisabled in both clear and set.
+    expected:
+      seL4_TCBFlag_fpuDisabled is set, and the returned flags value shows it as set.
+
+  - id: TC-N-22
+    title: Retrieve the current flags without changing them
+    scenario:
+      Invoke seL4_TCB_SetFlags with zero for both clear and set on a TCB whose seL4_TCBFlag_fpuDisabled flag
+      is set.
+    expected:
+      The returned flags value shows seL4_TCBFlag_fpuDisabled as set, and the TCB flags are unchanged.
+
+  - id: TC-N-23
+    title: Ignore unknown feature flags
+    scenario:
+      Invoke seL4_TCB_SetFlags on a TCB with zero in clear and only an unknown flag in set.
+    expected:
+      The unknown flag is ignored, and the returned flags value equals the flags value of the TCB before the
+      invocation.
+
+  - id: TC-N-24
+    title: Bind and unbind a notification object
+    scenario:
+      Invoke seL4_TCB_BindNotification on a TCB with no bound notification, using a notification capability
+      with Read rights that is not bound to any TCB.
+      Then invoke seL4_TCB_UnbindNotification on the same TCB.
+    expected:
+      Both invocations return 0.
+      The notification object is bound to the TCB after the first invocation and unbound from it after the
+      second invocation.
+
+  - id: TC-N-25
+    title: Set an aligned IPC buffer
+    scenario:
+      Invoke seL4_TCB_SetIPCBuffer on a thread with a buffer location that is aligned to
+      seL4_IPCBufferSizeBits and does not cross a page boundary, and a capability to a page that is not
+      retyped from a device untyped.
+    expected:
+      The invocation returns 0, and the thread's IPC buffer is set to the supplied location and page.
+
+  - id: TC-N-26
+    title: Set a thread's priority equal to the MCP of the authority
+    scenario:
+      Invoke seL4_TCB_SetPriority to set a thread's priority to 255, using an authority thread whose maximum
+      controlled priority is seL4_MaxPrio (255).
+    expected:
+      The invocation returns 0, and the thread's priority is 255.
+
+  - id: TC-N-27
+    title: Set a thread's own priority below its MCP
+    scenario:
+      A thread whose maximum controlled priority is 100 invokes seL4_TCB_SetPriority on its own TCB to set
+      its priority to 50, using its own TCB as the authority.
+    expected:
+      The invocation returns 0, and the thread's priority is 50.
+
+  - id: TC-N-28
+    title: Set a thread's MCP below the MCP of the authority
+    scenario:
+      Invoke seL4_TCB_SetMCPriority to set a thread's MCP to 50, using an authority thread whose maximum
+      controlled priority is 100.
+    expected:
+      The invocation returns 0, and the thread's maximum controlled priority is 50.
+
+  - id: TC-N-29
+    title: Set a thread's MCP equal to the MCP of the authority
+    scenario:
+      Invoke seL4_TCB_SetMCPriority to set a thread's MCP to 255, using an authority thread whose maximum
+      controlled priority is seL4_MaxPrio (255).
+    expected:
+      The invocation returns 0, and the thread's maximum controlled priority is 255.
+
+  - id: TC-N-30
+    title: Set a thread's priority and MCP together
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_SetSchedParams to set a thread's MCP to 80 and its
+      priority to 60, using an authority thread whose maximum controlled priority is 100.
+    expected:
+      The invocation returns 0, the thread's maximum controlled priority is 80, and the thread's priority is
+      60.
+
+  - id: TC-N-34
+    title: Change a thread's CPU affinity
+    scenario:
+      In a non-MCS SMP configuration, invoke seL4_TCB_SetAffinity on a thread with a valid CPU number.
+    expected:
+      The invocation returns 0, and the thread's CPU is changed to the supplied CPU.
+
+  - id: TC-N-35
+    title: Set the TLS base of a thread
+    scenario:
+      On x86_64, invoke seL4_TCB_SetTLSBase on a thread with a canonical address.
+    expected:
+      The invocation returns 0, and the thread's TLS base is the supplied address.
+
+  - id: TC-N-36
+    title: Replace a non-canonical TLS base with 0 on x86_64
+    scenario:
+      On x86_64, invoke seL4_TCB_SetTLSBase on a thread with a non-canonical address.
+    expected:
+      The invocation returns 0, the non-canonical address is replaced by 0, and the thread's TLS base is 0.
+
+  - id: TC-N-47
+    title: Start the initial task with the highest priority and MCP
+    scenario:
+      Observe the initial task when the system starts.
+    expected:
+      The initial task's priority and maximum controlled priority are both seL4_MaxPrio, the highest
+      priority in the system.
+
+  - id: TC-N-48
+    title: Choose the highest-priority runnable thread
+    scenario:
+      Make two threads on the same node with priorities 100 and 50 eligible for scheduling and runnable at
+      the same time, with no other runnable thread of priority 100 or higher on that node.
+      Both threads belong to the active domain.
+    expected:
+      The thread with priority 100 is chosen to run.
+
+  - id: TC-N-49
+    title: Preempt a running thread when a higher-priority thread is resumed
+    scenario:
+      A running thread of priority 50 invokes seL4_TCB_Resume on a suspended thread of priority 100 on the
+      same node, with no other runnable thread of priority 100 or higher on that node.
+      Both threads belong to the active domain.
+    expected:
+      The thread of priority 100 preempts the thread of priority 50 and runs.
+
+  - id: TC-N-73
+    title: Deliver a fault to the standard exception handler and restart on reply
+    scenario:
+      A thread whose standard exception handler is an endpoint with Write and Grant rights raises a fault
+      due to an unmapped virtual memory page.
+      The handler maps the page and replies to the fault message.
+    expected:
+      The kernel sends a VM fault message to the handler endpoint containing the program counter and the
+      address that caused the fault.
+      The thread is restarted after the reply.
+
+  - id: TC-N-74
+    title: Raise a capability fault when a capability lookup fails in seL4_Call
+    scenario:
+      A thread whose standard exception handler is an endpoint with Write and GrantReply rights calls
+      seL4_Call() on a capability address whose lookup fails.
+      The handler replies to the fault message.
+    expected:
+      A capability fault message is delivered to the handler with the address at which to restart execution,
+      the capability address, an in-receive-phase value of 0, and the lookup failure description.
+      The thread is restarted after the reply.
+
+  - id: TC-N-75
+    title: Raise a capability fault for an extra capability in seL4_Send
+    scenario:
+      A thread with a valid standard exception handler calls seL4_Send() on a valid endpoint capability with
+      an extra capability in the caps field of the IPC buffer whose lookup fails.
+    expected:
+      A capability fault is delivered to the handler, and the capability on which the fault occurred is the
+      extra capability.
+
+  - id: TC-N-76
+    title: Raise a capability fault on receiving from a missing capability
+    scenario:
+      A thread with a valid standard exception handler calls seL4_Recv() on a capability that does not
+      exist.
+    expected:
+      A capability fault is delivered to the handler, indicating that the fault happened in the receive
+      phase.
+
+  - id: TC-N-77
+    title: Raise a capability fault on receiving from a capability that is not an endpoint or notification
+    scenario:
+      A thread with a valid standard exception handler calls seL4_NBRecv() on a capability that is not an
+      endpoint or notification capability.
+    expected:
+      A capability fault is delivered to the handler, indicating that the fault happened in the receive
+      phase.
+
+  - id: TC-N-78
+    title: Raise a capability fault on receiving without receive permissions
+    scenario:
+      A thread with a valid standard exception handler calls seL4_Recv() on an endpoint capability that does
+      not have receive permissions.
+    expected:
+      A capability fault is delivered to the handler, indicating that the fault happened in the receive
+      phase.
+
+  - id: TC-N-79
+    title: Restart a thread after an unknown syscall with an updated register set
+    scenario:
+      A thread with a valid standard exception handler executes a system call with a syscall number that is
+      unknown to seL4.
+      The handler replies with a label of zero and a non-zero message length.
+    expected:
+      The handler receives the register set of the faulting thread.
+      The thread is restarted, and the number of its registers given by the message length is updated.
+
+  - id: TC-N-80
+    title: Restart a thread after an unknown syscall without changing its registers
+    scenario:
+      A thread with a valid standard exception handler executes a system call with a syscall number that is
+      unknown to seL4.
+      The handler replies with a label of zero and a message length of zero.
+    expected:
+      The handler receives the register set of the faulting thread.
+      The thread is restarted, and its register set is not updated.
+
+  - id: TC-N-81
+    title: Deliver a user exception and restart the thread
+    scenario:
+      A thread with a valid standard exception handler executes an operation that raises an
+      architecture-defined exception.
+      The handler replies with a label of zero and a non-zero message length.
+    expected:
+      A user exception is delivered to the handler.
+      The thread is restarted, and the number of its registers given by the message length is updated.
+
+  - id: TC-N-82
+    title: Pause a faulting thread that has no standard exception handler
+    scenario:
+      A thread whose standard exception handler is set to a null capability raises a fault that would
+      trigger the standard exception handler.
+    expected:
+      The kernel pauses the thread, and the thread does not run again.
+
+  - id: TC-N-92
+    title: Change the domain of a thread
+    scenario:
+      With KernelNumDomains set to a value greater than one, a caller that possesses a Domain cap and the
+      thread's TCB cap invokes seL4_DomainSet_Set to move the thread to a different domain.
+    expected:
+      The thread belongs to the new domain and runs only when that domain is active.
+
+  - id: TC-N-93
+    title: Start the initial thread with a Domain cap
+    scenario:
+      With KernelNumDomains set to a value greater than one, observe the initial thread when the system
+      starts.
+    expected:
+      The initial thread possesses a Domain cap.
+
+  - id: TC-F-01
+    title: Prevent seL4_TCB_SetSpace on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetSpace with a _service that is a CPtr to a capability that is not a TCB, and all
+      other arguments valid.
+    expected:
+      The invocation returns an error, and no thread's fault endpoint, CSpace root, or VSpace root is
+      changed.
+
+  - id: TC-F-02
+    title: Prevent seL4_TCB_SetSpace with a CSpace root that is not a CNode
+    scenario:
+      Invoke seL4_TCB_SetSpace on a thread with a cspace_root that is a CPtr to a capability that is not a
+      CNode, and all other arguments valid.
+    expected:
+      The invocation returns an error, and the thread's fault endpoint, CSpace root, and VSpace root are
+      unchanged.
+
+  - id: TC-F-03
+    title: Prevent seL4_TCB_SetSpace with invalid cspace_root_data
+    scenario:
+      Invoke seL4_TCB_SetSpace on a thread with a cspace_root_data value that is invalid, and all other
+      arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's fault endpoint, CSpace root, and VSpace
+      root are unchanged.
+
+  - id: TC-F-04
+    title: Prevent seL4_TCB_SetSpace with a VSpace root that is not assigned to an ASID pool
+    scenario:
+      Invoke seL4_TCB_SetSpace on a thread with a VSpace root that is not assigned to an ASID pool, and all
+      other arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's fault endpoint, CSpace root, and VSpace
+      root are unchanged.
+
+  - id: TC-F-05
+    title: Prevent seL4_TCB_SetSpace with a VSpace root of the wrong type
+    scenario:
+      Invoke seL4_TCB_SetSpace on a thread with a vspace_root that is a CPtr to a capability of the wrong
+      type, and all other arguments valid.
+    expected:
+      The invocation returns an error, and the thread's fault endpoint, CSpace root, and VSpace root are
+      unchanged.
+
+  - id: TC-F-08
+    title: Prevent seL4_TCB_Configure on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_Configure with a _service that is a CPtr to a capability that is not a TCB, and all
+      other arguments valid.
+    expected:
+      The invocation returns an error, and no thread is configured.
+
+  - id: TC-F-09
+    title: Prevent seL4_TCB_Configure with an IPC buffer frame of the wrong type
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a bufferFrame that is a CPtr to a capability of the wrong
+      type, and all other arguments valid.
+    expected:
+      The invocation returns an error, and the thread's configuration is unchanged.
+
+  - id: TC-F-10
+    title: Prevent seL4_TCB_Configure with a CSpace root that is not a CNode
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a cspace_root that is a CPtr to a capability that is not a
+      CNode, and all other arguments valid.
+    expected:
+      The invocation returns an error, and the thread's configuration is unchanged.
+
+  - id: TC-F-11
+    title: Prevent seL4_TCB_Configure with a VSpace root of the wrong type
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a vspace_root that is a CPtr to a capability of the wrong
+      type, and all other arguments valid.
+    expected:
+      The invocation returns an error, and the thread's configuration is unchanged.
+
+  - id: TC-F-12
+    title: Prevent seL4_TCB_Configure with a VSpace root that is not assigned to an ASID pool
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a VSpace root that is not assigned to an ASID pool, and all
+      other arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's configuration is unchanged.
+
+  - id: TC-F-13
+    title: Prevent seL4_TCB_Configure with invalid cspace_root_data
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a cspace_root_data value that is invalid, and all other
+      arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's configuration is unchanged.
+
+  - id: TC-F-14
+    title: Prevent seL4_TCB_Configure with an unaligned IPC buffer in a non-MCS configuration
+    scenario:
+      In a non-MCS configuration, invoke seL4_TCB_Configure on a thread with a buffer location that is not
+      aligned to seL4_IPCBufferSizeBits, and all other arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's configuration is unchanged.
+
+  - id: TC-F-16
+    title: Prevent seL4_TCB_Configure with an IPC buffer in a page retyped from a device untyped
+    scenario:
+      Invoke seL4_TCB_Configure on a thread with a bufferFrame that is a capability to a page retyped from a
+      device untyped, and all other arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's configuration is unchanged.
+
+  - id: TC-F-17
+    title: Prevent writing the registers of the current thread
+    scenario:
+      Invoke seL4_TCB_WriteRegisters with the current thread's own TCB as _service.
+    expected:
+      The invocation returns seL4_IllegalOperation.
+
+  - id: TC-F-18
+    title: Prevent seL4_TCB_WriteRegisters on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_WriteRegisters with a _service that is a CPtr to a capability that is not a TCB, and
+      all other arguments valid.
+    expected:
+      The invocation returns an error, and no thread is activated.
+
+  - id: TC-F-19
+    title: Prevent seL4_TCB_Resume on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_Resume with a _service that is a CPtr to a capability that is not a TCB.
+    expected:
+      The invocation returns an error, and no thread is resumed.
+
+  - id: TC-F-20
+    title: Prevent seL4_TCB_Suspend on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_Suspend with a _service that is a CPtr to a capability that is not a TCB.
+    expected:
+      The invocation returns an error, and no thread is suspended.
+
+  - id: TC-F-21
+    title: Prevent reading the registers of the current thread
+    scenario:
+      Invoke seL4_TCB_ReadRegisters with the current thread's own TCB as _service, a count that is neither
+      too small nor too large, and all other arguments valid.
+    expected:
+      The invocation returns seL4_IllegalOperation.
+
+  - id: TC-F-22
+    title: Prevent reading too many registers
+    scenario:
+      Invoke seL4_TCB_ReadRegisters on a thread that is not the current thread, with a count that requests
+      too many registers.
+    expected:
+      The invocation returns seL4_RangeError.
+
+  - id: TC-F-23
+    title: Prevent reading too few registers
+    scenario:
+      Invoke seL4_TCB_ReadRegisters on a thread that is not the current thread, with a count that requests
+      too few registers.
+    expected:
+      The invocation returns seL4_RangeError.
+
+  - id: TC-F-24
+    title: Prevent seL4_TCB_ReadRegisters on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_ReadRegisters with a _service that is a CPtr to a capability that is not a TCB, and
+      all other arguments valid.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-25
+    title: Prevent seL4_TCB_CopyRegisters on a destination capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_CopyRegisters with a _service that is a CPtr to a capability that is not a TCB, a
+      valid source TCB, and all other arguments valid.
+    expected:
+      The invocation returns an error, and no registers are transferred.
+
+  - id: TC-F-26
+    title: Prevent seL4_TCB_CopyRegisters from a source capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_CopyRegisters on a destination TCB with a source that is a CPtr to a capability that
+      is not a TCB, and all other arguments valid.
+    expected:
+      The invocation returns seL4_InvalidCapability, and no registers are transferred.
+
+  - id: TC-F-27
+    title: Prevent seL4_TCB_SetFlags on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetFlags with a _service that is a CPtr to a capability that is not a TCB, and
+      seL4_TCBFlag_fpuDisabled in set.
+    expected:
+      The invocation returns seL4_InvalidCapability, and no TCB flags are changed.
+
+  - id: TC-F-28
+    title: Prevent binding a second notification object to a TCB
+    scenario:
+      Invoke seL4_TCB_BindNotification on a TCB that is already bound to a notification object, using
+      another notification capability with Read rights to a notification object that is not bound to any
+      TCB.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the TCB remains bound to the original notification
+      object.
+
+  - id: TC-F-29
+    title: Prevent binding a notification without Read rights
+    scenario:
+      Invoke seL4_TCB_BindNotification on a TCB with no bound notification, using a notification capability
+      without Read rights to a notification object that is not bound to any TCB.
+    expected:
+      The invocation returns seL4_IllegalOperation, and no notification object is bound to the TCB.
+
+  - id: TC-F-30
+    title: Prevent binding a notification object that is already bound to another TCB
+    scenario:
+      Invoke seL4_TCB_BindNotification on a TCB with no bound notification, using a notification capability
+      with Read rights to a notification object that is already bound to another TCB.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the notification object remains bound only to the
+      other TCB.
+
+  - id: TC-F-31
+    title: Prevent binding a capability that is not a notification
+    scenario:
+      Invoke seL4_TCB_BindNotification on a TCB with no bound notification, with a notification argument
+      that is a CPtr to a capability that is not a notification.
+    expected:
+      The invocation returns seL4_IllegalOperation, and no notification object is bound to the TCB.
+
+  - id: TC-F-32
+    title: Prevent seL4_TCB_BindNotification on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_BindNotification with a _service that is a CPtr to a capability that is not a TCB,
+      using a notification capability with Read rights that is not bound to any TCB.
+    expected:
+      The invocation returns an error, and the notification object is not bound.
+
+  - id: TC-F-33
+    title: Prevent unbinding a notification from a TCB that has none
+    scenario:
+      Invoke seL4_TCB_UnbindNotification on a TCB that is not bound to a notification object.
+    expected:
+      The invocation returns seL4_IllegalOperation.
+
+  - id: TC-F-34
+    title: Prevent seL4_TCB_UnbindNotification on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_UnbindNotification with a _service that is a CPtr to a capability that is not a TCB.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-35
+    title: Prevent setting an unaligned IPC buffer
+    scenario:
+      Invoke seL4_TCB_SetIPCBuffer on a thread with a buffer location that is not aligned to
+      seL4_IPCBufferSizeBits and a capability to a page that is not retyped from a device untyped.
+    expected:
+      The invocation returns seL4_AlignmentError, and the thread's IPC buffer is unchanged.
+
+  - id: TC-F-36
+    title: Prevent setting an IPC buffer in a page retyped from a device untyped
+    scenario:
+      Invoke seL4_TCB_SetIPCBuffer on a thread with a buffer location that is aligned to
+      seL4_IPCBufferSizeBits and does not cross a page boundary, and a bufferFrame that is a capability to a
+      page retyped from a device untyped.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's IPC buffer is unchanged.
+
+  - id: TC-F-37
+    title: Prevent setting an IPC buffer with a frame capability of the wrong type
+    scenario:
+      Invoke seL4_TCB_SetIPCBuffer on a thread with a buffer location that is aligned to
+      seL4_IPCBufferSizeBits and does not cross a page boundary, and a bufferFrame that is a CPtr to a
+      capability of the wrong type.
+    expected:
+      The invocation returns an error, and the thread's IPC buffer is unchanged.
+
+  - id: TC-F-38
+    title: Prevent seL4_TCB_SetIPCBuffer on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetIPCBuffer with a _service that is a CPtr to a capability that is not a TCB, and all
+      other arguments valid.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-39
+    title: Prevent setting a priority above the MCP of the authority
+    scenario:
+      Invoke seL4_TCB_SetPriority to set a thread's priority to 256, using an authority thread whose maximum
+      controlled priority is seL4_MaxPrio (255).
+    expected:
+      The invocation returns seL4_RangeError, and the thread's priority is unchanged.
+
+  - id: TC-F-40
+    title: Prevent setting a priority with an authority that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetPriority to set a thread's priority to 50, with an authority that is a CPtr to a
+      capability that is not a TCB.
+    expected:
+      The invocation returns seL4_InvalidCapability, and the thread's priority is unchanged.
+
+  - id: TC-F-41
+    title: Prevent seL4_TCB_SetPriority on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetPriority with a _service that is a CPtr to a capability that is not a TCB, a
+      priority of 50, and an authority thread whose maximum controlled priority is 100.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-42
+    title: Prevent setting an MCP above the MCP of the authority
+    scenario:
+      Invoke seL4_TCB_SetMCPriority to set a thread's MCP to 256, using an authority thread whose maximum
+      controlled priority is seL4_MaxPrio (255).
+    expected:
+      The invocation returns seL4_RangeError, and the thread's maximum controlled priority is unchanged.
+
+  - id: TC-F-43
+    title: Prevent setting an MCP with an authority that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetMCPriority to set a thread's MCP to 50, with an authority that is a CPtr to a
+      capability that is not a TCB.
+    expected:
+      The invocation returns seL4_InvalidCapability, and the thread's maximum controlled priority is
+      unchanged.
+
+  - id: TC-F-44
+    title: Prevent seL4_TCB_SetMCPriority on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetMCPriority with a _service that is a CPtr to a capability that is not a TCB, an MCP
+      of 50, and an authority thread whose maximum controlled priority is 100.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-45
+    title: Prevent setting a priority above the MCP of the authority with seL4_TCB_SetSchedParams
+    scenario:
+      Invoke seL4_TCB_SetSchedParams on a runnable thread that is not the current thread, to set its MCP to 80 and its priority to 101, using an
+      authority thread whose maximum controlled priority is 100, and all other arguments valid.
+    expected:
+      The invocation returns seL4_RangeError, and the thread's priority and maximum controlled priority are
+      unchanged.
+
+  - id: TC-F-46
+    title: Prevent setting an MCP above the MCP of the authority with seL4_TCB_SetSchedParams
+    scenario:
+      Invoke seL4_TCB_SetSchedParams on a runnable thread that is not the current thread, to set its MCP to 101 and its priority to 60, using an
+      authority thread whose maximum controlled priority is 100, and all other arguments valid.
+    expected:
+      The invocation returns seL4_RangeError, and the thread's priority and maximum controlled priority are
+      unchanged.
+
+  - id: TC-F-47
+    title: Prevent seL4_TCB_SetSchedParams with an authority that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetSchedParams on a runnable thread that is not the current thread, to set its MCP to 80 and its priority to 60, with an
+      authority that is a CPtr to a capability that is not a TCB, and all other arguments valid.
+    expected:
+      The invocation returns seL4_InvalidCapability, and the thread's priority and maximum controlled
+      priority are unchanged.
+
+  - id: TC-F-48
+    title: Prevent seL4_TCB_SetSchedParams on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetSchedParams with a _service that is a CPtr to a capability that is not a TCB, and
+      all other arguments valid.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-60
+    title: Prevent setting an invalid CPU affinity
+    scenario:
+      In a non-MCS SMP configuration, invoke seL4_TCB_SetAffinity on a thread with a value that is not a
+      valid CPU number.
+    expected:
+      The invocation returns seL4_IllegalOperation, and the thread's affinity is unchanged.
+
+  - id: TC-F-61
+    title: Prevent seL4_TCB_SetAffinity on a capability that is not a TCB
+    scenario:
+      In a non-MCS SMP configuration, invoke seL4_TCB_SetAffinity with a _service that is a CPtr to a
+      capability that is not a TCB, and a valid CPU number.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-62
+    title: Prevent seL4_TCB_SetTLSBase on a capability that is not a TCB
+    scenario:
+      Invoke seL4_TCB_SetTLSBase with a _service that is a CPtr to a capability that is not a TCB.
+    expected:
+      The invocation returns an error.
+
+  - id: TC-F-77
+    title: Prevent fault delivery to an endpoint without the required rights
+    scenario:
+      In a non-MCS configuration, a thread whose fault endpoint has Write rights but neither Grant nor
+      GrantReply rights raises a fault.
+    expected:
+      No fault message is delivered to the endpoint, and a double fault happens.
+
+  - id: TC-F-78
+    title: Prevent a capability fault from seL4_NBSend on an invalid capability
+    scenario:
+      A thread with a valid standard exception handler calls seL4_NBSend() on an invalid capability.
+    expected:
+      The call silently fails, and no capability fault is delivered to the handler.
+
+  - id: TC-F-79
+    title: Prevent changing a domain without a Domain cap
+    scenario:
+      With KernelNumDomains set to a value greater than one, a caller that possesses the thread's TCB cap
+      but no Domain cap attempts seL4_DomainSet_Set with a capability that is not a Domain cap, to move the
+      thread to a different domain.
+    expected:
+      The attempt fails, and the thread's domain is unchanged.
+
+  - id: TC-I-01
+    title: Keep a thread's priority at or below the MCP of the authority
+    scenario:
+      A thread has a priority of 50, and an authority thread has a maximum controlled priority of 100.
+      Invoke seL4_TCB_SetPriority on the thread with that authority once with each of the priorities 50,
+      100, and 101, in any order.
+    expected:
+      In every reachable state, the thread's priority is at most 100.
+
+  - id: TC-I-02
+    title: Keep a thread's MCP at or below the MCP of the authority
+    scenario:
+      A thread has a maximum controlled priority of 50, and an authority thread has a maximum controlled
+      priority of 100.
+      Invoke seL4_TCB_SetMCPriority on the thread with that authority once with each of the MCP values 50,
+      100, and 101, in any order.
+    expected:
+      In every reachable state, the thread's maximum controlled priority is at most 100.

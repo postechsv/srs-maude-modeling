@@ -1,0 +1,23 @@
+omod RULES-IPC is
+  protecting CLASSES .
+
+  var operation : IPCOperation .
+  var ipcFrame : MaybeOid .
+  vars activeDomain activeIndex invoked wordWidth : Nat .
+  vars extraCaps words : NatList .
+  vars executingCore target : Oid .
+
+  crl [RULE-161] :
+     IPC(target, operation, invoked, extraCaps, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, bufferFrame : ipcFrame >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     CheckIPC(target, operation, invoked, extraCaps, words)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if (((length(extraCaps) == 0) or (ipcFrame =/= noOid)) and allWords(words, wordWidth)) .
+endom

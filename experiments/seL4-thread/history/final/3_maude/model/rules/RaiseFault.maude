@@ -1,0 +1,178 @@
+omod RULES-RaiseFault is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  var handlerKind : CapabilityKind .
+  var label : FaultLabel .
+  vars activeDomain activeIndex handlerPointer pcField restartPC threadDomain threadPriority : Nat .
+  vars details faultOrder : NatList .
+  vars handler target threadCore : Oid .
+  vars eligibleThreads spaceSlots threadBank : OidSet .
+  var readyBuckets : OidSetList .
+  var handlerRights : RightSet .
+
+  crl [RULE-188] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:MaybeOid >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : paused, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((paused == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((paused == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((label =/= seL4FaultNullFault) and (handlerPointer == 0)) .
+
+  crl [RULE-189] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:MaybeOid >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : suspended, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((label =/= seL4FaultNullFault) and (handlerPointer =/= 0)) and (threadSpace:MaybeOid == noOid)) .
+
+  crl [RULE-190] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : suspended, pendingFault : noFaultLabel >
+     < threadSpace:Oid : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((label =/= seL4FaultNullFault) and (handlerPointer =/= 0)) and (not contains(spaceSlots, capabilitySlot(threadSpace:Oid, handlerPointer)))) .
+
+  crl [RULE-191] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : handlerKind, rights : handlerRights >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : suspended, pendingFault : noFaultLabel >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((label =/= seL4FaultNullFault) and (handlerPointer =/= 0)) and (handlerKind =/= nullCap)) and (((handlerKind =/= endpointCap) or (not contains(handlerRights, write))) or ((not contains(handlerRights, grant)) and (not contains(handlerRights, grantReply))))) .
+
+  crl [RULE-192] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid, registers : threadBank >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : endpointCap, resource : handler, rights : handlerRights >
+     < handler : Resource | kind : endpoint >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, pcIndex : pcField >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+     < registerCell(target, pcField) : RegisterCell | value : restartPC >
+   =>
+     DeliveredIPC(handler, target, label, appendWords(word(restartPC), details))
+     < target : TCB | status : awaitingReply, pendingFault : label >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < handler : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+     < registerCell(target, pcField) : RegisterCell | >
+   if ((((((label == seL4FaultCapFault) or (label == seL4FaultVMFault)) and (handlerPointer =/= 0)) and contains(handlerRights, write)) and (contains(handlerRights, grant) or contains(handlerRights, grantReply))) and contains(threadBank, registerCell(target, pcField))) .
+
+  crl [RULE-193] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid, registers : threadBank >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : endpointCap, resource : handler, rights : handlerRights >
+     < handler : Resource | kind : endpoint >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, unknownReplyOrder : faultOrder >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CollectRegister(registerCell(target, first(faultOrder)), rest(faultOrder), emptyNatList, label, handler, details)
+     < target : TCB | status : awaitingReply, pendingFault : label >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < handler : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((label == seL4FaultUnknownSyscall) and (handlerPointer =/= 0)) and contains(handlerRights, write)) and (contains(handlerRights, grant) or contains(handlerRights, grantReply))) and (length(faultOrder) > 0)) and contains(threadBank, registerCell(target, first(faultOrder)))) .
+
+  crl [RULE-194] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid, registers : threadBank >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : endpointCap, resource : handler, rights : handlerRights >
+     < handler : Resource | kind : endpoint >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, unknownReplyOrder : faultOrder >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     DeliveredIPC(handler, target, label, details)
+     < target : TCB | status : awaitingReply, pendingFault : label >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < handler : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((label == seL4FaultUnknownSyscall) and (handlerPointer =/= 0)) and contains(handlerRights, write)) and (contains(handlerRights, grant) or contains(handlerRights, grantReply))) and (length(faultOrder) == 0)) .
+
+  crl [RULE-195] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid, registers : threadBank >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : endpointCap, resource : handler, rights : handlerRights >
+     < handler : Resource | kind : endpoint >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, userReplyOrder : faultOrder >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     CollectRegister(registerCell(target, first(faultOrder)), rest(faultOrder), emptyNatList, label, handler, details)
+     < target : TCB | status : awaitingReply, pendingFault : label >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < handler : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((label == seL4FaultUserException) and (handlerPointer =/= 0)) and contains(handlerRights, write)) and (contains(handlerRights, grant) or contains(handlerRights, grantReply))) and (length(faultOrder) > 0)) and contains(threadBank, registerCell(target, first(faultOrder)))) .
+
+  crl [RULE-196] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, domain : threadDomain, priority : threadPriority, handlerAddress : handlerPointer, cspace : threadSpace:Oid, registers : threadBank >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : endpointCap, resource : handler, rights : handlerRights >
+     < handler : Resource | kind : endpoint >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, userReplyOrder : faultOrder >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     DeliveredIPC(handler, target, label, details)
+     < target : TCB | status : awaitingReply, pendingFault : label >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < handler : Resource | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, target, ((awaitingReply == runnable) and ((not mcsBuild) or contains(eligibleThreads, target))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((label == seL4FaultUserException) and (handlerPointer =/= 0)) and contains(handlerRights, write)) and (contains(handlerRights, grant) or contains(handlerRights, grantReply))) and (length(faultOrder) == 0)) .
+
+  crl [RULE-200] :
+     RaiseFault(target, label, details)
+     < target : TCB | status : runnable, core : threadCore, handlerAddress : handlerPointer, cspace : threadSpace:Oid >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | kind : nullCap >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < target : TCB | status : paused, pendingFault : noFaultLabel >
+     < threadSpace:Oid : Resource | >
+     < capabilitySlot(threadSpace:Oid, handlerPointer) : CapabilitySlot | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, target, false, 0, 0), running : dispatch(updateReady(readyBuckets, target, false, 0, 0), activeDomain, 255) >
+   if (((label =/= seL4FaultNullFault) and (handlerPointer =/= 0)) and contains(spaceSlots, capabilitySlot(threadSpace:Oid, handlerPointer))) .
+endom

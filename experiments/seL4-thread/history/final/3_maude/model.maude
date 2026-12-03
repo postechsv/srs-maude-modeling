@@ -1,0 +1,75 @@
+load model/types.maude
+load model/classes.maude
+load model/rules/RetypeTCB.maude
+load model/rules/InitializeCell.maude
+load model/rules/DeleteCapability.maude
+load model/rules/Resume.maude
+load model/rules/Suspend.maude
+load model/rules/SetFlags.maude
+load model/rules/SetTLSBase.maude
+load model/rules/UnbindNotification.maude
+load model/rules/BindNotification.maude
+load model/rules/SetAffinity.maude
+load model/rules/Configure.maude
+load model/rules/SetSpace.maude
+load model/rules/SetIPCBuffer.maude
+load model/rules/SetMCPriority.maude
+load model/rules/SetPriority.maude
+load model/rules/SetSchedParams.maude
+load model/rules/SetDomain.maude
+load model/rules/ScheduleConfigure.maude
+load model/rules/ScheduleSetStart.maude
+load model/rules/TimerTick.maude
+load model/rules/RefreshDispatch.maude
+load model/rules/ReadRegisters.maude
+load model/rules/WriteRegisters.maude
+load model/rules/StoreRegister.maude
+load model/rules/CopyRegisters.maude
+load model/rules/CopyRegister.maude
+load model/rules/CollectRegister.maude
+load model/rules/IPC.maude
+load model/rules/CheckIPC.maude
+load model/rules/SystemCall.maude
+load model/rules/UserException.maude
+load model/rules/PageFault.maude
+load model/rules/MapPage.maude
+load model/rules/RaiseFault.maude
+load model/rules/FaultReply.maude
+
+omod MODEL is
+  protecting RULES-RetypeTCB .
+  protecting RULES-InitializeCell .
+  protecting RULES-DeleteCapability .
+  protecting RULES-Resume .
+  protecting RULES-Suspend .
+  protecting RULES-SetFlags .
+  protecting RULES-SetTLSBase .
+  protecting RULES-UnbindNotification .
+  protecting RULES-BindNotification .
+  protecting RULES-SetAffinity .
+  protecting RULES-Configure .
+  protecting RULES-SetSpace .
+  protecting RULES-SetIPCBuffer .
+  protecting RULES-SetMCPriority .
+  protecting RULES-SetPriority .
+  protecting RULES-SetSchedParams .
+  protecting RULES-SetDomain .
+  protecting RULES-ScheduleConfigure .
+  protecting RULES-ScheduleSetStart .
+  protecting RULES-TimerTick .
+  protecting RULES-RefreshDispatch .
+  protecting RULES-ReadRegisters .
+  protecting RULES-WriteRegisters .
+  protecting RULES-StoreRegister .
+  protecting RULES-CopyRegisters .
+  protecting RULES-CopyRegister .
+  protecting RULES-CollectRegister .
+  protecting RULES-IPC .
+  protecting RULES-CheckIPC .
+  protecting RULES-SystemCall .
+  protecting RULES-UserException .
+  protecting RULES-PageFault .
+  protecting RULES-MapPage .
+  protecting RULES-RaiseFault .
+  protecting RULES-FaultReply .
+endom

@@ -1,0 +1,44 @@
+# Canonical format of the Static IR. Allowed top-level keys are classes/relationships/enumerations/messages/constraints/initial. initial is omitted when the SRS states nothing about the state the system starts in.
+# Types: String | Nat | Int | Bool | an enumeration name | a class name (the identity of one object of that class)
+#   | '<type> or none' (a value that may be absent) | 'Set of <type>' | 'List of <type>'
+classes:
+  - id: CLASS-01
+    name: <Class name>            # Domain concept whose state the system stores and manages
+    identity: [<attribute name>, ...]   # Attributes of this class whose values identify one object of the class and never change; [] when the class always has exactly one object
+    trace: [S-01]           # SRS sentences that directly support its existence or definition
+    attributes:
+      - {id: ATTR-01, name: <Attribute name>, type: '<type>', trace: [S-01]}
+
+relationships:
+  - id: REL-01
+    from: <Class name declared in classes>
+    to: <Class name declared in classes>
+    type: associate               # associate | inherit
+    from_mult: '1'                  # 1 | 0..1 | * | 1..*
+    to_mult: '*'                    # 1 | 0..1 | * | 1..*
+    held_by: [<Class name>.<attribute name>]   # Reference attributes whose values record this relationship; [] for inherit
+    trace: [S-01]
+
+enumerations:
+  - id: ENUM-01
+    name: <Enumeration name>
+    literals: [<value>, <value>, ...]
+    trace: [S-01]
+
+messages:
+  - id: MSG-01
+    name: <Message name>            # A request or information for an object to receive and process
+    recipient: <Class name declared in classes>   # Class of the object that receives this message; outside for a reply that leaves the system
+    trace: [S-01]                   # SRS sentences that directly support its existence or definition
+    parameters:
+      - {id: PARAM-01, name: <Parameter name>, type: '<type>', trace: [S-01]}
+
+constraints:
+  - id: CONS-01
+    statement: <Condition on the state>   # A condition that every state of the system must satisfy
+    trace: [S-01]                   # SRS sentences that directly support the condition
+
+initial:
+  - id: INIT-01
+    statement: <Condition on the state the system starts in>   # For example, an object that exists at the start and the values it starts with
+    trace: [S-01]                   # SRS sentences that directly support the condition

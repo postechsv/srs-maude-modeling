@@ -1,0 +1,73 @@
+omod RULES-WriteRegisters is
+  protecting CLASSES .
+
+  vars mcsBuild resumeTarget : Bool .
+  var serviceKind : CapabilityKind .
+  vars callerBuffer serviceThread : MaybeOid .
+  vars activeDomain activeIndex archFlags count threadDomain threadPriority wordWidth : Nat .
+  vars keepMasks regs : NatList .
+  vars caller service serviceSpace targetThread threadCore : Oid .
+  vars eligibleThreads targetCells : OidSet .
+  var readyBuckets : OidSetList .
+  var threadStatus : ThreadStatus .
+
+  crl [RULE-138] :
+     WriteRegisters(service, caller, resumeTarget, archFlags, count, regs)
+     < service : CapabilitySlot | kind : serviceKind, thread : serviceThread >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), ((serviceKind == tcbCap) and (serviceThread == caller)), false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (archFlags < 256)) and allWords(regs, wordWidth)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-139] :
+     WriteRegisters(service, caller, resumeTarget, archFlags, count, regs)
+     < service : CapabilitySlot | kind : serviceKind, thread : serviceThread >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), ((serviceKind == tcbCap) and (serviceThread == caller)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (archFlags < 256)) and allWords(regs, wordWidth)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-140] :
+     WriteRegisters(service, caller, resumeTarget, archFlags, count, regs)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus, registers : targetCells >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, registerKeepMasks : keepMasks, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     StoreRegisterToEach(selectWriteFields(targetCells, count), regs)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else threadStatus fi) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((((((((count >= 1) and (count <= length(keepMasks))) and (count <= length(regs))) and (size(targetCells) == length(keepMasks))) and (errors(false, (targetThread == caller), false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and allWords(regs, wordWidth)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-141] :
+     WriteRegisters(service, caller, resumeTarget, archFlags, count, regs)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus, registers : targetCells, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, registerKeepMasks : keepMasks, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     StoreRegisterToEach(selectWriteFields(targetCells, count), regs)
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : (if resumeTarget then runnable else threadStatus fi) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, (((if resumeTarget then runnable else threadStatus fi) == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((((((((count >= 1) and (count <= length(keepMasks))) and (count <= length(regs))) and (size(targetCells) == length(keepMasks))) and (errors(false, (targetThread == caller), false, false) == emptyResultCodeSet)) and (callerBuffer =/= noOid)) and (archFlags < 256)) and allWords(regs, wordWidth)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

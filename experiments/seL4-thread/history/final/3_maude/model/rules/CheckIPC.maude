@@ -1,0 +1,301 @@
+omod RULES-CheckIPC is
+  protecting CLASSES .
+
+  vars extraKind invokedKind : CapabilityKind .
+  var operation : IPCOperation .
+  vars activeDomain activeIndex invoked matchedFirst : Nat .
+  vars remaining words : NatList .
+  vars executingCore receiver target : Oid .
+  var spaceSlots : OidSet .
+  var receiverKind : ResourceKind .
+  var accessRights : RightSet .
+
+  crl [RULE-162] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:MaybeOid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if ((threadSpace:MaybeOid == noOid) and (operation == nbSend)) .
+
+  crl [RULE-163] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:MaybeOid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(invoked), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if ((threadSpace:MaybeOid == noOid) and (operation =/= nbSend)) .
+
+  crl [RULE-164] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadSpace:Oid : Resource | >
+   if ((not contains(spaceSlots, capabilitySlot(threadSpace:Oid, invoked))) and (operation == nbSend)) .
+
+  crl [RULE-165] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(invoked), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadSpace:Oid : Resource | >
+   if ((not contains(spaceSlots, capabilitySlot(threadSpace:Oid, invoked))) and (operation =/= nbSend)) .
+
+  crl [RULE-166] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : nullCap >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (operation == nbSend) .
+
+  crl [RULE-167] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : nullCap >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(invoked), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (operation =/= nbSend) .
+
+  crl [RULE-168] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind, rights : accessRights >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(invoked), appendWords(word(1), word(2))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (((((operation == recv) or (operation == nbRecv)) and (invokedKind =/= nullCap)) and (invokedKind =/= endpointCap)) and (invokedKind =/= notificationCap)) .
+
+  crl [RULE-169] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind, rights : accessRights >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(invoked), appendWords(word(1), word(3))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if ((((operation == recv) or (operation == nbRecv)) and (invokedKind =/= nullCap)) and (((invokedKind == endpointCap) or (invokedKind == notificationCap)) and (not contains(accessRights, read)))) .
+
+  crl [RULE-170] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind, rights : accessRights >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if ((((operation == recv) or (operation == nbRecv)) and ((invokedKind == endpointCap) or (invokedKind == notificationCap))) and contains(accessRights, read)) .
+
+  crl [RULE-171] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadSpace:Oid : Resource | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (not contains(spaceSlots, capabilitySlot(threadSpace:Oid, first(remaining))))) and (operation == nbSend)) .
+
+  crl [RULE-172] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadSpace:Oid : Resource | slots : spaceSlots >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(first(remaining)), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadSpace:Oid : Resource | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (not contains(spaceSlots, capabilitySlot(threadSpace:Oid, first(remaining))))) and (operation =/= nbSend)) .
+
+  crl [RULE-173] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | kind : extraKind >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | >
+   if (((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (extraKind == nullCap)) and (operation == nbSend)) and (matchedFirst == first(remaining)) .
+
+  crl [RULE-174] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if ((((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (invokedKind == nullCap)) and (operation == nbSend)) and (capabilitySlot(threadSpace:Oid, invoked) == capabilitySlot(threadSpace:Oid, first(remaining)))) .
+
+  crl [RULE-175] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | kind : extraKind >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(first(remaining)), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | >
+   if (((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (extraKind == nullCap)) and (operation =/= nbSend)) and (matchedFirst == first(remaining)) .
+
+  crl [RULE-176] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+   =>
+     RaiseFault(target, seL4FaultCapFault, appendWords(word(first(remaining)), appendWords(word((if ((operation == recv) or (operation == nbRecv)) then 1 else 0 fi)), word(1))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if ((((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (invokedKind == nullCap)) and (operation =/= nbSend)) and (capabilitySlot(threadSpace:Oid, invoked) == capabilitySlot(threadSpace:Oid, first(remaining)))) .
+
+  crl [RULE-177] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | kind : extraKind >
+   =>
+     CheckIPC(target, operation, invoked, rest(remaining), words)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+     < capabilitySlot(threadSpace:Oid, matchedFirst) : CapabilitySlot | >
+   if ((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (extraKind =/= nullCap)) and (matchedFirst == first(remaining)) .
+
+  crl [RULE-178] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind >
+   =>
+     CheckIPC(target, operation, invoked, rest(remaining), words)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+   if (((((((operation == call) or (operation == send)) or (operation == nbSend)) and (invokedKind =/= nullCap)) and (length(remaining) > 0)) and (invokedKind =/= nullCap)) and (capabilitySlot(threadSpace:Oid, invoked) == capabilitySlot(threadSpace:Oid, first(remaining)))) .
+
+  crl [RULE-179] :
+     CheckIPC(target, operation, invoked, remaining, words)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, cspace : threadSpace:Oid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | kind : invokedKind, resource : receiver, rights : accessRights >
+     < receiver : Resource | kind : receiverKind >
+   =>
+     DeliveredIPC(receiver, target, seL4FaultNullFault, words)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < capabilitySlot(threadSpace:Oid, invoked) : CapabilitySlot | >
+     < receiver : Resource | >
+   if ((((((operation == call) or (operation == send)) or (operation == nbSend)) and (length(remaining) == 0)) and (((invokedKind == endpointCap) and (receiverKind == endpoint)) or ((invokedKind == notificationCap) and (receiverKind == notification)))) and contains(accessRights, write)) .
+endom

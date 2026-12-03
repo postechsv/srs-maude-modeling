@@ -1,0 +1,17 @@
+omod RULES-RefreshDispatch is
+  protecting CLASSES .
+
+  vars activeDomain activeIndex : Nat .
+  var core : Oid .
+  var readyBuckets : OidSetList .
+
+  rl [RULE-132] :
+     RefreshDispatch(core)
+     < core : Core | ready : readyBuckets >
+     < kernel : Kernel | currentEntry : activeIndex >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     < core : Core | running : dispatch(readyBuckets, activeDomain, 255) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | > .
+endom

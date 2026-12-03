@@ -1,0 +1,8 @@
+pass: false
+conflicts:
+  - report_id: DEC-STATIC-14
+    srs: [S-42]
+    reason: 'The decision restarts a thread after an unknown-syscall or user-exception reply only when the reply label is zero, and leaves the thread suspended after it consumes a reply with a nonzero label. S-42 states without condition that replying to the exception message restarts the thread. Under this decision a reply with a nonzero label does not restart the faulting thread, so S-42 is false.'
+  - report_id: DEC-DYNAMIC-09
+    srs: [S-42]
+    reason: 'The decision says that for faults other than capability and VM faults, a reply restarts the thread only on label zero, and a reply with a nonzero label consumes the fault and suspends the thread. S-42 states without condition that replying to the exception message restarts the thread. Under this decision an unknown-syscall or user-exception reply with a nonzero label leaves the thread suspended, so S-42 is false.'

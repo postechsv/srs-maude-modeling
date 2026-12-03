@@ -1,0 +1,58 @@
+omod RULES-PageFault is
+  protecting CLASSES .
+
+  var instructionFetch : Bool .
+  vars activeDomain activeIndex address faultStatus matchedDivide pageBits wordWidth : Nat .
+  vars executingCore mappedFrame target threadVSpace : Oid .
+  var mappedPages : OidSet .
+
+  crl [RULE-183] :
+     PageFault(target, address, instructionFetch, faultStatus)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, vspace : threadVSpace >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, pageBits : pageBits, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadVSpace : Resource | kind : vspaceRoot, pages : mappedPages >
+   =>
+     RaiseFault(target, seL4FaultVMFault, appendWords(word(address), appendWords(word((if instructionFetch then 1 else 0 fi)), word(faultStatus))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadVSpace : Resource | >
+   if ((not contains(mappedPages, pageMapping(threadVSpace, divide(address, powerTwo(pageBits))))) and (faultStatus < powerTwo(wordWidth))) .
+
+  crl [RULE-184] :
+     PageFault(target, address, instructionFetch, faultStatus)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, vspace : noOid >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     RaiseFault(target, seL4FaultVMFault, appendWords(word(address), appendWords(word((if instructionFetch then 1 else 0 fi)), word(faultStatus))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if (faultStatus < powerTwo(wordWidth)) .
+
+  crl [RULE-185] :
+     PageFault(target, address, instructionFetch, faultStatus)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain, vspace : threadVSpace >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, pageBits : pageBits, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadVSpace : Resource | kind : vspaceRoot, pages : mappedPages >
+     < mappedFrame : Resource | kind : frame >
+     < pageMapping(threadVSpace, matchedDivide) : PageMapping | frame : mappedFrame >
+   =>
+     RaiseFault(target, seL4FaultVMFault, appendWords(word(address), appendWords(word((if instructionFetch then 1 else 0 fi)), word(faultStatus))))
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadVSpace : Resource | >
+     < mappedFrame : Resource | >
+     < pageMapping(threadVSpace, matchedDivide) : PageMapping | >
+   if (contains(mappedPages, pageMapping(threadVSpace, divide(address, powerTwo(pageBits)))) and (faultStatus < powerTwo(wordWidth))) and (matchedDivide == divide(address, powerTwo(pageBits))) .
+endom

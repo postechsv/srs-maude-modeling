@@ -1,0 +1,662 @@
+classes:
+  - id: CLASS-01
+    name: Kernel
+    identity: []
+    trace: [S-08, S-25, S-88, S-89, S-90]
+    attributes:
+      - {id: ATTR-01, name: nextThread, type: 'Nat (next unused TCB number)', trace: [S-08]}
+      - {id: ATTR-02, name: threads, type: 'Set of TCB', trace: [S-08, S-31]}
+      - {id: ATTR-03, name: nextResource, type: 'Nat (next unused resource number)', trace: [S-04, S-05, S-08, S-96]}
+      - {id: ATTR-04, name: resources, type: 'Set of Resource', trace: [S-04, S-05, S-08, S-96]}
+      - {id: ATTR-05, name: cores, type: 'Set of Core', trace: [S-14, S-15, S-23, S-155]}
+      - {id: ATTR-06, name: domainCount, type: 'Nat (KernelNumDomains)', trace: [S-89]}
+      - {id: ATTR-07, name: scheduleCapacity, type: 'Nat (KernelNumDomainSchedules)', trace: [S-90]}
+      - {id: ATTR-08, name: entries, type: 'Set of ScheduleEntry', trace: [S-88, S-90, S-95]}
+      - {id: ATTR-09, name: scheduleStart, type: 'Nat (first entry index used at the start of a cycle)', trace: [S-95]}
+      - {id: ATTR-10, name: currentEntry, type: 'Nat (active schedule entry index)', trace: [S-88, S-91]}
+      - {id: ATTR-11, name: ticksLeft, type: 'Nat (remaining ticks in the active entry)', trace: [S-88]}
+      - {id: ATTR-12, name: architecture, type: 'Architecture', trace: [S-23, S-223, S-239]}
+      - {id: ATTR-13, name: mcs, type: 'Bool (kernel build uses MCS scheduling)', trace: [S-02, S-13, S-15]}
+      - {id: ATTR-14, name: bufferSizeBits, type: 'Nat (IPC buffer size and alignment exponent in bytes)', trace: [S-112, S-177]}
+      - {id: ATTR-15, name: pageBits, type: 'Nat (page size exponent in bytes)', trace: [S-112, S-177]}
+      - {id: ATTR-16, name: wordBits, type: 'Nat (width of a machine word in bits)', trace: [S-51, S-166, S-237]}
+      - {id: ATTR-17, name: guardSizeBits, type: 'Nat (width of the low guard-size field of CSpace root data)', trace: [S-109, S-228]}
+      - {id: ATTR-18, name: registerKeepMasks, type: 'List of Nat (per user-context index bits preserved from input)', trace: [S-51, S-238]}
+      - {id: ATTR-19, name: registerForceBits, type: 'List of Nat (per user-context index bits forced to one)', trace: [S-51, S-238]}
+      - {id: ATTR-20, name: frameIndices, type: 'Set of Nat (user-context indices of frame registers)', trace: [S-125, S-126, S-131]}
+      - {id: ATTR-21, name: stackIndex, type: 'Nat (initial stack pointer index)', trace: [S-10]}
+      - {id: ATTR-22, name: pcIndex, type: 'Nat (instruction pointer index)', trace: [S-10, S-65, S-83]}
+      - {id: ATTR-23, name: tlsIndex, type: 'Nat (TLSBase register index)', trace: [S-232, S-237]}
+      - {id: ATTR-24, name: knownSyscalls, type: 'Set of Nat (implemented system call numbers)', trace: [S-69]}
+      - {id: ATTR-25, name: unknownReplyOrder, type: 'List of Nat (user-context indices in unknown-syscall fault register order)', trace: [S-70, S-74]}
+      - {id: ATTR-26, name: userReplyOrder, type: 'List of Nat (user-context indices in user-exception fault register order)', trace: [S-75, S-79]}
+      - {id: ATTR-27, name: mcsEligible, type: 'Set of TCB (threads with scheduling eligibility supplied by the MCS configuration)', trace: [S-02, S-13, S-31]}
+  - id: CLASS-02
+    name: TCB
+    identity: [number]
+    trace: [S-01, S-02, S-03]
+    attributes:
+      - {id: ATTR-28, name: number, type: 'Nat (allocator-assigned thread number)', trace: [S-03, S-08]}
+      - {id: ATTR-29, name: cspace, type: 'Resource or none', trace: [S-04, S-09, S-10, S-108]}
+      - {id: ATTR-30, name: vspace, type: 'Resource or none', trace: [S-04, S-09, S-10, S-110]}
+      - {id: ATTR-31, name: guardData, type: 'Nat (effective CSpace guard and guard-size encoding)', trace: [S-109, S-221]}
+      - {id: ATTR-32, name: vspaceData, type: 'Nat (effective architecture-specific root data)', trace: [S-111, S-223]}
+      - {id: ATTR-33, name: handlerAddress, type: 'Nat (fault endpoint CPtr in the configured thread CSpace with zero denoting null)', trace: [S-38, S-39, S-40, S-107, S-219]}
+      - {id: ATTR-34, name: bufferFrame, type: 'Resource or none', trace: [S-05, S-113, S-178]}
+      - {id: ATTR-35, name: bufferAddress, type: 'Nat or none (virtual byte address of the IPC buffer)', trace: [S-05, S-06, S-112, S-177]}
+      - {id: ATTR-36, name: domain, type: 'Nat (security domain number)', trace: [S-07, S-87, S-91, S-92]}
+      - {id: ATTR-37, name: core, type: 'Core', trace: [S-14, S-15, S-155]}
+      - {id: ATTR-38, name: status, type: 'ThreadStatus', trace: [S-09, S-12, S-16, S-42, S-47, S-48, S-56, S-58]}
+      - {id: ATTR-39, name: priority, type: 'Nat (effective scheduling priority)', trace: [S-25, S-26, S-32, S-33]}
+      - {id: ATTR-40, name: mcp, type: 'Nat (maximum controlled priority)', trace: [S-26, S-27, S-34]}
+      - {id: ATTR-41, name: flags, type: 'Nat (supported TCB feature bit mask)', trace: [S-21, S-22, S-168, S-169, S-170]}
+      - {id: ATTR-42, name: notification, type: 'Resource or none', trace: [S-96, S-103, S-248]}
+      - {id: ATTR-43, name: caps, type: 'Set of CapabilitySlot', trace: [S-20, S-93]}
+      - {id: ATTR-44, name: registers, type: 'Set of RegisterCell', trace: [S-10, S-50, S-256]}
+      - {id: ATTR-45, name: pendingFault, type: 'FaultLabel or none', trace: [S-42, S-55, S-63, S-71, S-76, S-81]}
+  - id: CLASS-03
+    name: Resource
+    identity: [number]
+    trace: [S-04, S-05, S-08, S-35, S-93, S-96, S-113]
+    attributes:
+      - {id: ATTR-46, name: number, type: 'Nat (allocator-assigned kernel resource number)', trace: [S-04, S-05, S-08, S-96]}
+      - {id: ATTR-47, name: kind, type: 'ResourceKind', trace: [S-04, S-05, S-08, S-35, S-93, S-96, S-113]}
+      - {id: ATTR-48, name: slots, type: 'Set of CapabilitySlot', trace: [S-04, S-60, S-62, S-219]}
+      - {id: ATTR-49, name: boundThread, type: 'TCB or none', trace: [S-96, S-103, S-248]}
+      - {id: ATTR-50, name: assignedASID, type: 'Bool (VSpace root assigned to an ASID pool)', trace: [S-118, S-228]}
+      - {id: ATTR-51, name: deviceFrame, type: 'Bool (frame retyped from device untyped memory)', trace: [S-118, S-184]}
+      - {id: ATTR-52, name: rootRadix, type: 'Nat (number of address bits consumed by a CSpace root)', trace: [S-109, S-228]}
+      - {id: ATTR-69, name: pages, type: 'Set of PageMapping', trace: [S-46, S-80, S-113, S-178]}
+  - id: CLASS-04
+    name: CapabilitySlot
+    identity: [space, address]
+    trace: [S-60, S-61, S-62, S-93, S-97, S-219]
+    attributes:
+      - {id: ATTR-54, name: space, type: 'Resource', trace: [S-04, S-107, S-219]}
+      - {id: ATTR-55, name: address, type: 'Nat (CSpace-local CPtr)', trace: [S-38, S-60, S-66, S-219]}
+      - {id: ATTR-56, name: kind, type: 'CapabilityKind', trace: [S-39, S-62, S-93, S-104]}
+      - {id: ATTR-57, name: thread, type: 'TCB or none', trace: [S-20, S-27, S-97]}
+      - {id: ATTR-58, name: resource, type: 'Resource or none', trace: [S-41, S-93, S-98, S-108, S-110, S-113]}
+      - {id: ATTR-59, name: rights, type: 'Set of Right', trace: [S-41, S-57, S-62, S-103]}
+  - id: CLASS-05
+    name: RegisterCell
+    identity: [owner, index]
+    trace: [S-50, S-51, S-74, S-135, S-256]
+    attributes:
+      - {id: ATTR-60, name: owner, type: 'TCB', trace: [S-50]}
+      - {id: ATTR-61, name: index, type: 'Nat (zero-based seL4_UserContext field index)', trace: [S-135, S-139, S-256, S-260]}
+      - {id: ATTR-62, name: value, type: 'Nat (machine-word register value)', trace: [S-50, S-51, S-261]}
+  - id: CLASS-06
+    name: Core
+    identity: [number]
+    trace: [S-14, S-15, S-23, S-31, S-155]
+    attributes:
+      - {id: ATTR-63, name: number, type: 'Nat (platform affinity value identifying this CPU)', trace: [S-14, S-15, S-23, S-157]}
+      - {id: ATTR-64, name: ready, type: 'List of Set of TCB (bucket index is domain times 256 plus effective priority)', trace: [S-25, S-31, S-91]}
+      - {id: ATTR-65, name: running, type: 'TCB or none', trace: [S-14, S-25, S-31, S-91]}
+  - id: CLASS-07
+    name: ScheduleEntry
+    identity: [index]
+    trace: [S-88, S-90, S-95]
+    attributes:
+      - {id: ATTR-66, name: index, type: 'Nat (zero-based schedule entry number)', trace: [S-90, S-95]}
+      - {id: ATTR-67, name: domain, type: 'Nat (domain active during this entry)', trace: [S-88, S-91]}
+      - {id: ATTR-68, name: duration, type: 'Nat (length of the entry in timer ticks)', trace: [S-88]}
+  - id: CLASS-08
+    name: PageMapping
+    identity: [space, page]
+    trace: [S-46, S-80, S-113, S-178]
+    attributes:
+      - {id: ATTR-70, name: space, type: 'Resource', trace: [S-46, S-80]}
+      - {id: ATTR-71, name: page, type: 'Nat (virtual page number)', trace: [S-46, S-84]}
+      - {id: ATTR-72, name: frame, type: 'Resource', trace: [S-113, S-178]}
+
+relationships:
+  - id: REL-01
+    from: Kernel
+    to: TCB
+    type: associate
+    from_mult: '1'
+    to_mult: '*'
+    held_by: [Kernel.threads]
+    trace: [S-08, S-31]
+  - id: REL-02
+    from: Kernel
+    to: Resource
+    type: associate
+    from_mult: '1'
+    to_mult: '*'
+    held_by: [Kernel.resources]
+    trace: [S-04, S-08, S-96]
+  - id: REL-03
+    from: Kernel
+    to: Core
+    type: associate
+    from_mult: '1'
+    to_mult: '1..*'
+    held_by: [Kernel.cores]
+    trace: [S-14, S-15, S-23]
+  - id: REL-04
+    from: Kernel
+    to: ScheduleEntry
+    type: associate
+    from_mult: '1'
+    to_mult: '1..*'
+    held_by: [Kernel.entries]
+    trace: [S-88, S-90, S-95]
+  - id: REL-05
+    from: Kernel
+    to: TCB
+    type: associate
+    from_mult: '0..1'
+    to_mult: '*'
+    held_by: [Kernel.mcsEligible]
+    trace: [S-02, S-13, S-31]
+  - id: REL-06
+    from: TCB
+    to: Resource
+    type: associate
+    from_mult: '*'
+    to_mult: '0..1'
+    held_by: [TCB.cspace]
+    trace: [S-04, S-10, S-108]
+  - id: REL-07
+    from: TCB
+    to: Resource
+    type: associate
+    from_mult: '*'
+    to_mult: '0..1'
+    held_by: [TCB.vspace]
+    trace: [S-04, S-10, S-110]
+  - id: REL-08
+    from: TCB
+    to: Resource
+    type: associate
+    from_mult: '*'
+    to_mult: '0..1'
+    held_by: [TCB.bufferFrame]
+    trace: [S-05, S-113, S-178]
+  - id: REL-09
+    from: TCB
+    to: Resource
+    type: associate
+    from_mult: '0..1'
+    to_mult: '0..1'
+    held_by: [TCB.notification, Resource.boundThread]
+    trace: [S-96, S-103, S-248]
+  - id: REL-10
+    from: TCB
+    to: Core
+    type: associate
+    from_mult: '*'
+    to_mult: '1'
+    held_by: [TCB.core]
+    trace: [S-14, S-15, S-155]
+  - id: REL-11
+    from: Resource
+    to: CapabilitySlot
+    type: associate
+    from_mult: '1'
+    to_mult: '*'
+    held_by: [Resource.slots, CapabilitySlot.space]
+    trace: [S-60, S-62, S-219]
+  - id: REL-12
+    from: CapabilitySlot
+    to: TCB
+    type: associate
+    from_mult: '*'
+    to_mult: '0..1'
+    held_by: [CapabilitySlot.thread, TCB.caps]
+    trace: [S-20, S-27, S-97]
+  - id: REL-13
+    from: CapabilitySlot
+    to: Resource
+    type: associate
+    from_mult: '*'
+    to_mult: '0..1'
+    held_by: [CapabilitySlot.resource]
+    trace: [S-41, S-98, S-108, S-110, S-113]
+  - id: REL-14
+    from: TCB
+    to: RegisterCell
+    type: associate
+    from_mult: '1'
+    to_mult: '*'
+    held_by: [TCB.registers, RegisterCell.owner]
+    trace: [S-50, S-135, S-256]
+  - id: REL-15
+    from: Core
+    to: TCB
+    type: associate
+    from_mult: '0..1'
+    to_mult: '*'
+    held_by: [Core.ready]
+    trace: [S-14, S-25, S-31, S-91]
+  - id: REL-16
+    from: Core
+    to: TCB
+    type: associate
+    from_mult: '0..1'
+    to_mult: '0..1'
+    held_by: [Core.running]
+    trace: [S-14, S-25, S-31, S-91]
+  - id: REL-17
+    from: Resource
+    to: PageMapping
+    type: associate
+    from_mult: '1'
+    to_mult: '*'
+    held_by: [Resource.pages, PageMapping.space]
+    trace: [S-46, S-80]
+  - id: REL-18
+    from: PageMapping
+    to: Resource
+    type: associate
+    from_mult: '*'
+    to_mult: '1'
+    held_by: [PageMapping.frame]
+    trace: [S-113, S-178]
+
+enumerations:
+  - id: ENUM-01
+    name: ThreadStatus
+    literals: [inactive, runnable, suspended, awaitingReply, paused]
+    trace: [S-09, S-12, S-16, S-17, S-42, S-47, S-56, S-58]
+  - id: ENUM-02
+    name: ResourceKind
+    literals: [cspaceRoot, vspaceRoot, frame, endpoint, notification, untyped, domainControl, otherResource]
+    trace: [S-04, S-08, S-35, S-93, S-96, S-108, S-110, S-113]
+  - id: ENUM-03
+    name: CapabilityKind
+    literals: [nullCap, tcbCap, cnodeCap, vspaceCap, frameCap, endpointCap, notificationCap, untypedCap, domainCap, otherCap]
+    trace: [S-08, S-39, S-41, S-62, S-93, S-103, S-104, S-108, S-110, S-113]
+  - id: ENUM-04
+    name: Right
+    literals: [read, write, grant, grantReply]
+    trace: [S-41, S-57, S-62, S-103]
+  - id: ENUM-05
+    name: Architecture
+    literals: [x86_64, x86_32, arm, riscv]
+    trace: [S-23, S-127, S-223, S-239]
+  - id: ENUM-06
+    name: FaultLabel
+    literals: [seL4_Fault_CapFault, seL4_Fault_VMFault, seL4_Fault_UnknownSyscall, seL4_Fault_UserException, seL4_Fault_NullFault]
+    trace: [S-55]
+  - id: ENUM-07
+    name: ResultCode
+    literals: [success, seL4_InvalidCapability, seL4_IllegalOperation, seL4_RangeError, seL4_AlignmentError]
+    trace: [S-99, S-100, S-103, S-104, S-147, S-183]
+  - id: ENUM-08
+    name: IPCOperation
+    literals: [call, send, nbSend, recv, nbRecv]
+    trace: [S-60, S-62]
+
+messages:
+  - id: MSG-01
+    name: RetypeTCB
+    recipient: CapabilitySlot
+    trace: [S-08, S-09, S-15]
+    parameters:
+      - {id: PARAM-01, name: service, type: 'CapabilitySlot', trace: [S-08]}
+      - {id: PARAM-02, name: caller, type: 'TCB', trace: [S-08, S-15]}
+      - {id: PARAM-03, name: destination, type: 'Nat (CPtr in the caller CSpace)', trace: [S-08]}
+  - id: MSG-02
+    name: DeleteCapability
+    recipient: CapabilitySlot
+    trace: [S-20]
+    parameters:
+      - {id: PARAM-04, name: service, type: 'CapabilitySlot', trace: [S-20]}
+      - {id: PARAM-05, name: caller, type: 'TCB', trace: [S-20]}
+  - id: MSG-03
+    name: BindNotification
+    recipient: CapabilitySlot
+    trace: [S-96, S-97, S-98, S-103, S-104]
+    parameters:
+      - {id: PARAM-06, name: service, type: 'CapabilitySlot', trace: [S-96]}
+      - {id: PARAM-07, name: caller, type: 'TCB', trace: [S-97, S-98]}
+      - {id: PARAM-08, name: notification, type: 'Nat (CPtr in the caller CSpace)', trace: [S-98]}
+  - id: MSG-04
+    name: UnbindNotification
+    recipient: CapabilitySlot
+    trace: [S-248, S-249, S-254, S-255]
+    parameters:
+      - {id: PARAM-09, name: service, type: 'CapabilitySlot', trace: [S-248]}
+      - {id: PARAM-10, name: caller, type: 'TCB', trace: [S-249]}
+  - id: MSG-05
+    name: Configure
+    recipient: CapabilitySlot
+    trace: [S-10, S-105, S-106, S-107, S-108, S-109, S-110, S-111, S-112, S-113, S-118, S-119]
+    parameters:
+      - {id: PARAM-11, name: service, type: 'CapabilitySlot', trace: [S-10]}
+      - {id: PARAM-12, name: caller, type: 'TCB', trace: [S-106]}
+      - {id: PARAM-13, name: faultEndpoint, type: 'Nat (CPtr in the new target CSpace)', trace: [S-107]}
+      - {id: PARAM-14, name: cspaceRoot, type: 'Nat (CPtr in the caller CSpace)', trace: [S-108]}
+      - {id: PARAM-15, name: cspaceRootData, type: 'Nat (machine word)', trace: [S-109]}
+      - {id: PARAM-16, name: vspaceRoot, type: 'Nat (CPtr in the caller CSpace)', trace: [S-110]}
+      - {id: PARAM-17, name: vspaceRootData, type: 'Nat (machine word)', trace: [S-111]}
+      - {id: PARAM-18, name: buffer, type: 'Nat (virtual byte address)', trace: [S-112]}
+      - {id: PARAM-19, name: bufferFrame, type: 'Nat (CPtr in the caller CSpace)', trace: [S-113]}
+  - id: MSG-06
+    name: SetSpace
+    recipient: CapabilitySlot
+    trace: [S-10, S-38, S-39, S-217, S-218, S-219, S-220, S-221, S-222, S-223, S-228, S-229]
+    parameters:
+      - {id: PARAM-20, name: service, type: 'CapabilitySlot', trace: [S-10]}
+      - {id: PARAM-21, name: caller, type: 'TCB', trace: [S-218]}
+      - {id: PARAM-22, name: faultEndpoint, type: 'Nat (CPtr in the new target CSpace)', trace: [S-219]}
+      - {id: PARAM-23, name: cspaceRoot, type: 'Nat (CPtr in the caller CSpace)', trace: [S-220]}
+      - {id: PARAM-24, name: cspaceRootData, type: 'Nat (machine word)', trace: [S-221]}
+      - {id: PARAM-25, name: vspaceRoot, type: 'Nat (CPtr in the caller CSpace)', trace: [S-222]}
+      - {id: PARAM-26, name: vspaceRootData, type: 'Nat (machine word)', trace: [S-223]}
+  - id: MSG-07
+    name: SetIPCBuffer
+    recipient: CapabilitySlot
+    trace: [S-175, S-176, S-177, S-178, S-183, S-184, S-185]
+    parameters:
+      - {id: PARAM-27, name: service, type: 'CapabilitySlot', trace: [S-175]}
+      - {id: PARAM-28, name: caller, type: 'TCB', trace: [S-176]}
+      - {id: PARAM-29, name: buffer, type: 'Nat (virtual byte address)', trace: [S-177]}
+      - {id: PARAM-30, name: bufferFrame, type: 'Nat (CPtr in the caller CSpace)', trace: [S-178]}
+  - id: MSG-08
+    name: ReadRegisters
+    recipient: CapabilitySlot
+    trace: [S-18, S-50, S-52, S-135, S-136, S-137, S-138, S-139, S-140, S-145, S-146, S-147]
+    parameters:
+      - {id: PARAM-31, name: service, type: 'CapabilitySlot', trace: [S-18]}
+      - {id: PARAM-32, name: caller, type: 'TCB', trace: [S-145]}
+      - {id: PARAM-33, name: suspendSource, type: 'Bool', trace: [S-137]}
+      - {id: PARAM-34, name: archFlags, type: 'Nat (machine word)', trace: [S-138]}
+      - {id: PARAM-35, name: count, type: 'Nat (number of leading fields to read)', trace: [S-139]}
+  - id: MSG-09
+    name: WriteRegisters
+    recipient: CapabilitySlot
+    trace: [S-10, S-11, S-50, S-52, S-256, S-257, S-258, S-259, S-260, S-261, S-266, S-267]
+    parameters:
+      - {id: PARAM-36, name: service, type: 'CapabilitySlot', trace: [S-10]}
+      - {id: PARAM-37, name: caller, type: 'TCB', trace: [S-266]}
+      - {id: PARAM-38, name: resumeTarget, type: 'Bool', trace: [S-258]}
+      - {id: PARAM-39, name: archFlags, type: 'Nat (machine word)', trace: [S-259]}
+      - {id: PARAM-40, name: count, type: 'Nat (number of leading fields to set)', trace: [S-260]}
+      - {id: PARAM-41, name: regs, type: 'List of Nat (ordered input context words transferred through the caller IPC buffer)', trace: [S-52, S-261]}
+  - id: MSG-10
+    name: CopyRegisters
+    recipient: CapabilitySlot
+    trace: [S-18, S-120, S-121, S-122, S-123, S-124, S-125, S-126, S-127, S-131, S-134]
+    parameters:
+      - {id: PARAM-42, name: service, type: 'CapabilitySlot', trace: [S-18]}
+      - {id: PARAM-43, name: caller, type: 'TCB', trace: [S-121, S-122]}
+      - {id: PARAM-44, name: source, type: 'Nat (CPtr in the caller CSpace)', trace: [S-122]}
+      - {id: PARAM-45, name: suspendSource, type: 'Bool', trace: [S-123]}
+      - {id: PARAM-46, name: resumeTarget, type: 'Bool', trace: [S-124]}
+      - {id: PARAM-47, name: transferFrame, type: 'Bool', trace: [S-125]}
+      - {id: PARAM-48, name: transferInteger, type: 'Bool', trace: [S-126]}
+      - {id: PARAM-49, name: archFlags, type: 'Nat (machine word)', trace: [S-127]}
+  - id: MSG-11
+    name: Suspend
+    recipient: CapabilitySlot
+    trace: [S-16, S-19, S-241, S-242, S-247]
+    parameters:
+      - {id: PARAM-50, name: service, type: 'CapabilitySlot', trace: [S-16]}
+      - {id: PARAM-51, name: caller, type: 'TCB', trace: [S-242]}
+  - id: MSG-12
+    name: Resume
+    recipient: CapabilitySlot
+    trace: [S-11, S-12, S-13, S-14, S-17, S-148, S-149, S-154]
+    parameters:
+      - {id: PARAM-52, name: service, type: 'CapabilitySlot', trace: [S-11]}
+      - {id: PARAM-53, name: caller, type: 'TCB', trace: [S-149]}
+  - id: MSG-13
+    name: SetAffinity
+    recipient: CapabilitySlot
+    trace: [S-15, S-155, S-156, S-157, S-162, S-163]
+    parameters:
+      - {id: PARAM-54, name: service, type: 'CapabilitySlot', trace: [S-15]}
+      - {id: PARAM-55, name: caller, type: 'TCB', trace: [S-156]}
+      - {id: PARAM-56, name: affinity, type: 'Nat (platform CPU number)', trace: [S-157]}
+  - id: MSG-14
+    name: SetFlags
+    recipient: CapabilitySlot
+    trace: [S-21, S-22, S-164, S-165, S-166, S-167, S-168, S-170, S-171, S-172, S-173, S-174]
+    parameters:
+      - {id: PARAM-57, name: service, type: 'CapabilitySlot', trace: [S-21]}
+      - {id: PARAM-58, name: caller, type: 'TCB', trace: [S-165]}
+      - {id: PARAM-59, name: clear, type: 'Nat (machine word)', trace: [S-166]}
+      - {id: PARAM-60, name: set, type: 'Nat (machine word)', trace: [S-167]}
+  - id: MSG-15
+    name: SetTLSBase
+    recipient: CapabilitySlot
+    trace: [S-230, S-231, S-232, S-236, S-237, S-238, S-239, S-240]
+    parameters:
+      - {id: PARAM-61, name: service, type: 'CapabilitySlot', trace: [S-230]}
+      - {id: PARAM-62, name: caller, type: 'TCB', trace: [S-231]}
+      - {id: PARAM-63, name: tlsBase, type: 'Nat (machine word)', trace: [S-232]}
+  - id: MSG-16
+    name: SetMCPriority
+    recipient: CapabilitySlot
+    trace: [S-27, S-28, S-30, S-186, S-187, S-188, S-189, S-194, S-195]
+    parameters:
+      - {id: PARAM-64, name: service, type: 'CapabilitySlot', trace: [S-27]}
+      - {id: PARAM-65, name: caller, type: 'TCB', trace: [S-187]}
+      - {id: PARAM-66, name: authority, type: 'Nat (CPtr in the caller CSpace)', trace: [S-188]}
+      - {id: PARAM-67, name: mcp, type: 'Nat (machine word)', trace: [S-189]}
+  - id: MSG-17
+    name: SetPriority
+    recipient: CapabilitySlot
+    trace: [S-27, S-28, S-30, S-196, S-197, S-198, S-199, S-204, S-205]
+    parameters:
+      - {id: PARAM-68, name: service, type: 'CapabilitySlot', trace: [S-27]}
+      - {id: PARAM-69, name: caller, type: 'TCB', trace: [S-197]}
+      - {id: PARAM-70, name: authority, type: 'Nat (CPtr in the caller CSpace)', trace: [S-198]}
+      - {id: PARAM-71, name: priority, type: 'Nat (machine word)', trace: [S-199]}
+  - id: MSG-18
+    name: SetSchedParams
+    recipient: CapabilitySlot
+    trace: [S-27, S-28, S-30, S-206, S-207, S-208, S-209, S-210, S-215, S-216]
+    parameters:
+      - {id: PARAM-72, name: service, type: 'CapabilitySlot', trace: [S-27]}
+      - {id: PARAM-73, name: caller, type: 'TCB', trace: [S-207]}
+      - {id: PARAM-74, name: authority, type: 'Nat (CPtr in the caller CSpace)', trace: [S-208]}
+      - {id: PARAM-75, name: mcp, type: 'Nat (machine word)', trace: [S-209]}
+      - {id: PARAM-76, name: priority, type: 'Nat (machine word)', trace: [S-210]}
+  - id: MSG-19
+    name: SetDomain
+    recipient: CapabilitySlot
+    trace: [S-92, S-93]
+    parameters:
+      - {id: PARAM-77, name: service, type: 'CapabilitySlot', trace: [S-92]}
+      - {id: PARAM-78, name: caller, type: 'TCB', trace: [S-93]}
+      - {id: PARAM-79, name: thread, type: 'Nat (CPtr in the caller CSpace)', trace: [S-93]}
+      - {id: PARAM-80, name: domain, type: 'Nat (new domain number)', trace: [S-92]}
+  - id: MSG-20
+    name: ScheduleConfigure
+    recipient: CapabilitySlot
+    trace: [S-88, S-90, S-95]
+    parameters:
+      - {id: PARAM-81, name: service, type: 'CapabilitySlot', trace: [S-88]}
+      - {id: PARAM-82, name: caller, type: 'TCB', trace: [S-93, S-95]}
+      - {id: PARAM-83, name: index, type: 'Nat (schedule entry index)', trace: [S-90, S-95]}
+      - {id: PARAM-84, name: domain, type: 'Nat (domain selected by this entry)', trace: [S-88, S-95]}
+      - {id: PARAM-85, name: duration, type: 'Nat (number of timer ticks)', trace: [S-88, S-95]}
+  - id: MSG-21
+    name: ScheduleSetStart
+    recipient: CapabilitySlot
+    trace: [S-95]
+    parameters:
+      - {id: PARAM-86, name: service, type: 'CapabilitySlot', trace: [S-95]}
+      - {id: PARAM-87, name: caller, type: 'TCB', trace: [S-93, S-95]}
+      - {id: PARAM-88, name: index, type: 'Nat (index at which to start the domain schedule)', trace: [S-95]}
+  - id: MSG-22
+    name: TimerTick
+    recipient: Kernel
+    trace: [S-88, S-91]
+    parameters:
+      - {id: PARAM-89, name: target, type: 'Kernel', trace: [S-88]}
+  - id: MSG-23
+    name: IPC
+    recipient: TCB
+    trace: [S-05, S-53, S-55, S-56, S-59, S-60, S-61, S-62]
+    parameters:
+      - {id: PARAM-90, name: target, type: 'TCB', trace: [S-05]}
+      - {id: PARAM-91, name: operation, type: 'IPCOperation', trace: [S-60, S-62]}
+      - {id: PARAM-92, name: invoked, type: 'Nat (invoked CPtr in the issuing TCB CSpace)', trace: [S-60, S-62]}
+      - {id: PARAM-93, name: extraCaps, type: 'List of Nat (ordered extra CPtrs in the IPC buffer)', trace: [S-05, S-61]}
+      - {id: PARAM-94, name: words, type: 'List of Nat (ordinary IPC user payload)', trace: [S-05, S-55]}
+  - id: MSG-24
+    name: SystemCall
+    recipient: TCB
+    trace: [S-53, S-69, S-70]
+    parameters:
+      - {id: PARAM-95, name: target, type: 'TCB', trace: [S-53]}
+      - {id: PARAM-96, name: number, type: 'Nat (executed syscall number)', trace: [S-69]}
+  - id: MSG-25
+    name: UserException
+    recipient: TCB
+    trace: [S-35, S-43, S-53, S-75]
+    parameters:
+      - {id: PARAM-97, name: target, type: 'TCB', trace: [S-35]}
+      - {id: PARAM-98, name: details, type: 'List of Nat (ordered machine words describing the architecture exception)', trace: [S-35, S-75]}
+  - id: MSG-26
+    name: PageFault
+    recipient: TCB
+    trace: [S-46, S-53, S-80, S-83, S-84, S-85, S-86]
+    parameters:
+      - {id: PARAM-99, name: target, type: 'TCB', trace: [S-46]}
+      - {id: PARAM-100, name: address, type: 'Nat (faulting virtual byte address)', trace: [S-84]}
+      - {id: PARAM-101, name: instructionFetch, type: 'Bool', trace: [S-85]}
+      - {id: PARAM-102, name: faultStatus, type: 'Nat (machine word)', trace: [S-86]}
+  - id: MSG-27
+    name: MapPage
+    recipient: Resource
+    trace: [S-45, S-46]
+    parameters:
+      - {id: PARAM-103, name: target, type: 'Resource', trace: [S-45]}
+      - {id: PARAM-104, name: page, type: 'Nat (virtual page number in the receiving VSpace)', trace: [S-46]}
+      - {id: PARAM-117, name: frame, type: 'Resource', trace: [S-46, S-113, S-178]}
+  - id: MSG-28
+    name: FaultReply
+    recipient: TCB
+    trace: [S-42, S-43, S-63, S-71, S-72, S-73, S-74, S-76, S-77, S-78, S-79, S-81]
+    parameters:
+      - {id: PARAM-105, name: target, type: 'TCB', trace: [S-42]}
+      - {id: PARAM-106, name: label, type: 'Nat (reply message tag label)', trace: [S-72, S-77]}
+      - {id: PARAM-107, name: length, type: 'Nat (number of register words supplied for update)', trace: [S-74, S-79]}
+      - {id: PARAM-108, name: words, type: 'List of Nat (reply words in fault register order)', trace: [S-43, S-73, S-78]}
+  - id: MSG-29
+    name: InvocationResult
+    recipient: outside
+    trace: [S-99, S-100, S-114, S-115, S-128, S-129, S-141, S-142, S-150, S-151, S-158, S-159, S-174, S-179, S-180, S-190, S-191, S-200, S-201, S-211, S-212, S-224, S-225, S-233, S-234, S-243, S-244, S-250, S-251, S-262, S-263]
+    parameters:
+      - {id: PARAM-109, name: code, type: 'ResultCode', trace: [S-99, S-100, S-103, S-104, S-147, S-183]}
+  - id: MSG-30
+    name: RegistersRead
+    recipient: outside
+    trace: [S-52, S-135, S-139, S-140, S-141]
+    parameters:
+      - {id: PARAM-110, name: code, type: 'ResultCode', trace: [S-141]}
+      - {id: PARAM-111, name: regs, type: 'List of Nat (first count user-context fields returned through the caller IPC buffer)', trace: [S-52, S-135, S-139, S-140]}
+  - id: MSG-31
+    name: FlagsResult
+    recipient: outside
+    trace: [S-168, S-173]
+    parameters:
+      - {id: PARAM-112, name: flags, type: 'Nat (resulting supported mask returned in message register zero)', trace: [S-168, S-173]}
+  - id: MSG-32
+    name: DeliveredIPC
+    recipient: outside
+    trace: [S-35, S-54, S-55, S-56, S-65, S-66, S-67, S-68, S-70, S-75, S-83, S-84, S-85, S-86]
+    parameters:
+      - {id: PARAM-113, name: destination, type: 'Resource', trace: [S-35, S-54]}
+      - {id: PARAM-114, name: sender, type: 'TCB', trace: [S-53, S-56]}
+      - {id: PARAM-115, name: label, type: 'FaultLabel', trace: [S-55]}
+      - {id: PARAM-116, name: words, type: 'List of Nat (payload in the layout for the selected label)', trace: [S-55, S-65, S-66, S-67, S-68, S-70, S-75, S-83, S-84, S-85, S-86]}
+
+  - id: MSG-33
+    name: InitializeCell
+    recipient: TCB
+    trace: [S-08, S-09, S-50]
+    parameters:
+      - {id: PARAM-118, name: owner, type: 'TCB', trace: [S-08, S-09, S-50]}
+      - {id: PARAM-119, name: cell, type: 'RegisterCell', trace: [S-08, S-09, S-50]}
+  - id: MSG-34
+    name: StoreRegister
+    recipient: RegisterCell
+    trace: [S-50, S-51, S-73, S-78, S-256]
+    parameters:
+      - {id: PARAM-120, name: cell, type: 'RegisterCell', trace: [S-50, S-51, S-73, S-78, S-256]}
+      - {id: PARAM-121, name: word, type: 'Nat', trace: [S-50, S-51, S-73, S-78, S-256]}
+  - id: MSG-35
+    name: CopyRegister
+    recipient: RegisterCell
+    trace: [S-18, S-120, S-125, S-126]
+    parameters:
+      - {id: PARAM-122, name: cell, type: 'RegisterCell', trace: [S-18, S-120, S-125, S-126]}
+      - {id: PARAM-123, name: destination, type: 'TCB', trace: [S-18, S-120, S-125, S-126]}
+  - id: MSG-36
+    name: CollectRegister
+    recipient: RegisterCell
+    trace: [S-52, S-70, S-75, S-135]
+    parameters:
+      - {id: PARAM-124, name: cell, type: 'RegisterCell', trace: [S-52, S-70, S-75, S-135]}
+      - {id: PARAM-125, name: order, type: 'List of Nat', trace: [S-52, S-70, S-75, S-135]}
+      - {id: PARAM-126, name: collected, type: 'List of Nat', trace: [S-52, S-70, S-75, S-135]}
+      - {id: PARAM-127, name: label, type: 'FaultLabel', trace: [S-52, S-70, S-75, S-135]}
+      - {id: PARAM-128, name: destination, type: 'Resource or none', trace: [S-52, S-70, S-75, S-135]}
+      - {id: PARAM-129, name: details, type: 'List of Nat', trace: [S-52, S-70, S-75, S-135]}
+  - id: MSG-37
+    name: RefreshDispatch
+    recipient: Core
+    trace: [S-25, S-31, S-88, S-91]
+    parameters:
+      - {id: PARAM-130, name: core, type: 'Core', trace: [S-25, S-31, S-88, S-91]}
+  - id: MSG-38
+    name: RaiseFault
+    recipient: TCB
+    trace: [S-35, S-40, S-41, S-47, S-53, S-54, S-55, S-56, S-58]
+    parameters:
+      - {id: PARAM-131, name: target, type: 'TCB', trace: [S-35, S-40, S-41, S-47, S-53, S-54, S-55, S-56, S-58]}
+      - {id: PARAM-132, name: label, type: 'FaultLabel', trace: [S-35, S-40, S-41, S-47, S-53, S-54, S-55, S-56, S-58]}
+      - {id: PARAM-133, name: details, type: 'List of Nat', trace: [S-35, S-40, S-41, S-47, S-53, S-54, S-55, S-56, S-58]}
+  - id: MSG-39
+    name: CheckIPC
+    recipient: TCB
+    trace: [S-05, S-60, S-61, S-62]
+    parameters:
+      - {id: PARAM-134, name: target, type: 'TCB', trace: [S-05, S-60, S-61, S-62]}
+      - {id: PARAM-135, name: operation, type: 'IPCOperation', trace: [S-05, S-60, S-61, S-62]}
+      - {id: PARAM-136, name: invoked, type: 'Nat', trace: [S-05, S-60, S-61, S-62]}
+      - {id: PARAM-137, name: remaining, type: 'List of Nat', trace: [S-05, S-60, S-61, S-62]}
+      - {id: PARAM-138, name: words, type: 'List of Nat', trace: [S-05, S-60, S-61, S-62]}
+
+constraints:
+  - id: CONS-01
+    statement: 'Distinct TCB objects have distinct number values.'
+    trace: [S-01, S-02, S-03]
+  - id: CONS-02
+    statement: 'Distinct Resource objects have distinct number values.'
+    trace: [S-04, S-05, S-08, S-35, S-93, S-96, S-113]
+  - id: CONS-03
+    statement: 'Distinct CapabilitySlot objects have distinct space and address combinations.'
+    trace: [S-60, S-61, S-62, S-93, S-97, S-219]
+  - id: CONS-04
+    statement: 'Distinct RegisterCell objects have distinct owner and index combinations.'
+    trace: [S-50, S-51, S-74, S-135, S-256]
+  - id: CONS-05
+    statement: 'Distinct Core objects have distinct number values.'
+    trace: [S-14, S-15, S-23, S-31, S-155]
+  - id: CONS-06
+    statement: 'Distinct ScheduleEntry objects have distinct index values.'
+    trace: [S-88, S-90, S-95]
+  - id: CONS-07
+    statement: 'Distinct PageMapping objects have distinct space and page combinations.'
+    trace: [S-46, S-80, S-113, S-178]
+
+initial:
+  - id: INIT-01
+    statement: 'The initial task has priority 255 and MCP 255 and holds a domainCap in its CSpace.'
+    trace: [S-25, S-29, S-94]
+  - id: INIT-02
+    statement: 'The kernel starts with a fixed machine profile, at least one Core, a positive KernelNumDomains (default one) and a positive KernelNumDomainSchedules. The active entry initially equals scheduleStart and ticksLeft equals its duration.'
+    trace: [S-14, S-23, S-88, S-89, S-90, S-95]
+  - id: INIT-03
+    statement: 'The initial task has a CSpace, a VSpace, one domain, one valid affinity, a configured register bank and runnable status. Its Core initially runs it. All candidate buckets reflect initial thread eligibility.'
+    trace: [S-04, S-07, S-25, S-29, S-31, S-91, S-94]

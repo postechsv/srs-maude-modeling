@@ -1,0 +1,254 @@
+omod RULES-SetPriority is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  vars authorityKind serviceKind : CapabilityKind .
+  var callerBuffer : MaybeOid .
+  vars activeDomain activeIndex authority authorityLimit priority threadDomain wordWidth : Nat .
+  vars authorityThread caller service serviceSpace threadCore : Oid .
+  vars callerSlots eligibleThreads : OidSet .
+  var readyBuckets : OidSetList .
+  var threadStatus : ThreadStatus .
+
+  crl [RULE-95] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-96] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : callerSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((contains(errors(((serviceKind =/= tcbCap) or (not contains(callerSlots, capabilitySlot(slotSpace(service), authority)))), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-97] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : authorityKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((contains(errors(((serviceKind =/= tcbCap) or (authorityKind =/= tcbCap)), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-98] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors(((serviceKind =/= tcbCap) or (serviceKind =/= tcbCap)), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), authority))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-99] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4RangeError)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((contains(errors((serviceKind =/= tcbCap), false, (priority > authorityLimit), false), seL4RangeError) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-100] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4RangeError)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), false, (priority > authorityLimit), false), seL4RangeError) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (authorityThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-101] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4RangeError)
+     < service : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((tcbCap =/= tcbCap), false, (priority > authorityLimit), false), seL4RangeError) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), authority))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-102] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4RangeError)
+     < service : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((tcbCap =/= tcbCap), false, (priority > authorityLimit), false), seL4RangeError) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), authority))) and (authorityThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-103] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:Oid >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit >
+     < targetThread:Oid : TCB | core : threadCore, domain : threadDomain, status : threadStatus >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < targetThread:Oid : TCB | priority : priority >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if (((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-104] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:MaybeOid >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit, core : threadCore, domain : threadDomain, status : threadStatus >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | priority : priority >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:MaybeOid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:MaybeOid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:MaybeOid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:MaybeOid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if ((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (authorityThread == targetThread:MaybeOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-105] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:Oid >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < targetThread:Oid : TCB | core : threadCore, domain : threadDomain, status : threadStatus >
+     < authorityThread : TCB | mcp : authorityLimit, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < targetThread:Oid : TCB | priority : priority >
+     < authorityThread : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if ((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (authorityThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-106] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:Oid >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit >
+     < targetThread:Oid : TCB | core : threadCore, domain : threadDomain, status : threadStatus, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | >
+     < targetThread:Oid : TCB | priority : priority >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if ((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (targetThread:Oid == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-107] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:MaybeOid >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | kind : tcbCap, thread : authorityThread >
+     < authorityThread : TCB | mcp : authorityLimit, core : threadCore, domain : threadDomain, status : threadStatus, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, authority) : CapabilitySlot | >
+     < authorityThread : TCB | priority : priority >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:MaybeOid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:MaybeOid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:MaybeOid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:MaybeOid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if (((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (authorityThread == targetThread:MaybeOid)) and (authorityThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-108] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:Oid >
+     < targetThread:Oid : TCB | mcp : authorityLimit, core : threadCore, domain : threadDomain, status : threadStatus >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread:Oid : TCB | priority : priority >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if ((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), authority))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-109] :
+     SetPriority(service, caller, authority, priority)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread:Oid >
+     < targetThread:Oid : TCB | mcp : authorityLimit, core : threadCore, domain : threadDomain, status : threadStatus, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads, wordBits : wordWidth >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread:Oid : TCB | priority : priority >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), running : dispatch(updateReady(readyBuckets, targetThread:Oid, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread:Oid))), ((threadDomain * 256) + priority), 0), activeDomain, 255) >
+   if (((((errors(false, false, (priority > authorityLimit), false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (priority < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), authority))) and (targetThread:Oid == caller)) and (serviceSpace == slotSpace(service)) .
+endom

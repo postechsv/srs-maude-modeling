@@ -1,0 +1,505 @@
+statements:
+  - id: N-01
+    text: 'There is exactly one kernel. It keeps track of all threads and resources and the next unused natural-number identifier for each, along with one or more CPU cores and one or more domain schedule entries.'
+  - id: N-02
+    text: 'The kernel records the number of security domains, schedule capacity, cycle start index, current entry index and the ticks left in the current entry.'
+  - id: N-03
+    text: 'The machine profile identifies x86_64, x86_32, ARM or RISC-V, whether the kernel uses MCS scheduling, and which threads the MCS configuration makes eligible.'
+  - id: N-04
+    text: 'The profile records the IPC buffer size and alignment exponent in bytes, the page size exponent in bytes, the machine word width in bits and the width of the low guard-size field in CSpace root data.'
+  - id: N-05
+    text: 'For each user-context index, the profile supplies masks for bits to keep and bits to force to one. It identifies frame-register indices and the stack pointer, instruction pointer and TLSBase indices.'
+  - id: N-06
+    text: 'The kernel records implemented system call numbers and separate ordered register-index lists for unknown-syscall faults and user exceptions.'
+  - id: N-07
+    text: 'An allocator-assigned thread number uniquely identifies a thread control block (TCB). Each TCB has one security domain and one assigned core, and multiple TCBs may share a core.'
+  - id: N-08
+    text: 'A TCB can have a CSpace root, a VSpace root and an IPC buffer frame, each of which may also serve other threads. It keeps the effective CSpace guard encoding, the architecture-specific VSpace root data, the fault endpoint CPtr in its own CSpace (zero means null), and an optional virtual byte address for its IPC buffer.'
+  - id: N-09
+    text: 'A TCB records its effective priority, maximum controlled priority (MCP), supported feature flags, optional pending fault label and status. Its possible statuses are inactive, runnable, suspended, awaiting a reply and paused.'
+  - id: N-10
+    text: 'A TCB tracks the capability slots that refer to it and its own user-context registers. A TCB can bind to at most one notification and a notification can bind to at most one TCB.'
+  - id: N-11
+    text: 'An allocator-assigned resource number uniquely identifies a resource. Its kind is CSpace root, VSpace root, frame, endpoint, notification, untyped memory, domain control or other resource.'
+  - id: N-12
+    text: 'A resource records its capability slots and page mappings, its optional bound thread, whether its VSpace root has an ASID pool assignment, whether its frame came from device untyped memory and the radix in address bits consumed by its CSpace root.'
+  - id: N-13
+    text: 'A capability slot is uniquely identified by its CSpace and the local CPtr within it. Each slot belongs to one space and can refer to at most one thread and at most one resource. Multiple slots may refer to the same thread or resource.'
+  - id: N-14
+    text: 'A slot records its capability kind and rights. The capability kinds are null, TCB, CNode, VSpace, frame, endpoint, notification, untyped, domain control and other. The rights are read, write, grant and grantReply.'
+  - id: N-15
+    text: 'A register is uniquely identified by its owning TCB and zero-based seL4_UserContext field index and holds a machine word.'
+  - id: N-16
+    text: 'The platform affinity number uniquely identifies a CPU core. The core tracks at most one running thread and sets of ready threads indexed by domain number times 256 plus effective priority. A thread can occur among the ready candidates of at most one core and can run on at most one core.'
+  - id: N-17
+    text: 'A zero-based index uniquely identifies a schedule entry, which selects the active domain for a duration measured in timer ticks.'
+  - id: N-18
+    text: 'A VSpace and virtual page number uniquely identify a page mapping. Each mapping names one backing frame, and several mappings may name the same frame.'
+  - id: N-19
+    text: 'The initial task has priority 255, MCP 255 and a domain-control capability in its CSpace.'
+  - id: N-20
+    text: 'At startup the kernel has a fixed machine profile, at least one core, a positive domain count (one by default) and positive schedule capacity. The active entry is the cycle start and the countdown equals that entry''s duration.'
+  - id: N-21
+    text: 'The initial task has a CSpace, VSpace, one domain, a valid CPU affinity and a configured register bank. It starts runnable and running on its core, and ready buckets reflect initial eligibility.'
+  - id: N-22
+    text: 'A thread capability invocation identifies its service slot in the caller''s CSpace. Additional capability arguments are CPtrs in the caller''s CSpace, while the fault endpoint supplied to Configure or SetSpace is a CPtr in the target''s new CSpace.'
+  - id: N-23
+    text: 'An invocation result communicates success, seL4_InvalidCapability, seL4_IllegalOperation, seL4_RangeError or seL4_AlignmentError. If several error conditions hold, their codes can all be present in the error set.'
+  - id: N-24
+    text: 'RegistersRead returns a result code and the ordered leading context words through the caller''s IPC buffer. FlagsResult returns the resulting supported flag mask in message register zero.'
+  - id: N-25
+    text: 'An IPC delivery supplies its destination resource with the sender, a label and an ordered word payload. The possible labels are seL4_Fault_CapFault, seL4_Fault_VMFault, seL4_Fault_UnknownSyscall, seL4_Fault_UserException and seL4_Fault_NullFault.'
+  - id: N-26
+    text: 'When a thread''s scheduling state is refreshed, it belongs in its domain and priority bucket only if runnable and, on an MCS build, also eligible under the MCS configuration. Refreshing dispatch selects the running thread from the active domain starting at priority 255.'
+  - id: N-27
+    text: 'In the register operations, the configured context length is the number of per-register keep masks. A full register bank contains that many cells.'
+  - id: N-28
+    text: 'Binding a notification, configuring spaces or the IPC buffer, setting scheduling priorities, assigning a thread''s domain and reading, writing or copying registers all require a caller IPC buffer frame in the cases described below.'
+  - id: N-29
+    text: 'Configure and SetSpace use machine-word CSpace and VSpace root data. SetMCPriority, SetPriority and SetSchedParams take the requested scheduling values as machine words. ReadRegisters, WriteRegisters and CopyRegisters require architecture flags below 256, and all WriteRegisters input values must fit a machine word.'
+  - id: N-30
+    text: 'An executing thread for IPC, system calls, user exceptions and hardware page faults is runnable, belongs to the current entry''s domain and is the running thread on its assigned core.'
+  - id: N-31
+    text: 'For fault delivery, a valid handler has a nonzero CPtr in the faulting thread''s CSpace and an endpoint capability to an endpoint with write and at least one of grant and grantReply.'
+  - id: N-32
+    text: 'powerTwo returns one for zero bits and doubles the preceding power for each additional bit.'
+  - id: N-33
+    text: 'divide returns the natural-number quotient, returning zero for a zero divisor or a value below the divisor. Otherwise it computes the quotient for twice the divisor and completes the final binary digit.'
+  - id: N-34
+    text: 'remainder returns the input value for a zero divisor, or the input minus the divisor times the natural-number quotient otherwise.'
+  - id: N-35
+    text: 'wordAt selects the word at a zero-based position, returning zero if the list ends before that position.'
+  - id: N-36
+    text: 'maskWord processes the requested low bits. Each output bit is one if its force bit is one or both its input bit and keep bit are one. With zero bits the result is zero.'
+  - id: N-37
+    text: 'sanitize maps an x86_64 TLSBase value in the interval from 2^47 inclusive to 2^64 minus 2^47 exclusive to zero. For every other case it applies the indexed keep and force masks over the configured word width.'
+  - id: N-38
+    text: 'flagValue sets bit zero if requested, otherwise clears it if requested, otherwise retains the old low bit. The result contains only this bit.'
+  - id: N-39
+    text: 'guardValid accepts zero root data. For nonzero data, the low field specifies the guard size and the remaining bits specify the guard value. The guard size plus the radix must fit in the machine word, and the guard value must be less than two raised to the guard size.'
+  - id: N-40
+    text: 'aligned requires the buffer address to be a multiple of the buffer size and the page offset plus that size to be at most the page size. Each size in bytes is two raised to its configured exponent.'
+  - id: N-41
+    text: 'errors includes each of seL4_InvalidCapability, seL4_IllegalOperation, seL4_RangeError and seL4_AlignmentError exactly when its corresponding condition holds.'
+  - id: N-42
+    text: 'bucket selects a ready set by zero-based index and yields an empty set when the list ends before that index.'
+  - id: N-43
+    text: 'updateReady walks existing buckets from the supplied starting position, adds the thread to the requested position if active, and removes it from every other position. An inactive thread is removed from all visited buckets.'
+  - id: N-44
+    text: 'firstThread returns no thread for an empty candidate set. For nonempty candidates it checks consecutive thread numbers from the supplied starting number until a candidate matches.'
+  - id: N-45
+    text: 'dispatch searches the specified domain from the supplied priority downward through zero, returning the lowest-numbered thread in the first nonempty bucket, or no thread if all searched buckets are empty.'
+  - id: N-46
+    text: 'registerIds yields the register cells belonging to the specified thread at indices from zero up to, but excluding, the supplied count.'
+  - id: N-47
+    text: 'takeWords returns up to the requested number of leading words, stopping when either the count or the available words run out.'
+  - id: N-48
+    text: 'positionOf returns the zero-based position of the first matching register index, or the list length when it is absent.'
+  - id: N-49
+    text: 'nextEntry searches from the supplied index upward for a configured entry below capacity and returns the cycle start if it reaches capacity.'
+  - id: N-50
+    text: 'allWords accepts an empty list and otherwise requires every natural-number value to be less than two raised to the supplied bit width.'
+  - id: N-51
+    text: 'finishDivision doubles the quotient calculated for twice the divisor and adds one if the remaining value covers the divisor.'
+  - id: N-52
+    text: 'indexList returns the requested count of consecutive indices starting with the supplied index, in increasing order.'
+  - id: N-53
+    text: 'minNat returns the smaller of two natural numbers, using the right operand when they are equal.'
+  - id: N-54
+    text: 'With an untyped capability to untyped memory, a caller IPC buffer and an unused next thread number, RetypeTCB installs a TCB capability in the existing null destination slot of the caller''s CSpace and creates the thread. The new inactive thread inherits the caller''s core and domain, starts with zero priority, MCP, flags, guard data, VSpace data and handler CPtr, and has no roots, buffer, notification or pending fault. The kernel advances the thread number by one, tracks the thread and initializes one register per keep mask from an empty bank. The new capability has no resource target or rights.'
+  - id: N-55
+    text: 'Under the same allocation conditions, RetypeTCB creates and records the destination slot when that address has no slot, installs the first TCB capability there and creates the thread. The new thread has the same initial state and register initialization as for an existing empty slot, and its newly created capability refers only to it and carries no rights. The kernel records the thread and advances the thread number by one.'
+  - id: N-56
+    text: 'Register initialization creates a zero-valued cell and adds it to the specified owner''s registers when the cell belongs to that owner and is absent from the bank.'
+  - id: N-57
+    text: 'When the selected TCB capability is one of several referring to the target, DeleteCapability removes the slot from the target''s capability set and clears the slot''s kind, references and rights to a null capability.'
+  - id: N-58
+    text: 'When the caller is the target and the selected TCB capability is one of several referring to the target, DeleteCapability removes the slot from the target''s capability set and clears the slot''s kind, references and rights to a null capability.'
+  - id: N-59
+    text: 'When the selected TCB capability is the target''s last one, DeleteCapability clears the slot to a null capability with no targets or rights, removes it from the TCB, suspends the thread, clears its pending fault and refreshes its core''s ready buckets and dispatch.'
+  - id: N-60
+    text: 'When the caller is the target and the selected TCB capability is the target''s last one, DeleteCapability clears the slot to a null capability with no targets or rights, removes it from the TCB, suspends the thread, clears its pending fault and refreshes its core''s ready buckets and dispatch.'
+  - id: N-61
+    text: 'DeleteCapability clears a non-TCB capability, including one already null, to a null slot with no referenced thread, resource or rights.'
+  - id: N-62
+    text: 'Resume returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-63
+    text: 'Resume through a TCB capability makes the target runnable, clears its pending fault, refreshes eligibility and dispatch on its core, and returns success.'
+  - id: N-64
+    text: 'When the caller is the target, Resume through a TCB capability makes the target runnable, clears its pending fault, refreshes eligibility and dispatch on its core, and returns success.'
+  - id: N-65
+    text: 'Suspend returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-66
+    text: 'Suspend through a TCB capability suspends the target, clears its pending fault, removes it from ready buckets, redispatches its core and returns success.'
+  - id: N-67
+    text: 'When the caller is the target, Suspend through a TCB capability suspends the target, clears its pending fault, removes it from ready buckets, redispatches its core and returns success.'
+  - id: N-68
+    text: 'SetFlags with machine-word clear and set masks returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-69
+    text: 'SetFlags through a TCB capability applies the machine-word clear and set masks to the old low flag bit, with setting taking precedence, stores the resulting mask and returns it in message register zero.'
+  - id: N-70
+    text: 'When the caller is the target, SetFlags through a TCB capability applies the machine-word clear and set masks to the old low flag bit, with setting taking precedence, stores the resulting mask and returns it in message register zero.'
+  - id: N-71
+    text: 'SetTLSBase with a machine-word TLS base returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-72
+    text: 'SetTLSBase through a TCB capability sanitizes the supplied machine word at the TLSBase index, writes it to the target''s existing TLSBase cell and returns success.'
+  - id: N-73
+    text: 'When the caller is the target, SetTLSBase through a TCB capability sanitizes the supplied machine word at the TLSBase index, writes it to the target''s existing TLSBase cell and returns success.'
+  - id: N-74
+    text: 'UnbindNotification returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-75
+    text: 'UnbindNotification through a TCB capability returns seL4_IllegalOperation if the target has no bound notification.'
+  - id: N-76
+    text: 'When the caller is the target, UnbindNotification through a TCB capability returns seL4_IllegalOperation if the target has no bound notification.'
+  - id: N-77
+    text: 'UnbindNotification through a TCB capability clears the target''s binding and the bound notification''s reference back to the thread and returns success.'
+  - id: N-78
+    text: 'When the caller is the target, UnbindNotification through a TCB capability clears the target''s binding and the bound notification''s reference back to the thread and returns success.'
+  - id: N-79
+    text: 'BindNotification returns seL4_InvalidCapability if the service is not a TCB capability.'
+  - id: N-80
+    text: 'BindNotification returns seL4_IllegalOperation if the notification address is absent from the caller''s CSpace.'
+  - id: N-81
+    text: 'BindNotification returns seL4_IllegalOperation when the supplied slot has a kind other than notification capability or lacks read rights.'
+  - id: N-82
+    text: 'When the service slot is also the notification slot, BindNotification returns seL4_IllegalOperation when the supplied slot has a kind other than notification capability or lacks read rights.'
+  - id: N-83
+    text: 'BindNotification through a TCB capability returns seL4_IllegalOperation when the target already has a bound notification.'
+  - id: N-84
+    text: 'When the caller is the target, BindNotification through a TCB capability returns seL4_IllegalOperation when the target already has a bound notification.'
+  - id: N-85
+    text: 'BindNotification returns seL4_IllegalOperation if the notification already has a bound thread or its notification capability lacks read rights.'
+  - id: N-86
+    text: 'When the service slot is also the notification slot, BindNotification returns seL4_IllegalOperation if the notification already has a bound thread or its notification capability lacks read rights.'
+  - id: N-87
+    text: 'BindNotification through a TCB capability and a readable notification capability to a notification links the thread and notification in both directions and returns success if both were unbound.'
+  - id: N-88
+    text: 'When the caller is the target, BindNotification through a TCB capability and a readable notification capability to a notification links the thread and notification in both directions and returns success if both were unbound.'
+  - id: N-89
+    text: 'SetAffinity returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-90
+    text: 'SetAffinity returns seL4_IllegalOperation when the requested platform CPU number does not identify a configured core.'
+  - id: N-91
+    text: 'SetAffinity through a TCB capability succeeds when the requested platform core is already the target''s assigned core.'
+  - id: N-92
+    text: 'When the caller is the target, SetAffinity through a TCB capability succeeds when the requested platform core is already the target''s assigned core.'
+  - id: N-93
+    text: 'SetAffinity through a TCB capability moves the target to the requested different platform core, removes it from its former core''s ready buckets, refreshes eligibility on the new core, redispatches both for the active domain and returns success.'
+  - id: N-94
+    text: 'When the caller is the target, SetAffinity through a TCB capability moves the target to the requested different platform core, removes it from its former core''s ready buckets, refreshes eligibility on the new core, redispatches both for the active domain and returns success.'
+  - id: N-95
+    text: 'Configure returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-96
+    text: 'Configure returns seL4_IllegalOperation if the caller''s CSpace lacks any of the requested CSpace root, VSpace root or buffer frame slots.'
+  - id: N-97
+    text: 'Configure returns seL4_IllegalOperation when the CSpace root argument does not identify a CNode capability.'
+  - id: N-98
+    text: 'When the service slot is also the CSpace root slot, Configure returns seL4_IllegalOperation when the CSpace root argument does not identify a CNode capability.'
+  - id: N-99
+    text: 'Configure returns seL4_IllegalOperation when the supplied CSpace root guard data fails the guard size, radix or value check for the selected CNode root.'
+  - id: N-100
+    text: 'When the service slot is also the CSpace root slot, Configure returns seL4_IllegalOperation when the supplied CSpace root guard data fails the guard size, radix or value check for the selected CNode root.'
+  - id: N-101
+    text: 'Configure returns seL4_IllegalOperation when the VSpace root argument does not identify a VSpace capability.'
+  - id: N-102
+    text: 'When the service slot is also the VSpace root slot, Configure returns seL4_IllegalOperation when the VSpace root argument does not identify a VSpace capability.'
+  - id: N-103
+    text: 'Configure returns seL4_IllegalOperation when the VSpace capability''s root has no ASID pool assignment.'
+  - id: N-104
+    text: 'When the service slot is also the VSpace root slot, Configure returns seL4_IllegalOperation when the VSpace capability''s root has no ASID pool assignment.'
+  - id: N-105
+    text: 'Configure returns seL4_IllegalOperation when the buffer frame argument does not identify a frame capability.'
+  - id: N-106
+    text: 'When the service slot is also the buffer frame slot, Configure returns seL4_IllegalOperation when the buffer frame argument does not identify a frame capability.'
+  - id: N-107
+    text: 'Configure returns seL4_IllegalOperation when the frame capability refers to a device frame.'
+  - id: N-108
+    text: 'When the service slot is also the buffer frame slot, Configure returns seL4_IllegalOperation when the frame capability refers to a device frame.'
+  - id: N-109
+    text: 'Configure returns seL4_IllegalOperation when the IPC buffer address fails buffer-size alignment or the buffer would cross a page boundary.'
+  - id: N-110
+    text: 'Configure through a TCB capability installs the CSpace and VSpace roots, fault endpoint CPtr, buffer frame and buffer address together and returns success when the CNode guard is valid, the VSpace root is ASID-assigned, and the frame is a non-device frame with a properly aligned single-page buffer. Zero CSpace data preserves the previous guard, and nonzero data replaces it. RISC-V uses the supplied VSpace data, while other architectures retain the previous data.'
+  - id: N-111
+    text: 'When the caller is the target, Configure through a TCB capability installs the CSpace and VSpace roots, fault endpoint CPtr, buffer frame and buffer address together and returns success when the CNode guard is valid, the VSpace root is ASID-assigned, and the frame is a non-device frame with a properly aligned single-page buffer. Zero CSpace data preserves the previous guard, and nonzero data replaces it. RISC-V uses the supplied VSpace data, while other architectures retain the previous data.'
+  - id: N-112
+    text: 'SetSpace returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-113
+    text: 'SetSpace returns seL4_IllegalOperation when either requested root slot is absent from the caller''s CSpace.'
+  - id: N-114
+    text: 'SetSpace returns seL4_IllegalOperation if the CSpace root argument does not identify a CNode capability.'
+  - id: N-115
+    text: 'When the service slot is also the CSpace root slot, SetSpace returns seL4_IllegalOperation if the CSpace root argument does not identify a CNode capability.'
+  - id: N-116
+    text: 'SetSpace returns seL4_IllegalOperation when the supplied CSpace root guard data fails the guard size, radix or value check for the selected CNode root.'
+  - id: N-117
+    text: 'When the service slot is also the CSpace root slot, SetSpace returns seL4_IllegalOperation when the supplied CSpace root guard data fails the guard size, radix or value check for the selected CNode root.'
+  - id: N-118
+    text: 'SetSpace returns seL4_IllegalOperation if the VSpace root argument does not identify a VSpace capability.'
+  - id: N-119
+    text: 'When the service slot is also the VSpace root slot, SetSpace returns seL4_IllegalOperation if the VSpace root argument does not identify a VSpace capability.'
+  - id: N-120
+    text: 'SetSpace returns seL4_IllegalOperation when the VSpace capability''s root has no ASID pool assignment.'
+  - id: N-121
+    text: 'When the service slot is also the VSpace root slot, SetSpace returns seL4_IllegalOperation when the VSpace capability''s root has no ASID pool assignment.'
+  - id: N-122
+    text: 'SetSpace through a TCB capability installs the CNode and VSpace roots and the fault endpoint CPtr and returns success if the guard data is valid and the VSpace root has an ASID pool assignment. Zero CSpace data preserves the prior guard, and nonzero data replaces it. RISC-V uses the supplied VSpace data, while other architectures retain the previous data.'
+  - id: N-123
+    text: 'When the caller is the target, SetSpace through a TCB capability installs the CNode and VSpace roots and the fault endpoint CPtr and returns success if the guard data is valid and the VSpace root has an ASID pool assignment. Zero CSpace data preserves the prior guard, and nonzero data replaces it. RISC-V uses the supplied VSpace data, while other architectures retain the previous data.'
+  - id: N-124
+    text: 'SetIPCBuffer returns seL4_InvalidCapability when its service is not a TCB capability.'
+  - id: N-125
+    text: 'SetIPCBuffer returns seL4_IllegalOperation if the frame address has no slot in the caller''s CSpace.'
+  - id: N-126
+    text: 'SetIPCBuffer returns seL4_IllegalOperation if the supplied buffer frame slot does not contain a frame capability.'
+  - id: N-127
+    text: 'When the service slot is also the buffer frame slot, SetIPCBuffer returns seL4_IllegalOperation if the supplied buffer frame slot does not contain a frame capability.'
+  - id: N-128
+    text: 'SetIPCBuffer returns seL4_IllegalOperation if the frame capability identifies a device frame.'
+  - id: N-129
+    text: 'When the service slot is also the buffer frame slot, SetIPCBuffer returns seL4_IllegalOperation if the frame capability identifies a device frame.'
+  - id: N-130
+    text: 'SetIPCBuffer returns seL4_AlignmentError when the supplied buffer byte address fails buffer-size alignment or the buffer would cross a page boundary.'
+  - id: N-131
+    text: 'SetIPCBuffer through a TCB capability installs the selected frame and virtual byte address and returns success when the frame capability identifies a non-device frame and the buffer is aligned and contained within one page.'
+  - id: N-132
+    text: 'When the caller is the target, SetIPCBuffer through a TCB capability installs the selected frame and virtual byte address and returns success when the frame capability identifies a non-device frame and the buffer is aligned and contained within one page.'
+  - id: N-133
+    text: 'SetMCPriority returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-134
+    text: 'SetMCPriority returns seL4_InvalidCapability when the service is not a TCB capability or the authority slot is absent from the caller''s CSpace.'
+  - id: N-135
+    text: 'SetMCPriority returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-136
+    text: 'When the service slot is also the authority slot, SetMCPriority returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-137
+    text: 'SetMCPriority returns seL4_RangeError if the requested MCP exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-138
+    text: 'When the caller is the authority thread, SetMCPriority returns seL4_RangeError if the requested MCP exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-139
+    text: 'When the service slot is also the authority slot, SetMCPriority returns seL4_RangeError if the requested MCP exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-140
+    text: 'When the service slot is also the authority slot, and the caller is the authority thread, SetMCPriority returns seL4_RangeError if the requested MCP exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-141
+    text: 'SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-142
+    text: 'When the authority thread is the target, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-143
+    text: 'When the caller is the authority thread, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-144
+    text: 'When the caller is the target, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-145
+    text: 'When the authority thread is the target, and the caller is the authority thread, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-146
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-147
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, and the caller is the authority thread, SetMCPriority through a service TCB capability with a TCB authority capability sets the target''s MCP and returns success if the requested value is at or below the authority thread''s MCP.'
+  - id: N-148
+    text: 'SetPriority returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-149
+    text: 'SetPriority returns seL4_InvalidCapability when the service is not a TCB capability or the authority slot is absent from the caller''s CSpace.'
+  - id: N-150
+    text: 'SetPriority returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-151
+    text: 'When the service slot is also the authority slot, SetPriority returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-152
+    text: 'SetPriority returns seL4_RangeError if the requested priority exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-153
+    text: 'When the caller is the authority thread, SetPriority returns seL4_RangeError if the requested priority exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-154
+    text: 'When the service slot is also the authority slot, SetPriority returns seL4_RangeError if the requested priority exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-155
+    text: 'When the service slot is also the authority slot, and the caller is the authority thread, SetPriority returns seL4_RangeError if the requested priority exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-156
+    text: 'SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-157
+    text: 'When the authority thread is the target, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-158
+    text: 'When the caller is the authority thread, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-159
+    text: 'When the caller is the target, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-160
+    text: 'When the authority thread is the target, and the caller is the authority thread, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-161
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-162
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, and the caller is the authority thread, SetPriority through a service TCB capability with a TCB authority capability sets the target''s priority and returns success if the requested value is at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-163
+    text: 'SetSchedParams returns seL4_InvalidCapability for a service other than a TCB capability.'
+  - id: N-164
+    text: 'SetSchedParams returns seL4_InvalidCapability when the service is not a TCB capability or the authority slot is absent from the caller''s CSpace.'
+  - id: N-165
+    text: 'SetSchedParams returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-166
+    text: 'When the service slot is also the authority slot, SetSchedParams returns seL4_InvalidCapability when the service slot or authority slot contains a capability other than a TCB capability.'
+  - id: N-167
+    text: 'SetSchedParams returns seL4_RangeError if either requested value exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-168
+    text: 'When the caller is the authority thread, SetSchedParams returns seL4_RangeError if either requested value exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-169
+    text: 'When the service slot is also the authority slot, SetSchedParams returns seL4_RangeError if either requested value exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-170
+    text: 'When the service slot is also the authority slot, and the caller is the authority thread, SetSchedParams returns seL4_RangeError if either requested value exceeds the MCP of the TCB identified by the authority capability.'
+  - id: N-171
+    text: 'SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-172
+    text: 'When the authority thread is the target, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-173
+    text: 'When the caller is the authority thread, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-174
+    text: 'When the caller is the target, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-175
+    text: 'When the authority thread is the target, and the caller is the authority thread, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-176
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-177
+    text: 'When the service slot is also the authority slot, and the authority thread is the target, and the caller is the authority thread, SetSchedParams through a service TCB capability with a TCB authority capability sets the target''s MCP and priority and returns success if both requested values are at or below the authority thread''s MCP. The target''s core updates ready membership for the new priority and dispatches for the active domain.'
+  - id: N-178
+    text: 'SetDomain through a domain-control capability assigns the TCB selected by the caller''s thread capability to the requested domain if the new domain number is below the configured domain count, then refreshes its ready-bucket membership and dispatches its core.'
+  - id: N-179
+    text: 'When the caller is the target, SetDomain through a domain-control capability assigns the TCB selected by the caller''s thread capability to the requested domain if the new domain number is below the configured domain count, then refreshes its ready-bucket membership and dispatches its core.'
+  - id: N-180
+    text: 'ScheduleConfigure through a domain-control capability replaces the domain and duration of an existing entry within capacity when the domain number is below the domain count and the duration is positive. It preserves remaining ticks and refreshes dispatch on every core if the modified entry is active.'
+  - id: N-181
+    text: 'ScheduleConfigure through a domain-control capability creates and records an absent entry within capacity for a domain number below the domain count and a positive duration. It preserves remaining ticks and refreshes dispatch on every core if that index is active.'
+  - id: N-182
+    text: 'ScheduleSetStart through a domain-control capability selects an existing entry within capacity with positive duration, sets both the cycle start and active index to it, loads its full duration and refreshes dispatch on every core.'
+  - id: N-183
+    text: 'A timer tick with more than one tick remaining decrements the countdown by one.'
+  - id: N-184
+    text: 'A timer tick with exactly one tick remaining activates the next configured entry after the current index, wrapping to the cycle start at capacity, loads its positive duration and refreshes dispatch on all cores.'
+  - id: N-185
+    text: 'A dispatch refresh recomputes the core''s running thread from its current ready buckets using the active entry''s domain and searching from priority 255.'
+  - id: N-186
+    text: 'ReadRegisters returns seL4_InvalidCapability if the service is not a TCB capability.'
+  - id: N-187
+    text: 'ReadRegisters returns seL4_IllegalOperation if the TCB capability refers to the caller.'
+  - id: N-188
+    text: 'ReadRegisters returns seL4_RangeError when the count is less than one or exceeds the configured context length.'
+  - id: N-189
+    text: 'ReadRegisters through another thread''s TCB capability accepts a count from one through the configured context length when the target has a full register bank. It suspends the source if requested, refreshes readiness and dispatch, and collects the leading fields in index order for return through the caller''s IPC buffer.'
+  - id: N-190
+    text: 'A successful self-read is unreachable because the caller would have to be the target while the success condition excludes that identity.'
+  - id: N-191
+    text: 'WriteRegisters returns seL4_InvalidCapability if the service is not a TCB capability.'
+  - id: N-192
+    text: 'WriteRegisters returns seL4_IllegalOperation if the TCB capability refers to the caller.'
+  - id: N-193
+    text: 'WriteRegisters through another thread''s TCB capability succeeds for a full register bank and a positive count bounded by both the configured context length and the number of supplied words. It applies the ordered input words from the caller''s IPC buffer to the leading target fields with sanitization, resumes the target if requested and refreshes eligibility and dispatch.'
+  - id: N-194
+    text: 'A successful self-write is unreachable because it requires the caller and target to coincide while excluding that identity from success.'
+  - id: N-195
+    text: 'Storing a word in a cell listed in its owner''s bank sanitizes it for the field index and machine profile before recording the result.'
+  - id: N-196
+    text: 'CopyRegisters returns seL4_InvalidCapability if its service is not a TCB capability or the source address is absent from the caller''s CSpace.'
+  - id: N-197
+    text: 'CopyRegisters returns seL4_InvalidCapability if either service or source slot has a kind other than TCB capability.'
+  - id: N-198
+    text: 'When the service slot is also the source slot, CopyRegisters returns seL4_InvalidCapability if either service or source slot has a kind other than TCB capability.'
+  - id: N-199
+    text: 'CopyRegisters returns seL4_InvalidCapability when the service is not a TCB capability.'
+  - id: N-200
+    text: 'CopyRegisters between two TCB capabilities to the same thread succeeds with a full register bank. The register values stay in place, requested resumption takes precedence over requested suspension, and the core refreshes readiness and dispatch.'
+  - id: N-201
+    text: 'When the caller is the target, CopyRegisters with the same thread as source and destination succeeds with a full register bank. The register values stay in place, requested resumption takes precedence over requested suspension, and the core refreshes readiness and dispatch.'
+  - id: N-202
+    text: 'When the service slot is also the source slot, CopyRegisters with the same thread as source and destination succeeds with a full register bank. The register values stay in place, requested resumption takes precedence over requested suspension, and the core refreshes readiness and dispatch.'
+  - id: N-203
+    text: 'When the service slot is also the source slot, and the caller is the target, CopyRegisters with the same thread as source and destination succeeds with a full register bank. The register values stay in place, requested resumption takes precedence over requested suspension, and the core refreshes readiness and dispatch.'
+  - id: N-204
+    text: 'CopyRegisters between two different TCBs with full banks on one core succeeds. The source is suspended if requested, the destination becomes runnable if requested, and the common core refreshes both ready memberships and dispatch. Selected frame fields and selected non-frame integer fields are copied to the corresponding destination indices.'
+  - id: N-205
+    text: 'When the caller is the target, CopyRegisters between two different TCBs with full banks on one core succeeds. The source is suspended if requested, the destination becomes runnable if requested, and the common core refreshes both ready memberships and dispatch. Selected frame fields and selected non-frame integer fields are copied to the corresponding destination indices.'
+  - id: N-206
+    text: 'When the caller is the source, CopyRegisters between two different TCBs with full banks on one core succeeds. The source is suspended if requested, the destination becomes runnable if requested, and the common core refreshes both ready memberships and dispatch. Selected frame fields and selected non-frame integer fields are copied to the corresponding destination indices.'
+  - id: N-207
+    text: 'CopyRegisters between TCBs with full banks on different cores succeeds. Requested source suspension and destination resumption update their respective statuses, ready memberships and dispatch, and the selected frame and non-frame integer fields are copied to corresponding destination indices.'
+  - id: N-208
+    text: 'When the caller is the target, CopyRegisters between TCBs with full banks on different cores succeeds. Requested source suspension and destination resumption update their respective statuses, ready memberships and dispatch, and the selected frame and non-frame integer fields are copied to corresponding destination indices.'
+  - id: N-209
+    text: 'When the caller is the source, CopyRegisters between TCBs with full banks on different cores succeeds. Requested source suspension and destination resumption update their respective statuses, ready memberships and dispatch, and the selected frame and non-frame integer fields are copied to corresponding destination indices.'
+  - id: N-210
+    text: 'Copying a cell between distinct owners requires both the source cell and corresponding destination cell in their banks. The destination stores the source value sanitized for that field and machine profile.'
+  - id: N-211
+    text: 'When collecting a cell present in its owner''s register bank and more indices remain, the kernel appends the current value and continues with the same owner''s next specified index, retaining the label, destination and detail words.'
+  - id: N-212
+    text: 'On collecting the final requested cell from its owner''s bank with a null-fault label and no destination resource, the kernel appends the last word and returns the assembled register list with success through the caller''s IPC buffer.'
+  - id: N-213
+    text: 'On collecting the final requested cell from its owner''s bank with a destination and a non-null fault label, the kernel delivers the assembled register words followed by the supplied details, identifying the owner as sender.'
+  - id: N-214
+    text: 'For an executing thread, IPC starts checking the invoked capability and the ordered extra CPtrs when every payload word fits the machine width and either there are no extra CPtrs or the thread has an IPC buffer frame.'
+  - id: N-215
+    text: 'A nonblocking send by an executing thread with no CSpace is ignored.'
+  - id: N-216
+    text: 'For any other IPC operation by an executing thread with no CSpace, the kernel raises a capability fault carrying the invoked CPtr, a receive-phase flag of one for receive or nonblocking receive and zero otherwise, and the lookup code one.'
+  - id: N-217
+    text: 'A nonblocking send whose invoked address is missing from the executing thread''s CSpace is ignored.'
+  - id: N-218
+    text: 'For an IPC operation other than nonblocking send, a missing invoked slot raises a capability fault with the invoked CPtr, the receive-phase flag and lookup code one.'
+  - id: N-219
+    text: 'A nonblocking send through a null capability is ignored.'
+  - id: N-220
+    text: 'For an IPC operation other than nonblocking send, an invoked null capability raises a capability fault with the invoked CPtr, the receive-phase flag and lookup code one.'
+  - id: N-221
+    text: 'A receive or nonblocking receive through a non-null capability of any kind other than endpoint or notification raises a capability fault with the invoked CPtr, receive-phase flag one and lookup code two.'
+  - id: N-222
+    text: 'A receive or nonblocking receive through an endpoint or notification capability lacking read rights raises a capability fault with the invoked CPtr, receive-phase flag one and lookup code three.'
+  - id: N-223
+    text: 'A receive or nonblocking receive through a readable endpoint or notification capability completes the check without a fault or a generated payload.'
+  - id: N-224
+    text: 'A nonblocking send through a non-null invoked capability is ignored when the next extra CPtr is absent from the executing thread''s CSpace.'
+  - id: N-225
+    text: 'A call or send through a non-null capability raises a capability fault if the next extra CPtr is absent, with that extra CPtr followed by zero and one.'
+  - id: N-226
+    text: 'A nonblocking send through a non-null capability is ignored when the next extra CPtr resolves to a null capability.'
+  - id: N-227
+    text: 'A nonblocking send cannot have a non-null invoked capability and a null next extra capability when the invoked and extra CPtrs refer to the same slot.'
+  - id: N-228
+    text: 'A call or send through a non-null capability raises a capability fault when the next extra CPtr denotes a null capability, with that extra CPtr followed by zero and one.'
+  - id: N-229
+    text: 'A call or send cannot have a non-null invoked capability and a null next extra capability when the invoked and extra CPtrs refer to the same slot.'
+  - id: N-230
+    text: 'For call, send and nonblocking send through a non-null capability, a non-null capability at the next extra CPtr passes the check. The kernel continues with the remaining CPtrs in IPC buffer order and preserves the original operation, invoked address and payload.'
+  - id: N-231
+    text: 'When the invoked CPtr and the next extra CPtr identify the same slot, for call, send and nonblocking send through a non-null capability, a non-null capability at the next extra CPtr passes the check. The kernel continues with the remaining CPtrs in IPC buffer order and preserves the original operation, invoked address and payload.'
+  - id: N-232
+    text: 'When no extra CPtrs remain on a call, send or nonblocking send, a writable endpoint capability to an endpoint or notification capability to a notification delivers the original words to that resource with the issuing thread as sender and the null-fault label.'
+  - id: N-233
+    text: 'When an executing thread issues an implemented system call number, the kernel recognizes it without raising a fault.'
+  - id: N-234
+    text: 'An executing thread that issues an unimplemented system call number raises an unknown-syscall fault whose initial detail list is empty.'
+  - id: N-235
+    text: 'An executing thread''s user exception raises a user-exception fault with the supplied ordered architecture detail words when they all fit the machine word width.'
+  - id: N-236
+    text: 'A hardware-reported page fault on an unmapped virtual page in the executing thread''s VSpace raises a VM fault with the original virtual byte address, one for instruction fetch or zero otherwise, and the machine-word fault status. The page number is the quotient of the address by the page size.'
+  - id: N-237
+    text: 'A hardware-reported page fault when the executing thread has no VSpace raises a VM fault with the virtual byte address, instruction-fetch indicator and machine-word fault status in that order.'
+  - id: N-238
+    text: 'A hardware-reported page fault, including a protection fault, also raises a VM fault when the executing thread''s virtual page maps to a frame. Its details are the byte address, instruction-fetch indicator and machine-word fault status in that order.'
+  - id: N-239
+    text: 'MapPage records a new mapping from the requested virtual page in a VSpace root to the given frame when that page has no mapping.'
+  - id: N-240
+    text: 'MapPage replaces the backing frame of the existing mapping for the given VSpace root and virtual page.'
+  - id: N-241
+    text: 'When a runnable thread raises a non-null fault with handler CPtr zero, it becomes paused, clears its pending fault, leaves the ready buckets and its core redispatches.'
+  - id: N-242
+    text: 'A runnable thread raising a non-null fault with a nonzero handler CPtr and no CSpace is suspended, clears its pending fault, leaves the ready buckets and its core redispatches.'
+  - id: N-243
+    text: 'A runnable thread raising a non-null fault is suspended if its nonzero handler CPtr has no slot in its CSpace. It clears its pending fault, leaves the ready buckets and its core redispatches.'
+  - id: N-244
+    text: 'A runnable thread raising a non-null fault is suspended if its nonzero handler slot is not an endpoint capability, lacks write or lacks both grant and grantReply. It clears its pending fault, leaves the ready buckets and its core redispatches.'
+  - id: N-245
+    text: 'On a capability or VM fault, a runnable thread with a valid handler and its instruction-pointer cell in its bank records the fault as pending and awaits reply, leaves the ready buckets and triggers core dispatch. The endpoint receives the fault label and the restart PC followed by the fault details.'
+  - id: N-246
+    text: 'On an unknown-syscall fault, a runnable thread with a valid handler and a nonempty unknown-syscall register order whose first cell belongs to its bank records the pending fault, awaits reply and leaves the ready buckets as its core redispatches. The kernel collects the prescribed registers for the endpoint before appending the supplied details.'
+  - id: N-247
+    text: 'On an unknown-syscall fault with a valid handler and an empty unknown-syscall register order, the runnable thread records the pending fault, awaits reply and leaves the ready buckets as its core redispatches. The endpoint receives the fault label and the detail words directly.'
+  - id: N-248
+    text: 'On a user exception, a runnable thread with a valid handler and a nonempty user-exception register order whose first cell belongs to its bank records the pending fault, awaits reply and leaves the ready buckets as its core redispatches. The kernel collects the prescribed registers for the endpoint before appending the supplied details.'
+  - id: N-249
+    text: 'On a user exception with a valid handler and an empty user-exception register order, the runnable thread records the pending fault, awaits reply and leaves the ready buckets as its core redispatches. The endpoint receives the exception label and detail words directly.'
+  - id: N-250
+    text: 'A thread awaiting a reply to a capability or VM fault clears the pending fault and resumes when all supplied words fit the machine width, regardless of reply label or length. Its registers retain their values and its core refreshes readiness and dispatch.'
+  - id: N-251
+    text: 'A thread awaiting an unknown-syscall reply whose words fit the machine width clears its pending fault, becomes runnable for reply label zero or suspended otherwise, and refreshes readiness and dispatch. It writes sanitized words to matching registers in unknown-syscall order, bounded by the shortest of the order, declared length and supplied list.'
+  - id: N-252
+    text: 'A thread awaiting a user-exception reply whose words fit the machine width clears its pending fault, becomes runnable for reply label zero or suspended otherwise, and refreshes readiness and dispatch. It writes sanitized words to matching registers in user-exception order, bounded by the shortest of the order, declared length and supplied list.'

@@ -1,0 +1,14 @@
+omod RULES-InitializeCell is
+  protecting CLASSES .
+
+  vars cell owner : Oid .
+  var allocatedCells : OidSet .
+
+  crl [RULE-03] :
+     InitializeCell(owner, cell)
+     < owner : TCB | registers : allocatedCells >
+   =>
+     < owner : TCB | registers : oidUnion(allocatedCells, cell) >
+     < cell : RegisterCell | value : 0 >
+   if ((cellOwner(cell) == owner) and (not contains(allocatedCells, cell))) .
+endom

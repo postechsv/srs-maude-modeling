@@ -1,0 +1,54 @@
+omod RULES-Suspend is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  var serviceKind : CapabilityKind .
+  vars activeDomain activeIndex threadDomain threadPriority : Nat .
+  vars caller service serviceSpace targetThread threadCore : Oid .
+  var eligibleThreads : OidSet .
+  var readyBuckets : OidSetList .
+
+  crl [RULE-12] :
+     Suspend(service, caller)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+   if contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-13] :
+     Suspend(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : suspended, pendingFault : noFaultLabel >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (errors(false, false, false, false) == emptyResultCodeSet) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-14] :
+     Suspend(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, cspace : serviceSpace >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | status : suspended, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((errors(false, false, false, false) == emptyResultCodeSet) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

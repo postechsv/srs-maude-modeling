@@ -1,0 +1,235 @@
+omod TYPES is
+  protecting NAT .
+
+  sort ThreadStatus .
+  ops inactive runnable suspended awaitingReply paused : -> ThreadStatus [ctor] .
+  sort ResourceKind .
+  ops cspaceRoot vspaceRoot frame endpoint notification untyped domainControl otherResource : -> ResourceKind [ctor] .
+  sort CapabilityKind .
+  ops nullCap tcbCap cnodeCap vspaceCap frameCap endpointCap notificationCap untypedCap domainCap otherCap : -> CapabilityKind [ctor] .
+  sort Right .
+  ops read write grant grantReply : -> Right [ctor] .
+  sort Architecture .
+  ops x8664 x8632 arm riscv : -> Architecture [ctor] .
+  sort FaultLabel .
+  ops seL4FaultCapFault seL4FaultVMFault seL4FaultUnknownSyscall seL4FaultUserException seL4FaultNullFault : -> FaultLabel [ctor] .
+  sort ResultCode .
+  ops success seL4InvalidCapability seL4IllegalOperation seL4RangeError seL4AlignmentError : -> ResultCode [ctor] .
+  sort IPCOperation .
+  ops call send nbSend recv nbRecv : -> IPCOperation [ctor] .
+  sort MaybeOid .
+  subsort Oid < MaybeOid .
+  op noOid : -> MaybeOid [ctor] .
+  sort MaybeNat .
+  subsort Nat < MaybeNat .
+  op noNat : -> MaybeNat [ctor] .
+  sort MaybeFaultLabel .
+  subsort FaultLabel < MaybeFaultLabel .
+  op noFaultLabel : -> MaybeFaultLabel [ctor] .
+  sort OidSet .
+  subsort Oid < OidSet .
+  op emptyOidSet : -> OidSet [ctor] .
+  op oidUnion : OidSet OidSet -> OidSet [ctor assoc comm id: emptyOidSet] .
+  sort NatSet .
+  subsort Nat < NatSet .
+  op emptyNatSet : -> NatSet [ctor] .
+  op natUnion : NatSet NatSet -> NatSet [ctor assoc comm id: emptyNatSet] .
+  sort RightSet .
+  subsort Right < RightSet .
+  op emptyRightSet : -> RightSet [ctor] .
+  op rightUnion : RightSet RightSet -> RightSet [ctor assoc comm id: emptyRightSet] .
+  sort ResultCodeSet .
+  subsort ResultCode < ResultCodeSet .
+  op emptyResultCodeSet : -> ResultCodeSet [ctor] .
+  op resultCodeUnion : ResultCodeSet ResultCodeSet -> ResultCodeSet [ctor assoc comm id: emptyResultCodeSet] .
+  sort NatList .
+  op emptyNatList : -> NatList [ctor] .
+  op word : Nat -> NatList [ctor] .
+  op appendWords : NatList NatList -> NatList [ctor assoc id: emptyNatList] .
+  sort OidSetList .
+  op emptyReadyList : -> OidSetList [ctor] .
+  op readyBucket : OidSet -> OidSetList [ctor] .
+  op appendBuckets : OidSetList OidSetList -> OidSetList [ctor assoc id: emptyReadyList] .
+  op tCB : Nat -> Oid [ctor] .
+  op registerCell : Oid Nat -> Oid [ctor] .
+  op scheduleEntry : Nat -> Oid [ctor] .
+  op contains : OidSet Oid -> Bool .
+  op contains : NatSet Nat -> Bool .
+  op contains : RightSet Right -> Bool .
+  op contains : ResultCodeSet ResultCode -> Bool .
+  op without : OidSet Oid -> OidSet .
+  op size : OidSet -> Nat .
+  op length : NatList -> Nat .
+  op first : NatList -> Nat .
+  op rest : NatList -> NatList .
+  op length : OidSetList -> Nat .
+  op first : OidSetList -> OidSet .
+  op rest : OidSetList -> OidSetList .
+  op powerTwo : Nat -> Nat [memo] .
+  op divide : Nat Nat -> Nat [memo] .
+  op remainder : Nat Nat -> Nat .
+  op wordAt : NatList Nat -> Nat .
+  op maskWord : Nat Nat Nat Nat -> Nat [memo] .
+  op sanitize : Nat Nat Nat Architecture NatList NatList Nat -> Nat .
+  op flagValue : Nat Nat Nat -> Nat .
+  op guardValid : Nat Nat Nat Nat -> Bool .
+  op aligned : Nat Nat Nat -> Bool .
+  op errors : Bool Bool Bool Bool -> ResultCodeSet .
+  op bucket : OidSetList Nat -> OidSet [memo] .
+  op updateReady : OidSetList Oid Bool Nat Nat -> OidSetList .
+  op firstThread : OidSet Nat -> MaybeOid .
+  op dispatch : OidSetList Nat Nat -> MaybeOid .
+  op registerIds : Oid Nat -> OidSet .
+  op takeWords : NatList Nat -> NatList .
+  op positionOf : NatList Nat -> Nat .
+  op nextEntry : OidSet Nat Nat Nat -> Nat .
+  op allWords : NatList Nat -> Bool .
+  op finishDivision : Nat Nat Nat -> Nat .
+  op indexList : Nat Nat -> NatList .
+  op minNat : Nat Nat -> Nat .
+  op floatingPointUnitAccessEnabled : Nat -> Bool .
+
+  var architecture : Architecture .
+  vars active alignmentFailure illegal invalid rangeFailure : Bool .
+  vars address bits bufferBits capacity clearMask count divisor domain fieldBits force halfQuotient index keep left natElement number oldFlags pageBits position priority radix right rootData setMask start threadFlags tlsIndex value wordBits wordHead : Nat .
+  vars forces indices keeps wordTail words : NatList .
+  var natMembers : NatSet .
+  vars oidElement thread : Oid .
+  vars bucketHead candidates entries oidMembers : OidSet .
+  vars bucketTail ready : OidSetList .
+  var resultCodeElement : ResultCode .
+  var resultCodeMembers : ResultCodeSet .
+  var rightElement : Right .
+  var rightMembers : RightSet .
+
+  --- Oid set operations.
+  eq oidUnion(oidElement, oidElement) = oidElement .
+  eq contains(oidUnion(oidElement, oidMembers), oidElement) = true .
+  eq contains(oidMembers, oidElement) = false [owise] .
+  eq without(oidUnion(oidElement, oidMembers), oidElement) = oidMembers .
+  eq without(oidMembers, oidElement) = oidMembers [owise] .
+  eq size(emptyOidSet) = 0 .
+  eq size(oidUnion(oidElement, oidMembers)) = 1 + size(oidMembers) .
+
+  --- Nat set operations.
+  eq natUnion(natElement, natElement) = natElement .
+  eq contains(natUnion(natElement, natMembers), natElement) = true .
+  eq contains(natMembers, natElement) = false [owise] .
+
+  --- Right set operations.
+  eq rightUnion(rightElement, rightElement) = rightElement .
+  eq contains(rightUnion(rightElement, rightMembers), rightElement) = true .
+  eq contains(rightMembers, rightElement) = false [owise] .
+
+  --- ResultCode set operations.
+  eq resultCodeUnion(resultCodeElement, resultCodeElement) = resultCodeElement .
+  eq contains(resultCodeUnion(resultCodeElement, resultCodeMembers), resultCodeElement) = true .
+  eq contains(resultCodeMembers, resultCodeElement) = false [owise] .
+
+  --- NatList operations.
+  eq length(emptyNatList) = 0 .
+  eq length(appendWords(word(wordHead), wordTail)) = 1 + length(wordTail) .
+  eq first(appendWords(word(wordHead), wordTail)) = wordHead .
+  eq rest(appendWords(word(wordHead), wordTail)) = wordTail .
+
+  --- OidSetList operations.
+  eq length(emptyReadyList) = 0 .
+  eq length(appendBuckets(readyBucket(bucketHead), bucketTail)) = 1 + length(bucketTail) .
+  eq first(appendBuckets(readyBucket(bucketHead), bucketTail)) = bucketHead .
+  eq rest(appendBuckets(readyBucket(bucketHead), bucketTail)) = bucketTail .
+
+  --- powerTwo.
+  eq powerTwo(bits)
+   = (if (bits == 0) then 1 else (2 * powerTwo(sd(bits, 1))) fi) .
+
+  --- divide.
+  eq divide(value, divisor)
+   = (if ((divisor == 0) or (value < divisor)) then 0 else finishDivision(value, divisor, divide(value, (divisor * 2))) fi) .
+
+  --- remainder.
+  eq remainder(value, divisor)
+   = (if (divisor == 0) then value else sd(value, (divisor * divide(value, divisor))) fi) .
+
+  --- wordAt.
+  eq wordAt(emptyNatList, index) = 0 .
+  eq wordAt(appendWords(word(wordHead), wordTail), 0) = wordHead .
+  eq wordAt(appendWords(word(wordHead), wordTail), s index) = wordAt(wordTail, index) .
+
+  --- maskWord.
+  eq maskWord(value, keep, force, bits)
+   = (if (bits == 0) then 0 else ((if ((remainder(force, 2) == 1) or ((remainder(value, 2) == 1) and (remainder(keep, 2) == 1))) then 1 else 0 fi) + (2 * maskWord(divide(value, 2), divide(keep, 2), divide(force, 2), sd(bits, 1)))) fi) .
+
+  --- sanitize.
+  eq sanitize(value, index, tlsIndex, architecture, keeps, forces, bits)
+   = (if ((((architecture == x8664) and (index == tlsIndex)) and (value >= powerTwo(47))) and (value < sd(powerTwo(64), powerTwo(47)))) then 0 else maskWord(value, wordAt(keeps, index), wordAt(forces, index), bits) fi) .
+
+  --- flagValue.
+  eq flagValue(oldFlags, clearMask, setMask)
+   = (if (remainder(setMask, 2) == 1) then 1 else (if ((remainder(clearMask, 2) == 1) or floatingPointUnitAccessEnabled(oldFlags)) then 0 else 1 fi) fi) .
+
+  --- guardValid.
+  eq guardValid(rootData, radix, fieldBits, wordBits)
+   = ((rootData == 0) or (((remainder(rootData, powerTwo(fieldBits)) + radix) <= wordBits) and (divide(rootData, powerTwo(fieldBits)) < powerTwo(remainder(rootData, powerTwo(fieldBits)))))) .
+
+  --- aligned.
+  eq aligned(address, bufferBits, pageBits)
+   = ((remainder(address, powerTwo(bufferBits)) == 0) and ((remainder(address, powerTwo(pageBits)) + powerTwo(bufferBits)) <= powerTwo(pageBits))) .
+
+  --- errors.
+  eq errors(invalid, illegal, rangeFailure, alignmentFailure)
+   = resultCodeUnion((if invalid then seL4InvalidCapability else emptyResultCodeSet fi), resultCodeUnion((if illegal then seL4IllegalOperation else emptyResultCodeSet fi), resultCodeUnion((if rangeFailure then seL4RangeError else emptyResultCodeSet fi), (if alignmentFailure then seL4AlignmentError else emptyResultCodeSet fi)))) .
+
+  --- bucket.
+  eq bucket(emptyReadyList, index) = emptyOidSet .
+  eq bucket(appendBuckets(readyBucket(bucketHead), bucketTail), 0) = bucketHead .
+  eq bucket(appendBuckets(readyBucket(bucketHead), bucketTail), s index) = bucket(bucketTail, index) .
+
+  --- updateReady.
+  eq updateReady(emptyReadyList, thread, active, index, position) = emptyReadyList .
+  eq updateReady(appendBuckets(readyBucket(bucketHead), bucketTail), thread, active, index, position)
+   = appendBuckets(readyBucket(if active and (position == index) then oidUnion(bucketHead, thread) else without(bucketHead, thread) fi), updateReady(bucketTail, thread, active, index, position + 1)) .
+
+  --- firstThread.
+  eq firstThread(candidates, number)
+   = (if (candidates == emptyOidSet) then noOid else (if contains(candidates, tCB(number)) then tCB(number) else firstThread(candidates, (number + 1)) fi) fi) .
+
+  --- dispatch.
+  eq dispatch(ready, domain, priority)
+   = (if (bucket(ready, ((domain * 256) + priority)) =/= emptyOidSet) then firstThread(bucket(ready, ((domain * 256) + priority)), 0) else (if (priority == 0) then noOid else dispatch(ready, domain, sd(priority, 1)) fi) fi) .
+
+  --- registerIds.
+  eq registerIds(thread, count)
+   = (if (count == 0) then emptyOidSet else oidUnion(registerIds(thread, sd(count, 1)), registerCell(thread, sd(count, 1))) fi) .
+
+  --- takeWords.
+  eq takeWords(words, count)
+   = (if ((count == 0) or (length(words) == 0)) then emptyNatList else appendWords(word(first(words)), takeWords(rest(words), sd(count, 1))) fi) .
+
+  --- positionOf.
+  eq positionOf(indices, index)
+   = (if (length(indices) == 0) then 0 else (if (first(indices) == index) then 0 else (1 + positionOf(rest(indices), index)) fi) fi) .
+
+  --- nextEntry.
+  eq nextEntry(entries, index, capacity, start)
+   = (if (index >= capacity) then start else (if contains(entries, scheduleEntry(index)) then index else nextEntry(entries, (index + 1), capacity, start) fi) fi) .
+
+  --- allWords.
+  eq allWords(words, bits)
+   = (if (length(words) == 0) then true else ((first(words) < powerTwo(bits)) and allWords(rest(words), bits)) fi) .
+
+  --- finishDivision.
+  eq finishDivision(value, divisor, halfQuotient)
+   = ((2 * halfQuotient) + (if (sd(value, ((2 * divisor) * halfQuotient)) >= divisor) then 1 else 0 fi)) .
+
+  --- indexList.
+  eq indexList(start, count)
+   = (if (count == 0) then emptyNatList else appendWords(word(start), indexList((start + 1), sd(count, 1))) fi) .
+
+  --- minNat.
+  eq minNat(left, right)
+   = (if (left < right) then left else right fi) .
+
+  --- floatingPointUnitAccessEnabled.
+  eq floatingPointUnitAccessEnabled(threadFlags)
+   = (remainder(threadFlags, 2) == 0) .
+endom

@@ -1,0 +1,20 @@
+omod RULES-StoreRegister is
+  protecting CLASSES .
+
+  var machine : Architecture .
+  vars tlsField word wordWidth : Nat .
+  vars forceValues keepMasks : NatList .
+  vars cell cellOwner : Oid .
+  var ownerCells : OidSet .
+
+  crl [RULE-142] :
+     StoreRegister(cell, word)
+     < cell : RegisterCell | >
+     < cellOwner : TCB | registers : ownerCells >
+     < kernel : Kernel | tlsIndex : tlsField, architecture : machine, registerKeepMasks : keepMasks, registerForceBits : forceValues, wordBits : wordWidth >
+   =>
+     < cell : RegisterCell | value : sanitize(word, cellIndex(cell), tlsField, machine, keepMasks, forceValues, wordWidth) >
+     < cellOwner : TCB | >
+     < kernel : Kernel | >
+   if contains(ownerCells, cell) and (cellOwner == cellOwner(cell)) .
+endom

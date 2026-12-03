@@ -1,0 +1,24 @@
+omod RULES-CopyRegister is
+  protecting CLASSES .
+
+  var machine : Architecture .
+  vars cellIndex sourceWord tlsField wordWidth : Nat .
+  vars forceValues keepMasks : NatList .
+  vars cell cellOwner destination : Oid .
+  vars sourceBank targetBank : OidSet .
+
+  crl [RULE-157] :
+     CopyRegister(cell, destination)
+     < cell : RegisterCell | value : sourceWord >
+     < registerCell(destination, cellIndex) : RegisterCell | >
+     < cellOwner : TCB | registers : sourceBank >
+     < destination : TCB | registers : targetBank >
+     < kernel : Kernel | tlsIndex : tlsField, architecture : machine, registerKeepMasks : keepMasks, registerForceBits : forceValues, wordBits : wordWidth >
+   =>
+     < cell : RegisterCell | >
+     < registerCell(destination, cellIndex) : RegisterCell | value : sanitize(sourceWord, cellIndex(cell), tlsField, machine, keepMasks, forceValues, wordWidth) >
+     < cellOwner : TCB | >
+     < destination : TCB | >
+     < kernel : Kernel | >
+   if (((cellOwner(cell) =/= destination) and contains(sourceBank, cell)) and contains(targetBank, registerCell(destination, cellIndex(cell)))) and (cellIndex == cellIndex(cell)) and (cellOwner == cellOwner(cell)) .
+endom

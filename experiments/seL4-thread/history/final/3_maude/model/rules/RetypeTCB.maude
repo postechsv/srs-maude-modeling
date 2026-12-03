@@ -1,0 +1,46 @@
+omod RULES-RetypeTCB is
+  protecting CLASSES .
+
+  var callerBuffer : MaybeOid .
+  vars creatorDomain destination nextNumber : Nat .
+  var keepMasks : NatList .
+  vars caller creationCore service serviceSpace untypedMemory : Oid .
+  vars liveThreads occupiedSlots : OidSet .
+
+  crl [RULE-01] :
+     RetypeTCB(service, caller, destination)
+     < service : CapabilitySlot | kind : untypedCap, resource : untypedMemory >
+     < capabilitySlot(serviceSpace, destination) : CapabilitySlot | kind : nullCap >
+     < caller : TCB | domain : creatorDomain, core : creationCore, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < untypedMemory : Resource | kind : untyped >
+     < serviceSpace : Resource | kind : cspaceRoot, slots : occupiedSlots >
+     < kernel : Kernel | nextThread : nextNumber, threads : liveThreads, registerKeepMasks : keepMasks >
+   =>
+     InitializeCellToEach(tCB(nextNumber), registerIds(tCB(nextNumber), length(keepMasks)))
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, destination) : CapabilitySlot | kind : tcbCap, thread : tCB(nextNumber), resource : noOid, rights : emptyRightSet >
+     < caller : TCB | >
+     < untypedMemory : Resource | >
+     < serviceSpace : Resource | >
+     < kernel : Kernel | nextThread : (nextNumber + 1), threads : oidUnion(liveThreads, tCB(nextNumber)) >
+     < tCB(nextNumber) : TCB | cspace : noOid, vspace : noOid, guardData : 0, vspaceData : 0, handlerAddress : 0, bufferFrame : noOid, bufferAddress : noNat, domain : creatorDomain, core : creationCore, status : inactive, priority : 0, mcp : 0, flags : 0, notification : noOid, caps : capabilitySlot(slotSpace(service), destination), registers : emptyOidSet, pendingFault : noFaultLabel >
+   if (((not contains(liveThreads, tCB(nextNumber))) and contains(occupiedSlots, capabilitySlot(slotSpace(service), destination))) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-02] :
+     RetypeTCB(service, caller, destination)
+     < service : CapabilitySlot | kind : untypedCap, resource : untypedMemory >
+     < caller : TCB | domain : creatorDomain, core : creationCore, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < untypedMemory : Resource | kind : untyped >
+     < serviceSpace : Resource | kind : cspaceRoot, slots : occupiedSlots >
+     < kernel : Kernel | nextThread : nextNumber, threads : liveThreads, registerKeepMasks : keepMasks >
+   =>
+     InitializeCellToEach(tCB(nextNumber), registerIds(tCB(nextNumber), length(keepMasks)))
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < untypedMemory : Resource | >
+     < serviceSpace : Resource | slots : oidUnion(occupiedSlots, capabilitySlot(slotSpace(service), destination)) >
+     < kernel : Kernel | nextThread : (nextNumber + 1), threads : oidUnion(liveThreads, tCB(nextNumber)) >
+     < tCB(nextNumber) : TCB | cspace : noOid, vspace : noOid, guardData : 0, vspaceData : 0, handlerAddress : 0, bufferFrame : noOid, bufferAddress : noNat, domain : creatorDomain, core : creationCore, status : inactive, priority : 0, mcp : 0, flags : 0, notification : noOid, caps : capabilitySlot(slotSpace(service), destination), registers : emptyOidSet, pendingFault : noFaultLabel >
+     < capabilitySlot(slotSpace(service), destination) : CapabilitySlot | kind : tcbCap, thread : tCB(nextNumber), resource : noOid, rights : emptyRightSet >
+   if (((not contains(liveThreads, tCB(nextNumber))) and (not contains(occupiedSlots, capabilitySlot(slotSpace(service), destination)))) and (callerBuffer =/= noOid)) and (serviceSpace == slotSpace(service)) .
+endom

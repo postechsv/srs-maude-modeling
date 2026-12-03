@@ -1,0 +1,99 @@
+omod RULES-SetAffinity is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  var serviceKind : CapabilityKind .
+  vars activeDomain activeIndex affinity threadDomain threadPriority : Nat .
+  vars caller service serviceSpace targetThread threadCore : Oid .
+  vars eligibleThreads platformCores : OidSet .
+  vars newBuckets oldBuckets : OidSetList .
+  var threadStatus : ThreadStatus .
+
+  crl [RULE-36] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : serviceKind >
+     < kernel : Kernel | cores : platformCores >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if contains(errors((serviceKind =/= tcbCap), (not contains(platformCores, core(affinity))), false, false), seL4InvalidCapability) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-37] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : serviceKind >
+     < kernel : Kernel | cores : platformCores >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if contains(errors((serviceKind =/= tcbCap), (not contains(platformCores, core(affinity))), false, false), seL4IllegalOperation) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-38] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : core(affinity) >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | cores : platformCores >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (errors(false, (not contains(platformCores, core(affinity))), false, false) == emptyResultCodeSet) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-39] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : core(affinity), cspace : serviceSpace >
+     < kernel : Kernel | cores : platformCores >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | >
+     < kernel : Kernel | >
+   if ((errors(false, (not contains(platformCores, core(affinity))), false, false) == emptyResultCodeSet) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-40] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | cores : platformCores, currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : oldBuckets >
+     < core(affinity) : Core | ready : newBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | core : core(affinity) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(oldBuckets, targetThread, false, 0, 0), running : dispatch(updateReady(oldBuckets, targetThread, false, 0, 0), activeDomain, 255) >
+     < core(affinity) : Core | ready : updateReady(newBuckets, targetThread, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(newBuckets, targetThread, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((threadCore =/= core(affinity)) and (errors(false, (not contains(platformCores, core(affinity))), false, false) == emptyResultCodeSet)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-41] :
+     SetAffinity(service, caller, affinity)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, status : threadStatus, cspace : serviceSpace >
+     < kernel : Kernel | cores : platformCores, currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : oldBuckets >
+     < core(affinity) : Core | ready : newBuckets >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < targetThread : TCB | core : core(affinity) >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(oldBuckets, targetThread, false, 0, 0), running : dispatch(updateReady(oldBuckets, targetThread, false, 0, 0), activeDomain, 255) >
+     < core(affinity) : Core | ready : updateReady(newBuckets, targetThread, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(newBuckets, targetThread, ((threadStatus == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (((threadCore =/= core(affinity)) and (errors(false, (not contains(platformCores, core(affinity))), false, false) == emptyResultCodeSet)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

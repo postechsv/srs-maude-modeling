@@ -1,0 +1,52 @@
+omod RULES-SetTLSBase is
+  protecting CLASSES .
+
+  var machine : Architecture .
+  var serviceKind : CapabilityKind .
+  vars tlsBase tlsField wordWidth : Nat .
+  vars forceValues keepMasks : NatList .
+  vars caller service serviceSpace targetThread : Oid .
+  var threadCells : OidSet .
+
+  crl [RULE-18] :
+     SetTLSBase(service, caller, tlsBase)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (tlsBase < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-19] :
+     SetTLSBase(service, caller, tlsBase)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < kernel : Kernel | tlsIndex : tlsField, architecture : machine, registerKeepMasks : keepMasks, registerForceBits : forceValues, wordBits : wordWidth >
+     < registerCell(targetThread, tlsField) : RegisterCell | >
+     < targetThread : TCB | registers : threadCells >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < registerCell(targetThread, tlsField) : RegisterCell | value : sanitize(tlsBase, tlsField, tlsField, machine, keepMasks, forceValues, wordWidth) >
+     < targetThread : TCB | >
+     < caller : TCB | >
+   if ((contains(threadCells, registerCell(targetThread, tlsField)) and (errors(false, false, false, false) == emptyResultCodeSet)) and (tlsBase < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-20] :
+     SetTLSBase(service, caller, tlsBase)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < kernel : Kernel | tlsIndex : tlsField, architecture : machine, registerKeepMasks : keepMasks, registerForceBits : forceValues, wordBits : wordWidth >
+     < registerCell(targetThread, tlsField) : RegisterCell | >
+     < targetThread : TCB | registers : threadCells, cspace : serviceSpace >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < registerCell(targetThread, tlsField) : RegisterCell | value : sanitize(tlsBase, tlsField, tlsField, machine, keepMasks, forceValues, wordWidth) >
+     < targetThread : TCB | >
+   if (((contains(threadCells, registerCell(targetThread, tlsField)) and (errors(false, false, false, false) == emptyResultCodeSet)) and (tlsBase < powerTwo(wordWidth))) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

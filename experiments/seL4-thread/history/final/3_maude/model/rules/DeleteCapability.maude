@@ -1,0 +1,71 @@
+omod RULES-DeleteCapability is
+  protecting CLASSES .
+
+  var mcsBuild : Bool .
+  var existingKind : CapabilityKind .
+  vars activeDomain activeIndex threadDomain threadPriority : Nat .
+  vars caller service serviceSpace targetThread threadCore : Oid .
+  vars eligibleThreads threadCaps : OidSet .
+  var readyBuckets : OidSetList .
+
+  crl [RULE-04] :
+     DeleteCapability(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | caps : threadCaps >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     < service : CapabilitySlot | kind : nullCap, thread : noOid, resource : noOid, rights : emptyRightSet >
+     < targetThread : TCB | caps : without(threadCaps, service) >
+     < caller : TCB | >
+   if (contains(threadCaps, service) and (size(threadCaps) > 1)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-05] :
+     DeleteCapability(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | caps : threadCaps, cspace : serviceSpace >
+   =>
+     < service : CapabilitySlot | kind : nullCap, thread : noOid, resource : noOid, rights : emptyRightSet >
+     < targetThread : TCB | caps : without(threadCaps, service) >
+   if ((contains(threadCaps, service) and (size(threadCaps) > 1)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-06] :
+     DeleteCapability(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, caps : threadCaps >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < service : CapabilitySlot | kind : nullCap, thread : noOid, resource : noOid, rights : emptyRightSet >
+     < targetThread : TCB | caps : without(threadCaps, service), status : suspended, pendingFault : noFaultLabel >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if (contains(threadCaps, service) and (size(threadCaps) == 1)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-07] :
+     DeleteCapability(service, caller)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | core : threadCore, domain : threadDomain, priority : threadPriority, caps : threadCaps, cspace : serviceSpace >
+     < kernel : Kernel | currentEntry : activeIndex, mcs : mcsBuild, mcsEligible : eligibleThreads >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+     < threadCore : Core | ready : readyBuckets >
+   =>
+     < service : CapabilitySlot | kind : nullCap, thread : noOid, resource : noOid, rights : emptyRightSet >
+     < targetThread : TCB | caps : without(threadCaps, service), status : suspended, pendingFault : noFaultLabel >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+     < threadCore : Core | ready : updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), running : dispatch(updateReady(readyBuckets, targetThread, ((suspended == runnable) and ((not mcsBuild) or contains(eligibleThreads, targetThread))), ((threadDomain * 256) + threadPriority), 0), activeDomain, 255) >
+   if ((contains(threadCaps, service) and (size(threadCaps) == 1)) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-08] :
+     DeleteCapability(service, caller)
+     < service : CapabilitySlot | kind : existingKind >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     < service : CapabilitySlot | kind : nullCap, thread : noOid, resource : noOid, rights : emptyRightSet >
+     < caller : TCB | >
+   if (existingKind =/= tcbCap) and (serviceSpace == slotSpace(service)) .
+endom

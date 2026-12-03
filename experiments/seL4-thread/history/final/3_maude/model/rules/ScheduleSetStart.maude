@@ -1,0 +1,21 @@
+omod RULES-ScheduleSetStart is
+  protecting CLASSES .
+
+  vars capacity entryTicks index : Nat .
+  vars caller service serviceSpace : Oid .
+  vars allCores tableEntries : OidSet .
+
+  crl [RULE-129] :
+     ScheduleSetStart(service, caller, index)
+     < service : CapabilitySlot | kind : domainCap >
+     < kernel : Kernel | entries : tableEntries, cores : allCores, scheduleCapacity : capacity >
+     < scheduleEntry(index) : ScheduleEntry | duration : entryTicks >
+     < caller : TCB | cspace : serviceSpace >
+   =>
+     RefreshDispatchToEach(allCores)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | scheduleStart : index, currentEntry : index, ticksLeft : entryTicks >
+     < scheduleEntry(index) : ScheduleEntry | >
+     < caller : TCB | >
+   if (((index < capacity) and contains(tableEntries, scheduleEntry(index))) and (entryTicks > 0)) and (serviceSpace == slotSpace(service)) .
+endom

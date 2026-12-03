@@ -1,0 +1,5 @@
+pass: false
+conflicts:
+  - report_id: DEC-DYNAMIC-09
+    srs: [S-47, S-39]
+    reason: 'The decision pauses a faulting thread only when its handler address is zero and suspends it for any other resolution failure. Under DEC-STATIC-03 a slot at a nonzero address can hold a null capability, and S-39 allows a thread without an exception handler to use a null capability. A thread whose handler CPtr is nonzero but names a null-capability slot is therefore set to a null capability, yet on a standard fault it enters the suspended state instead of the paused state. This makes S-47 false, which requires the kernel to pause a thread that faults while its handler is set to a null capability.'

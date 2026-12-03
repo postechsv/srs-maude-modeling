@@ -1,0 +1,192 @@
+omod CLASSES is
+  protecting TYPES .
+
+  op kernel : -> Oid [ctor] .
+  op tCB : Nat -> Oid [ctor] .
+  op resource : Nat -> Oid [ctor] .
+  op capabilitySlot : Oid Nat -> Oid [ctor] .
+  op registerCell : Oid Nat -> Oid [ctor] .
+  op core : Nat -> Oid [ctor] .
+  op scheduleEntry : Nat -> Oid [ctor] .
+  op pageMapping : Oid Nat -> Oid [ctor] .
+
+  class Kernel | nextThread : Nat,
+    threads : OidSet,
+    nextResource : Nat,
+    resources : OidSet,
+    cores : OidSet,
+    domainCount : Nat,
+    scheduleCapacity : Nat,
+    entries : OidSet,
+    scheduleStart : Nat,
+    currentEntry : Nat,
+    ticksLeft : Nat,
+    architecture : Architecture,
+    mcs : Bool,
+    bufferSizeBits : Nat,
+    pageBits : Nat,
+    wordBits : Nat,
+    guardSizeBits : Nat,
+    registerKeepMasks : NatList,
+    registerForceBits : NatList,
+    frameIndices : NatSet,
+    stackIndex : Nat,
+    pcIndex : Nat,
+    tlsIndex : Nat,
+    knownSyscalls : NatSet,
+    unknownReplyOrder : NatList,
+    userReplyOrder : NatList,
+    mcsEligible : OidSet .
+
+  class TCB | cspace : MaybeOid,
+    vspace : MaybeOid,
+    guardData : Nat,
+    vspaceData : Nat,
+    handlerAddress : Nat,
+    bufferFrame : MaybeOid,
+    bufferAddress : MaybeNat,
+    domain : Nat,
+    core : Oid,
+    status : ThreadStatus,
+    priority : Nat,
+    mcp : Nat,
+    flags : Nat,
+    notification : MaybeOid,
+    caps : OidSet,
+    registers : OidSet,
+    pendingFault : MaybeFaultLabel .
+
+  class Resource | kind : ResourceKind,
+    slots : OidSet,
+    boundThread : MaybeOid,
+    assignedASID : Bool,
+    deviceFrame : Bool,
+    rootRadix : Nat,
+    pages : OidSet .
+
+  class CapabilitySlot | kind : CapabilityKind,
+    thread : MaybeOid,
+    resource : MaybeOid,
+    rights : RightSet .
+
+  class RegisterCell | value : Nat .
+
+  class Core | ready : OidSetList,
+    running : MaybeOid .
+
+  class ScheduleEntry | domain : Nat,
+    duration : Nat .
+
+  class PageMapping | frame : Oid .
+
+  msg RetypeTCB : Oid Oid Nat -> Msg .
+  msg DeleteCapability : Oid Oid -> Msg .
+  msg BindNotification : Oid Oid Nat -> Msg .
+  msg UnbindNotification : Oid Oid -> Msg .
+  msg Configure : Oid Oid Nat Nat Nat Nat Nat Nat Nat -> Msg .
+  msg SetSpace : Oid Oid Nat Nat Nat Nat Nat -> Msg .
+  msg SetIPCBuffer : Oid Oid Nat Nat -> Msg .
+  msg ReadRegisters : Oid Oid Bool Nat Nat -> Msg .
+  msg WriteRegisters : Oid Oid Bool Nat Nat NatList -> Msg .
+  msg CopyRegisters : Oid Oid Nat Bool Bool Bool Bool Nat -> Msg .
+  msg Suspend : Oid Oid -> Msg .
+  msg Resume : Oid Oid -> Msg .
+  msg SetAffinity : Oid Oid Nat -> Msg .
+  msg SetFlags : Oid Oid Nat Nat -> Msg .
+  msg SetTLSBase : Oid Oid Nat -> Msg .
+  msg SetMCPriority : Oid Oid Nat Nat -> Msg .
+  msg SetPriority : Oid Oid Nat Nat -> Msg .
+  msg SetSchedParams : Oid Oid Nat Nat Nat -> Msg .
+  msg SetDomain : Oid Oid Nat Nat -> Msg .
+  msg ScheduleConfigure : Oid Oid Nat Nat Nat -> Msg .
+  msg ScheduleSetStart : Oid Oid Nat -> Msg .
+  msg TimerTick : Oid -> Msg .
+  msg IPC : Oid IPCOperation Nat NatList NatList -> Msg .
+  msg SystemCall : Oid Nat -> Msg .
+  msg UserException : Oid NatList -> Msg .
+  msg PageFault : Oid Nat Bool Nat -> Msg .
+  msg MapPage : Oid Nat Oid -> Msg .
+  msg FaultReply : Oid Nat Nat NatList -> Msg .
+  msg InvocationResult : ResultCode -> Msg .
+  msg RegistersRead : ResultCode NatList -> Msg .
+  msg FlagsResult : Nat -> Msg .
+  msg DeliveredIPC : Oid Oid FaultLabel NatList -> Msg .
+  msg InitializeCell : Oid Oid -> Msg .
+  msg StoreRegister : Oid Nat -> Msg .
+  msg CopyRegister : Oid Oid -> Msg .
+  msg CollectRegister : Oid NatList NatList FaultLabel MaybeOid NatList -> Msg .
+  msg RefreshDispatch : Oid -> Msg .
+  msg RaiseFault : Oid FaultLabel NatList -> Msg .
+  msg CheckIPC : Oid IPCOperation Nat NatList NatList -> Msg .
+  msg InitializeCellToEach : Oid OidSet -> Msg .
+  msg RefreshDispatchToEach : OidSet -> Msg .
+  msg CopyRegisterToEach : OidSet Oid -> Msg .
+  msg StoreRegisterToEach : OidSet NatList -> Msg .
+  msg StoreRegisterToEachInReplyOrder : OidSet NatList NatList -> Msg .
+
+  op slotSpace : Oid -> Oid .
+  op cellOwner : Oid -> Oid .
+  op cellIndex : Oid -> Nat .
+  op selectCopyFields : OidSet Bool Bool NatSet -> OidSet .
+  op selectWriteFields : OidSet Nat -> OidSet .
+  op selectReplyFields : OidSet NatList Nat -> OidSet .
+  op valid : Configuration -> Bool .
+
+  vars allObjects : Configuration .
+  vars space owner newCell affectedCore field item targetThread firstOid secondOid : Oid .
+  vars address index count : Nat .
+  vars remainingFields : OidSet .
+  vars transferFrame transferInteger : Bool .
+  var frameFields : NatSet .
+  vars regs words replyOrder : NatList .
+
+  --- Identity projections.
+  eq slotSpace(capabilitySlot(space, address)) = space .
+  eq cellOwner(registerCell(owner, index)) = owner .
+  eq cellIndex(registerCell(owner, index)) = index .
+
+  --- Register set comprehensions.
+  eq selectCopyFields(emptyOidSet, transferFrame, transferInteger, frameFields) = emptyOidSet .
+  eq selectCopyFields(oidUnion(item, remainingFields), transferFrame, transferInteger, frameFields)
+   = oidUnion((if (transferFrame and contains(frameFields, cellIndex(item))) or (transferInteger and not contains(frameFields, cellIndex(item))) then item else emptyOidSet fi), selectCopyFields(remainingFields, transferFrame, transferInteger, frameFields)) .
+  eq selectWriteFields(emptyOidSet, count) = emptyOidSet .
+  eq selectWriteFields(oidUnion(item, remainingFields), count)
+   = oidUnion((if cellIndex(item) < count then item else emptyOidSet fi), selectWriteFields(remainingFields, count)) .
+  eq selectReplyFields(emptyOidSet, replyOrder, count) = emptyOidSet .
+  eq selectReplyFields(oidUnion(item, remainingFields), replyOrder, count)
+   = oidUnion((if positionOf(replyOrder, cellIndex(item)) < count then item else emptyOidSet fi), selectReplyFields(remainingFields, replyOrder, count)) .
+
+  --- Distribute each message to its selected recipients.
+  eq InitializeCellToEach(owner, emptyOidSet) = none .
+  eq InitializeCellToEach(owner, oidUnion(newCell, remainingFields))
+   = InitializeCell(owner, newCell) InitializeCellToEach(owner, remainingFields) .
+  eq RefreshDispatchToEach(emptyOidSet) = none .
+  eq RefreshDispatchToEach(oidUnion(affectedCore, remainingFields))
+   = RefreshDispatch(affectedCore) RefreshDispatchToEach(remainingFields) .
+  eq CopyRegisterToEach(emptyOidSet, targetThread) = none .
+  eq CopyRegisterToEach(oidUnion(field, remainingFields), targetThread)
+   = CopyRegister(field, targetThread) CopyRegisterToEach(remainingFields, targetThread) .
+  eq StoreRegisterToEach(emptyOidSet, regs) = none .
+  eq StoreRegisterToEach(oidUnion(field, remainingFields), regs)
+   = StoreRegister(field, wordAt(regs, cellIndex(field))) StoreRegisterToEach(remainingFields, regs) .
+  eq StoreRegisterToEachInReplyOrder(emptyOidSet, words, replyOrder) = none .
+  eq StoreRegisterToEachInReplyOrder(oidUnion(field, remainingFields), words, replyOrder)
+   = StoreRegister(field, wordAt(words, positionOf(replyOrder, cellIndex(field)))) StoreRegisterToEachInReplyOrder(remainingFields, words, replyOrder) .
+
+  --- Unique identities of TCB, resource, capability, register, core, schedule, and page objects.
+  ceq valid(< firstOid : TCB | > < secondOid : TCB | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : Resource | > < secondOid : Resource | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : CapabilitySlot | > < secondOid : CapabilitySlot | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : RegisterCell | > < secondOid : RegisterCell | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : Core | > < secondOid : Core | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : ScheduleEntry | > < secondOid : ScheduleEntry | > allObjects) = false
+   if firstOid == secondOid .
+  ceq valid(< firstOid : PageMapping | > < secondOid : PageMapping | > allObjects) = false
+   if firstOid == secondOid .
+  eq valid(allObjects) = true [owise] .
+endom

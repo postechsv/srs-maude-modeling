@@ -1,0 +1,28 @@
+omod RULES-MapPage is
+  protecting CLASSES .
+
+  var page : Nat .
+  vars backingFrame target : Oid .
+  var mappedPages : OidSet .
+
+  crl [RULE-186] :
+     MapPage(target, page, backingFrame)
+     < target : Resource | kind : vspaceRoot, pages : mappedPages >
+     < backingFrame : Resource | kind : frame >
+   =>
+     < target : Resource | pages : oidUnion(mappedPages, pageMapping(target, page)) >
+     < backingFrame : Resource | >
+     < pageMapping(target, page) : PageMapping | frame : backingFrame >
+   if (not contains(mappedPages, pageMapping(target, page))) .
+
+  crl [RULE-187] :
+     MapPage(target, page, backingFrame)
+     < target : Resource | kind : vspaceRoot, pages : mappedPages >
+     < backingFrame : Resource | kind : frame >
+     < pageMapping(target, page) : PageMapping | >
+   =>
+     < target : Resource | >
+     < backingFrame : Resource | >
+     < pageMapping(target, page) : PageMapping | frame : backingFrame >
+   if contains(mappedPages, pageMapping(target, page)) .
+endom

@@ -1,0 +1,6 @@
+pass: false
+findings:
+  - id: S-22
+    evidence: [N-09, N-69]
+    reason: 'Part 1 "it can be disabled for individual threads": N-09 per-TCB "supported feature flags" and N-69 "SetFlags ... applies the machine-word clear and set masks to the old low flag bit" give a per-thread flag that can be set. Part 2 "access to the Floating Point Unit ... can be disabled": no statement mentions the Floating Point Unit or states that any flag bit removes a thread''s access to it; the IR only stores the bit (N-38 "flagValue sets bit zero") without any effect on FPU access. The clause "to maximise context switching speed" is purpose and is not checked. Part 2 is not supported.'
+    source: ir

@@ -1,0 +1,1010 @@
+pass: true
+results:
+  - id: N-01
+    evidence: [DEC-STATIC-01, DEC-DYNAMIC-05, DEC-STATIC-05, DEC-STATIC-16, S-88, S-90, DEC-STATIC-07]
+    supported: true
+    reason: 'Part 1 (exactly one kernel): DEC-STATIC-01 states "Use one kernel". Part 2 (tracks all threads and resources and the next unused identifier for each): DEC-STATIC-01 states "two independent monotonically increasing natural-number allocators for TCBs and other kernel resources. Each allocator tracks its live identities", and DEC-DYNAMIC-05 states "Allocate the kernel nextThread number if unused and increment it by one", which matches a per-kind next unused natural-number identifier held by the kernel. Part 3 (one or more CPU cores): DEC-STATIC-05 "Give each platform CPU its own affinity number" and DEC-STATIC-16 "Parameterize the boot state by a valid profile, CPU set" with "initially select the initial task on its core" imply at least one core. Part 4 (one or more domain schedule entries): S-88 "a dynamically configurable, time-triggered schedule", S-90 "The maximum number of domain schedule entries is fixed" and DEC-STATIC-07 "Represent a fixed table indexed from zero" support kernel-held entries, and DEC-STATIC-16 initializes "the active entry ... from the configured starting entry", so at least one exists.'
+  - id: N-02
+    evidence: [S-89, S-90, DEC-STATIC-07, DEC-STATIC-16, DEC-DYNAMIC-06]
+    supported: true
+    reason: 'Part 1 (number of security domains): S-89 "setting KernelNumDomains to a value greater than the default of one". Part 2 (schedule capacity): S-90 "The maximum number of domain schedule entries is fixed and equal to KernelNumDomainSchedules". Part 3 (cycle start index): DEC-STATIC-07 "ScheduleSetStart selects the entry" and DEC-DYNAMIC-06 "wrapping to scheduleStart" name a recorded start index. Part 4 (current entry index and ticks left): DEC-STATIC-16 "Initialize the active entry and countdown from the configured starting entry" and DEC-STATIC-07 "A tick consumes one unit" describe the active entry and the remaining countdown. Wording differs (countdown vs ticks left) but the meaning is the same.'
+  - id: N-03
+    evidence: [DEC-STATIC-08, DEC-STATIC-05, S-02, S-13]
+    supported: true
+    reason: 'Part 1 (profile identifies x86_64, x86_32, ARM or RISC-V): DEC-STATIC-08 "Use a fixed boot profile selecting x86_64, x86_32, arm or riscv". Part 2 (whether the kernel uses MCS): S-02 "Without MCS" and S-13 "In non-MCS configurations" show the build can be MCS or non-MCS, and DEC-STATIC-05 "In an MCS build ... In a non-MCS build" records it. Part 3 (which threads the MCS configuration makes eligible): DEC-STATIC-05 "In an MCS build use the kernel configuration''s eligibility set". The statement groups these in the profile, which is a representation choice consistent with the fixed boot configuration of DEC-STATIC-08.'
+  - id: N-04
+    evidence: [DEC-STATIC-08, S-112, S-177, DEC-DYNAMIC-01]
+    supported: true
+    reason: 'Part 1 (IPC buffer size and alignment exponent in bytes): S-112/S-177 "Must be aligned to seL4_IPCBufferSizeBits" and DEC-STATIC-08 "Supply word width, buffer/page exponents". Part 2 (page size exponent): DEC-STATIC-08 "buffer/page exponents". Part 3 (machine word width in bits): DEC-STATIC-08 "word width". Part 4 (width of the low guard-size field in CSpace root data): DEC-STATIC-08 "guard-size field width in that profile. Decode guard size from the low field", and DEC-DYNAMIC-01 "Use the low guardSizeBits field as a guard length" with "Check byte alignment", which supports byte units.'
+  - id: N-05
+    evidence: [DEC-STATIC-09, DEC-DYNAMIC-03, S-51, S-131]
+    supported: true
+    reason: 'Part 1 (per user-context index keep masks and force-to-one masks): DEC-STATIC-09 "A boot profile supplies equal-length keep-mask and force-bit lists" and "Compute each writable word as input AND keep-mask OR force-bits", where OR with force bits forces those bits to one; S-51 "force them to contain certain values" is the SRS basis. Part 2 (frame-register indices): DEC-STATIC-09 "frame indices", with S-131 defining frame registers. Part 3 (stack pointer, instruction pointer and TLSBase indices): DEC-STATIC-09 "distinct stack, PC and TLS positions".'
+  - id: N-06
+    evidence: [DEC-STATIC-13, S-69, S-70]
+    supported: true
+    reason: 'Part 1 (implemented system call numbers): DEC-STATIC-13 "Use a boot-supplied set of known syscall numbers", supporting S-69 "a syscall number that is unknown to seL4". Part 2 (separate ordered register-index lists for unknown-syscall faults and user exceptions): DEC-STATIC-13 "two ordered lists of register indices for unknown-syscall and user-exception transfers". Recorded by the kernel vs boot-supplied is the same fixed configuration.'
+  - id: N-07
+    evidence: [DEC-STATIC-01, S-03, S-07, S-91, S-14, S-15, DEC-STATIC-05]
+    supported: true
+    reason: 'Part 1 (allocator-assigned thread number uniquely identifies a TCB): DEC-STATIC-01 "natural-number allocators for TCBs ... Each allocator tracks its live identities" with S-03 "A thread is represented in seL4 by its thread control block object (TCB)"; by condition 6 the stated identity is a state invariant. Part 2 (one security domain): S-07 "Each thread belongs to exactly one security domain" and S-91. Part 3 (one assigned core): S-14 "the thread will resume on the node corresponding to the affinity of the thread" and S-15 "the default thread affinity is the node". Part 4 (multiple TCBs may share a core): DEC-STATIC-05 "Keep per-core sets of runnable eligible TCB identities" and "choose any member tied at the highest priority", which presupposes several TCBs on one core.'
+  - id: N-08
+    evidence: [S-04, S-05, S-113, S-107, DEC-STATIC-12, DEC-STATIC-08, DEC-DYNAMIC-19, DEC-STATIC-10, DEC-STATIC-17]
+    supported: true
+    reason: 'Part 1 (CSpace root, VSpace root and IPC buffer frame, possibly serving other threads): S-04 "Each TCB has an associated CSpace ... and VSpace ... which may be shared with other threads", S-05 "A TCB may also have an IPC buffer" and S-113 "Capability to a page containing the thread’s IPC buffer"; DEC-STATIC-10 "Store the configured virtual address and frame on the target TCB" imposes no exclusivity on the frame, and neither the SRS nor the report restricts a frame to one thread, so the sharing allowance for the frame is consistent though only S-04 states sharing explicitly (for CSpace and VSpace). DEC-STATIC-17 "A new TCB starts with no roots, buffer" supports that each is optional. Part 2 (effective CSpace guard encoding): DEC-STATIC-08 "Preserve effective CSpace guard data" and DEC-DYNAMIC-19 "Retain the old effective guard". Part 3 (architecture-specific VSpace root data): DEC-STATIC-08 "For RISC-V store VSpace root data". Part 4 (fault endpoint CPtr in own CSpace, zero is null): S-107 "This capability is in the CSpace of the thread being configured" and DEC-STATIC-12 "Reserve fault-handler address zero for null". Part 5 (optional virtual byte address of the IPC buffer): DEC-STATIC-10 "Store the configured virtual address".'
+  - id: N-09
+    evidence: [S-26, S-33, S-34, S-21, S-164, S-170, DEC-STATIC-06]
+    supported: true
+    reason: 'Part 1 (effective priority and MCP): S-26 "All threads have a maximum controlled priority (MCP) and a priority, the latter being the effective priority". Part 2 (supported feature flags): S-21 "features can be enabled or disabled on a per TCB basis", S-164 and S-170 "the only flag supported is seL4_TCBFlag_fpuDisabled". Part 3 (optional pending fault label): DEC-STATIC-06 "Keep the delivered fault label until a reply is processed". Part 4 (status values inactive, runnable, suspended, awaiting a reply, paused): DEC-STATIC-06 "Use inactive after creation, runnable for dispatchable execution, suspended ..., awaitingReply for a delivered fault, and paused".'
+  - id: N-10
+    evidence: [DEC-STATIC-03, DEC-STATIC-09, S-103, DEC-STATIC-02, S-96]
+    supported: true
+    reason: 'Part 1 (tracks capability slots referring to it): DEC-STATIC-03 "Each TCB indexes all slots holding its capabilities". Part 2 (its own user-context registers): DEC-STATIC-09 "Use one register cell per TCB and zero-based user-context field". Part 3 (at most one notification per TCB and at most one TCB per notification): S-103 "Or, _service or notification is already bound" makes binding refused when either side is already bound, and DEC-STATIC-02 "Use boundThread on notifications" gives a single back reference; by condition 6 the stated exclusivity is a state invariant.'
+  - id: N-11
+    evidence: [DEC-STATIC-01, DEC-STATIC-02]
+    supported: true
+    reason: 'Part 1 (allocator-assigned resource number uniquely identifies a resource): DEC-STATIC-01 "two independent monotonically increasing natural-number allocators for TCBs and other kernel resources. Each allocator tracks its live identities". Part 2 (kinds CSpace root, VSpace root, frame, endpoint, notification, untyped memory, domain control, other): DEC-STATIC-02 "Represent CSpace roots, VSpace roots, frames, endpoints, notifications, untyped memory, domain control and other resources with one tagged Resource class".'
+  - id: N-12
+    evidence: [DEC-STATIC-03, DEC-STATIC-11, DEC-STATIC-02]
+    supported: true
+    reason: 'Part 1 (records its capability slots): DEC-STATIC-03 "Represent addressable slots by a CSpace resource and a local natural-number address". Part 2 (page mappings): DEC-STATIC-11 "Represent a VSpace mapping by the VSpace identity, virtual page number and backing frame". Part 3 (optional bound thread, ASID assignment, device-frame flag, CSpace root radix): DEC-STATIC-02 "Use boundThread on notifications, assignedASID on VSpaces, deviceFrame on frames and rootRadix on CSpace roots. Irrelevant fields use none, false, zero or the empty set", which also explains why the bound thread is optional.'
+  - id: N-13
+    evidence: [DEC-STATIC-03, S-20, S-04]
+    supported: true
+    reason: 'Part 1 (slot uniquely identified by CSpace and local CPtr; belongs to one space): DEC-STATIC-03 "Represent addressable slots by a CSpace resource and a local natural-number address"; by condition 6 this identity is a state invariant. Part 2 (at most one thread and at most one resource): DEC-STATIC-03 "A null slot has no target. A TCB cap carries a thread identity and other non-null cap kinds carry a resource identity". Part 3 (multiple slots may refer to the same thread or resource): DEC-STATIC-03 "Each TCB indexes all slots holding its capabilities so deletion can detect its last cap" and S-20 "the last capability to their TCB" presuppose several caps to one object, and DEC-STATIC-03 issue mentions "capability alias representation"; S-04 shared CSpace/VSpace likewise allows several caps to one resource.'
+  - id: N-14
+    evidence: [DEC-STATIC-02, DEC-STATIC-03, DEC-STATIC-12, S-41]
+    supported: true
+    reason: 'Part 1 (slot records kind and rights): DEC-STATIC-03 describes cap kinds per slot and DEC-STATIC-20/DEC-DYNAMIC-14 "clear its kind, both target references and its rights" confirm both are recorded. Part 2 (kinds null, TCB, CNode, VSpace, frame, endpoint, notification, untyped, domain control, other): DEC-STATIC-03 "A null slot ... A TCB cap ... other non-null cap kinds carry a resource identity" together with the resource kinds of DEC-STATIC-02 (CSpace roots, i.e. CNodes, VSpace roots, frames, endpoints, notifications, untyped memory, domain control and other). Part 3 (rights read, write, grant, grantReply): DEC-STATIC-12 "Represent access rights by read, write, grant and grantReply", consistent with S-41.'
+  - id: N-15
+    evidence: [DEC-STATIC-09, S-135, S-256, DEC-DYNAMIC-12]
+    supported: true
+    reason: 'Part 1 (register identified by owning TCB and zero-based seL4_UserContext field index): DEC-STATIC-09 "Use one register cell per TCB and zero-based user-context field", with S-135/S-256 naming seL4_UserContext fields; by condition 6 this is a state invariant. Part 2 (holds a machine word): DEC-STATIC-09 "truncated to word width" and DEC-DYNAMIC-12 "Machine-word inputs and payload words range from zero to 2^wordBits minus one".'
+  - id: N-16
+    evidence: [DEC-STATIC-05, S-14, S-23, DEC-DYNAMIC-02]
+    supported: true
+    reason: 'Part 1 (affinity number uniquely identifies a core): DEC-STATIC-05 "Give each platform CPU its own affinity number", consistent with S-23. Part 2 (at most one running thread and ready sets indexed by domain times 256 plus priority): DEC-STATIC-05 "Keep per-core sets of runnable eligible TCB identities indexed by 256 times domain plus priority" and "choose any member", and DEC-DYNAMIC-02 "Represent an idle core by none", giving at most one running thread. Part 3 (a thread in ready candidates of at most one core and running on at most one core): S-14 "the thread will resume on the node corresponding to the affinity of the thread" with a single affinity per thread, and DEC-STATIC-05 "Include the running TCB in its bucket" on its own core.'
+  - id: N-17
+    evidence: [DEC-STATIC-07, S-88]
+    supported: true
+    reason: 'Part 1 (zero-based index uniquely identifies an entry): DEC-STATIC-07 "Represent a fixed table indexed from zero". Part 2 (entry selects active domain for a duration in ticks): DEC-STATIC-07 "with one domain and a positive integer tick duration per entry", supporting S-88 "time-triggered schedule".'
+  - id: N-18
+    evidence: [DEC-STATIC-11, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'Part 1 (VSpace and virtual page number uniquely identify a mapping): DEC-STATIC-11 "Represent a VSpace mapping by the VSpace identity, virtual page number and backing frame. MapPage ... installs or replaces one mapping", and DEC-DYNAMIC-08 "MapPage adds a mapping or replaces its frame", which means one mapping per VSpace page. Part 2 (each mapping names one backing frame): DEC-STATIC-11 "and backing frame". Part 3 (several mappings may name the same frame): the report gives no exclusivity condition on the backing frame, so this allowance is consistent with DEC-STATIC-11; it is a permitted multiplicity rather than an added behavior.'
+  - id: N-19
+    evidence: [S-29, S-25, S-94]
+    supported: true
+    reason: 'Part 1 (priority 255 and MCP 255): S-29 "The initial task starts with an MCP and priority as the highest priority in the system (seL4_MaxPrio)" and S-25 "256 priority levels (0 — 255)", so the highest is 255. Part 2 (domain-control capability in its CSpace): S-94 "The initial thread starts with a Domain cap"; holding the cap means it is in its CSpace.'
+  - id: N-20
+    evidence: [DEC-STATIC-08, DEC-STATIC-16, S-89, S-90, DEC-STATIC-07]
+    supported: true
+    reason: 'Part 1 (fixed machine profile): DEC-STATIC-08 "Use a fixed boot profile". Part 2 (at least one core): DEC-STATIC-16 "Parameterize the boot state by a valid profile, CPU set" and "initially select the initial task on its core". Part 3 (positive domain count, one by default): S-89 "greater than the default of one". Part 4 (positive schedule capacity): S-90 "The maximum number of domain schedule entries is fixed", and DEC-STATIC-16 requires a configured starting entry. Part 5 (active entry is cycle start and countdown equals its duration): DEC-STATIC-16 "Initialize the active entry and countdown from the configured starting entry" and DEC-STATIC-07 "ScheduleSetStart selects the entry and reloads its duration".'
+  - id: N-21
+    evidence: [DEC-STATIC-16, S-07, S-29]
+    supported: true
+    reason: 'Part 1 (CSpace, VSpace, one domain, valid affinity, configured register bank): DEC-STATIC-16 "The initial task is runnable with its roots, register bank and a valid affinity" and S-07 "Each thread belongs to exactly one security domain". Part 2 (starts runnable and running on its core): DEC-STATIC-16 "initially select the initial task on its core". Part 3 (ready buckets reflect initial eligibility): DEC-STATIC-16 "The boot configuration places the initial task in the active domain with MCS eligibility when applicable", with DEC-STATIC-05 buckets of runnable eligible TCBs.'
+  - id: N-22
+    evidence: [DEC-STATIC-04, DEC-DYNAMIC-11, DEC-DYNAMIC-19, S-107, S-219]
+    supported: true
+    reason: 'Part 1 (service slot in the caller CSpace): DEC-DYNAMIC-11 "A service slot must be in the caller CSpace" and DEC-STATIC-04 "Deliver object invocations to the existing addressed service CapabilitySlot and identify the caller separately". Part 2 (additional capability arguments in the caller CSpace): DEC-STATIC-04 "Interpret additional CPtrs in the caller CSpace" and DEC-DYNAMIC-19 "Resolve each root and frame CPtr in the caller CSpace". Part 3 (fault endpoint is a CPtr in the target new CSpace): DEC-STATIC-04 "except the installed fault endpoint, which is resolved in the target CSpace" and S-107/S-219 "This capability is in the CSpace of the thread being configured"; since Configure and SetSpace install the new CSpace root, the configured thread CSpace is the new one.'
+  - id: N-23
+    evidence: [S-99, S-100, S-103, S-104, S-147, S-183, DEC-STATIC-15, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'Part 1 (result codes success, InvalidCapability, IllegalOperation, RangeError, AlignmentError): S-99 "A return value of 0 indicates success", and the error tables S-104 seL4_InvalidCapability, S-103 seL4_IllegalOperation, S-147 seL4_RangeError and S-183 seL4_AlignmentError; DEC-STATIC-15 "Represent success by the symbolic code success ... and the four named errors by distinct nonzero symbolic codes". Part 2 (several holding errors can all be present in the error set): DEC-DYNAMIC-11 "Test each applicable error condition ... Any applicable named error may be returned", which is represented by a set of applicable codes.'
+  - id: N-24
+    evidence: [DEC-STATIC-10, DEC-STATIC-15, S-135, S-52, S-168]
+    supported: true
+    reason: 'Part 1 (RegistersRead returns a result code and ordered leading context words through the caller IPC buffer): S-135 "Read a thread’s registers into the first count fields", S-52 "The register contents are transferred via the IPC buffer", DEC-STATIC-10 "successful read reply list as ordered words transported through the caller''s configured IPC buffer" and DEC-STATIC-15 "Return register data in the dedicated successful read reply". Part 2 (FlagsResult returns the resulting mask in message register zero): S-168 "The resulting TCB flags value is returned in the first message register" and DEC-STATIC-15 "Return the resulting mask in the dedicated flags reply"; register zero is the first message register with zero-based numbering.'
+  - id: N-25
+    evidence: [DEC-STATIC-12, S-55, DEC-STATIC-19, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'Part 1 (delivery supplies destination resource, sender, label and ordered word payload): DEC-STATIC-12 "A delivered IPC carries endpoint and sender identities" and "Interpret the fault label as the IPC message tag", DEC-STATIC-19 "Expose ordinary delivered IPC using the NullFault label and its supplied payload". Part 2 (labels CapFault, VMFault, UnknownSyscall, UserException, NullFault): S-55 lists exactly these five.'
+  - id: N-26
+    evidence: [DEC-STATIC-05, DEC-DYNAMIC-02, S-31, S-91]
+    supported: true
+    reason: 'Part 1 (thread belongs in its domain and priority bucket only if runnable and, in MCS, eligible): DEC-STATIC-05 "Keep per-core sets of runnable eligible TCB identities indexed by 256 times domain plus priority ... In an MCS build use the kernel configuration''s eligibility set. In a non-MCS build runnable status suffices". Part 2 (dispatch selects from the active domain starting at 255): DEC-DYNAMIC-02 "Inspect priority 255 down through zero within the active domain", consistent with S-31 and S-91.'
+  - id: N-27
+    evidence: [DEC-STATIC-09, DEC-DYNAMIC-05, DEC-STATIC-18, DEC-DYNAMIC-12]
+    supported: true
+    reason: 'Part 1 (context length is the number of keep masks): DEC-STATIC-09 "A boot profile supplies equal-length keep-mask and force-bit lists" with one per user-context field, DEC-STATIC-18 "the number of implemented fields" and DEC-DYNAMIC-12 "profile length". Part 2 (full bank contains that many cells): DEC-DYNAMIC-05 "One InitializeCell message per profile field creates the zero-valued cell" and DEC-DYNAMIC-12 "a fully allocated bank".'
+  - id: N-28
+    evidence: [DEC-DYNAMIC-11, S-06, DEC-STATIC-10]
+    supported: true
+    reason: 'The listed operations and their IPC buffer requirement match DEC-DYNAMIC-11 "Retype, bind, root and buffer installation, register read/write/copy, priority-family and SetDomain requests require a configured caller IPC-buffer frame"; the SRS basis is S-06 "it will not be able to perform most kernel invocations, as they require cap transfer" and DEC-STATIC-10 "Extra transferred CPtrs in invocations likewise require a caller IPC buffer". The statement omits Retype here but does not contradict it.'
+  - id: N-29
+    evidence: [S-109, S-111, S-221, S-223, S-189, S-199, S-209, S-210, S-127, S-138, S-259, DEC-DYNAMIC-12]
+    supported: true
+    reason: 'Part 1 (Configure and SetSpace root data are machine words): S-109/S-221 "Type: seL4_Word | Name: cspace_root_data" and S-111/S-223 "Type: seL4_Word | Name: vspace_root_data". Part 2 (priority-family values are machine words): S-189, S-199, S-209, S-210 give mcp and priority as "Type: seL4_Word". Part 3 (architecture flags below 256 for read, write and copy): S-127/S-138/S-259 "Type: seL4_Uint8 | Name: arch_flags" and DEC-DYNAMIC-12 "Require 0 through 255 for archFlags". Part 4 (WriteRegisters inputs fit a machine word): DEC-DYNAMIC-12 "Machine-word inputs and payload words range from zero to 2^wordBits minus one. Reject transport of an out-of-representation input by disabling its rule".'
+  - id: N-30
+    evidence: [DEC-DYNAMIC-21, S-91, DEC-STATIC-05]
+    supported: true
+    reason: 'DEC-DYNAMIC-21 "Execute a processor-originated event only for a runnable TCB selected by its own core in the currently active domain" covers IPC, system calls, user exceptions and page faults as processor-originated events; S-91 "will only run when that domain is active" grounds the domain condition, and DEC-STATIC-05 per-core selection grounds running on its assigned core.'
+  - id: N-31
+    evidence: [S-41, S-57, S-107, DEC-STATIC-12, S-40, DEC-DYNAMIC-09]
+    supported: true
+    reason: 'Part 1 (nonzero CPtr): DEC-STATIC-12 "Reserve fault-handler address zero for null" and DEC-DYNAMIC-09 "Handler address zero pauses it". Part 2 (in the faulting thread CSpace): S-107 "This capability is in the CSpace of the thread being configured". Part 3 (endpoint capability to an endpoint with write and grant or grantReply): S-41 "The exception endpoint must have Write and either Grant or GrantReply rights", S-57 and S-40 "Before raising an exception the handler capability is validated".'
+  - id: N-32
+    evidence: [DEC-STATIC-08, DEC-DYNAMIC-01, DEC-DYNAMIC-03]
+    supported: true
+    reason: 'powerTwo computes two raised to a bit count, the quantity used by DEC-STATIC-08 "buffer/page exponents" and "guard must fit its size", DEC-DYNAMIC-01 byte alignment and page containment, and DEC-DYNAMIC-03 "2^47"/"2^64". Returning one for zero bits and doubling per bit is the standard definition of 2^n, so it matches these stated quantities.'
+  - id: N-33
+    evidence: [DEC-STATIC-11, DEC-DYNAMIC-01, DEC-STATIC-08]
+    supported: true
+    reason: 'divide supplies the natural-number quotient needed for DEC-STATIC-11 "virtual page number" (address divided by page size) and DEC-DYNAMIC-01 "Check byte alignment and whole-buffer containment in a single page". The binary long-division steps compute the ordinary quotient. The zero-divisor result of zero is a totalization convention; every divisor used is a size of two raised to a profile exponent (DEC-STATIC-08 "buffer/page exponents"), which is positive, so this case adds no system behavior beyond what the report states.'
+  - id: N-34
+    evidence: [DEC-DYNAMIC-01, DEC-STATIC-08]
+    supported: true
+    reason: 'remainder supplies the offset needed by DEC-DYNAMIC-01 "Check byte alignment and whole-buffer containment in a single page" (address modulo buffer size and modulo page size). Input minus divisor times quotient is the standard remainder. The zero-divisor case returning the input is a totalization convention not reached because divisors are positive powers of two from DEC-STATIC-08 "buffer/page exponents".'
+  - id: N-35
+    evidence: [DEC-STATIC-14, DEC-DYNAMIC-09, DEC-STATIC-10]
+    supported: true
+    reason: 'wordAt reads the word at a zero-based position of an ordered word list, as used for DEC-STATIC-10 "ordered words transported through the caller''s configured IPC buffer". Returning zero past the end is a helper convention; DEC-STATIC-14 "apply a supplied register prefix in fault order up to the available words" and DEC-DYNAMIC-09 "write at most the minimum of declared length, supplied words and supported indices" ensure only available positions are used, so the default does not change stated behavior.'
+  - id: N-36
+    evidence: [DEC-STATIC-09, DEC-DYNAMIC-03, S-51]
+    supported: true
+    reason: 'DEC-STATIC-09 "Compute each writable word as input AND keep-mask OR force-bits, truncated to word width" is exactly the bitwise rule that an output bit is one if its force bit is one or both input and keep bits are one, processed over the low word-width bits; DEC-DYNAMIC-03 "truncating at the boot word width". With zero bits the truncated result is zero. S-51 "the kernel will silently mask certain bits ... and force them to contain certain values" is the SRS basis.'
+  - id: N-37
+    evidence: [DEC-DYNAMIC-03, DEC-STATIC-09, S-239, S-238]
+    supported: true
+    reason: 'Part 1 (x86_64 TLSBase in [2^47, 2^64 - 2^47) maps to zero): DEC-DYNAMIC-03 "For the x86_64 TLS field only, replace an input in the half-open interval from 2^47 through 2^64 minus 2^47 by zero", grounded in S-239 "on x86_64 non-canonical addresses are replaced by 0" and DEC-STATIC-09 "48-bit canonical virtual addresses". Part 2 (otherwise apply indexed keep and force masks over word width): DEC-DYNAMIC-03 "Use the boot keep and force masks at the context index, truncating at the boot word width ... Other fields use the profile masks", and S-238 "same architecture-specific sanitisation as seL4_TCB_WriteRegisters".'
+  - id: N-38
+    evidence: [DEC-DYNAMIC-04, S-171, S-170, S-172]
+    supported: true
+    reason: 'Part 1 (set bit zero if requested, otherwise clear if requested): DEC-DYNAMIC-04 "Represent fpuDisabled by bit zero, apply the clear mask before the set mask" and S-171 "when a flag is both cleared and set, it will be set". Part 2 (otherwise retain old bit): neither mask touches it, so the previous value stays. Part 3 (result contains only this bit): DEC-DYNAMIC-04 "discard higher bits", S-170 only fpuDisabled is supported and S-172 "Unknown flags are ignored".'
+  - id: N-39
+    evidence: [S-109, DEC-STATIC-08, DEC-DYNAMIC-01, S-118]
+    supported: true
+    reason: 'Part 1 (zero root data accepted): S-109 "If set to zero, this parameter has no effect". Part 2 (low field is guard size, remaining bits guard value): DEC-STATIC-08 "Decode guard size from the low field and guard value from higher bits" and DEC-DYNAMIC-01. Part 3 (size plus radix fits the word and value below 2^size): DEC-STATIC-08 "A guard must fit its size, and guard size plus root radix must fit one word". This defines the S-118 condition "cspace_root_data is invalid".'
+  - id: N-40
+    evidence: [S-112, S-177, DEC-DYNAMIC-01, DEC-STATIC-08, DEC-DYNAMIC-19]
+    supported: true
+    reason: 'Part 1 (address multiple of buffer size): S-112/S-177 "Must be aligned to seL4_IPCBufferSizeBits" and DEC-DYNAMIC-01 "Check byte alignment". Part 2 (page offset plus size at most page size): S-112 "The IPC buffer may not cross a page boundary" and DEC-DYNAMIC-01 "whole-buffer containment in a single page". Part 3 (sizes are two raised to the exponents): DEC-STATIC-08 "buffer/page exponents".'
+  - id: N-41
+    evidence: [DEC-DYNAMIC-11, DEC-STATIC-15]
+    supported: true
+    reason: 'DEC-DYNAMIC-11 "Test each applicable error condition using its available capability or target values. Any applicable named error may be returned" supports a set containing each named error exactly when its condition holds; DEC-STATIC-15 names "the four named errors".'
+  - id: N-42
+    evidence: [DEC-STATIC-05, DEC-DYNAMIC-02]
+    supported: true
+    reason: 'bucket reads the ready set at index 256 times domain plus priority from DEC-STATIC-05 "Keep per-core sets ... indexed by 256 times domain plus priority" and DEC-DYNAMIC-02 "Keep 256 buckets per configured domain". Yielding the empty set past the end is a helper default equivalent to having no ready thread at that index, consistent with DEC-DYNAMIC-02 "Represent an idle core by none".'
+  - id: N-43
+    evidence: [DEC-STATIC-05, DEC-DYNAMIC-16, DEC-DYNAMIC-14]
+    supported: true
+    reason: 'updateReady maintains the invariant of DEC-STATIC-05 "Keep per-core sets of runnable eligible TCB identities indexed by 256 times domain plus priority": an active (runnable and eligible) thread is placed only at its index and removed from all others, while an inactive thread is removed from all; DEC-DYNAMIC-16 "remove the thread from the old buckets, insert it in the new buckets if runnable and eligible" applies the same operation.'
+  - id: N-44
+    evidence: [DEC-DYNAMIC-02]
+    supported: true
+    reason: 'firstThread finds the smallest candidate number by checking consecutive numbers upward, implementing DEC-DYNAMIC-02 "Choose the smallest numeric TCB identity in the first nonempty bucket. Represent an idle core by none" (no thread for an empty set).'
+  - id: N-45
+    evidence: [DEC-DYNAMIC-02, S-31, DEC-STATIC-05]
+    supported: true
+    reason: 'DEC-DYNAMIC-02 "Inspect priority 255 down through zero within the active domain. Choose the smallest numeric TCB identity in the first nonempty bucket. Represent an idle core by none" matches the search order, tie choice and empty result; S-31 "the highest priority thread in a runnable state is chosen" is the SRS basis.'
+  - id: N-46
+    evidence: [DEC-STATIC-09, S-135, S-256]
+    supported: true
+    reason: 'registerIds yields the cells for one thread with indices zero through count minus one, matching DEC-STATIC-09 "one register cell per TCB and zero-based user-context field" and the "first count fields" of S-135 and S-256.'
+  - id: N-47
+    evidence: [DEC-STATIC-14, DEC-DYNAMIC-09]
+    supported: true
+    reason: 'takeWords returns at most the requested count of leading words, limited by available words, matching DEC-STATIC-14 "apply a supplied register prefix in fault order up to the available words and fields" and DEC-DYNAMIC-09 "write at most the minimum of declared length, supplied words and supported indices".'
+  - id: N-48
+    evidence: [DEC-DYNAMIC-18, DEC-STATIC-14, DEC-STATIC-13]
+    supported: true
+    reason: 'positionOf locates a register index within a boot fault order list, used for DEC-DYNAMIC-18 "A fault register reply updates the indices in its boot fault order" and DEC-STATIC-14 "apply a supplied register prefix in fault order", with lists from DEC-STATIC-13 "two ordered lists of register indices". Returning the list length when absent places such an index beyond any prefix, so it is never written, which is consistent with updating only listed indices.'
+  - id: N-49
+    evidence: [DEC-DYNAMIC-06, DEC-STATIC-07]
+    supported: true
+    reason: 'DEC-DYNAMIC-06 "At expiration scan increasing configured indices, wrapping to scheduleStart" and DEC-STATIC-07 "moves cyclically through configured entries on expiration" match searching upward for a configured entry below capacity and returning the cycle start on reaching capacity.'
+  - id: N-50
+    evidence: [DEC-DYNAMIC-12]
+    supported: true
+    reason: 'DEC-DYNAMIC-12 "Machine-word inputs and payload words range from zero to 2^wordBits minus one" matches requiring every value to be below two raised to the bit width; an empty list trivially satisfies it.'
+  - id: N-51
+    evidence: [DEC-STATIC-11, DEC-DYNAMIC-01]
+    supported: true
+    reason: 'finishDivision is the last step of binary long division (double the quotient for twice the divisor and add one if the remainder covers the divisor), so together with divide it computes the ordinary quotient needed for DEC-STATIC-11 "virtual page number" and DEC-DYNAMIC-01 page containment checks.'
+  - id: N-52
+    evidence: [DEC-STATIC-18, DEC-STATIC-09, S-135, S-256]
+    supported: true
+    reason: 'indexList yields consecutive increasing indices from a start, used for the leading prefix of fields: S-135/S-256 "the first count fields" and DEC-STATIC-18 "the supported register-count interval as one through the number of implemented fields" with zero-based fields from DEC-STATIC-09.'
+  - id: N-53
+    evidence: [DEC-DYNAMIC-09]
+    supported: true
+    reason: 'minNat returns the smaller of two naturals, as required by DEC-DYNAMIC-09 "write at most the minimum of declared length, supplied words and supported indices"; using the right operand on equality yields the same value.'
+  - id: N-54
+    evidence: [S-08, S-09, S-169, DEC-STATIC-01, DEC-STATIC-04, DEC-STATIC-17, DEC-DYNAMIC-05, DEC-DYNAMIC-13, DEC-DYNAMIC-11, DEC-STATIC-03]
+    supported: true
+    reason: 'Part 1 (untyped cap to untyped memory, caller IPC buffer, unused next thread number): DEC-DYNAMIC-13 "Retype uses a caller IPC buffer and an untyped capability to an untyped Resource" and DEC-DYNAMIC-05 "Allocate the kernel nextThread number if unused". Part 2 (installs a TCB cap in an existing null destination slot of the caller CSpace and creates the thread): S-08 "TCBs are created with the seL4_Untyped_Retype() method", DEC-STATIC-04 "Retype places a cap in an empty destination slot of the caller" and DEC-DYNAMIC-05 "at the requested null or unallocated address". Part 3 (inactive; caller core and domain; zero priority, MCP, flags, guard data, VSpace data, handler CPtr; no roots, buffer, notification, pending fault): S-09 "initially inactive", S-169 "A newly created TCB has all flags cleared", DEC-STATIC-17 "no roots, buffer, binding or pending fault, a null handler address, zero root data, zero priority and MCP, the creator''s domain, and its creation core ... Use the creator''s core as the creation core". Part 4 (advance thread number by one, track thread, initialize one register per keep mask from an empty bank): DEC-DYNAMIC-05 "increment it by one" and "One InitializeCell message per profile field creates the zero-valued cell", DEC-STATIC-01 "tracks its live identities". Part 5 (no resource target or rights): DEC-DYNAMIC-13 "Install the TCB cap with an empty rights set" and DEC-STATIC-03 "A TCB cap carries a thread identity".'
+  - id: N-55
+    evidence: [S-08, S-09, DEC-DYNAMIC-05, DEC-STATIC-17, DEC-DYNAMIC-13, DEC-STATIC-03, DEC-STATIC-01]
+    supported: true
+    reason: 'Part 1 (creates and records the destination slot when the address has no slot): DEC-DYNAMIC-05 "Install its TCB cap in the caller CSpace at the requested null or unallocated address" covers the unallocated address. Part 2 (first TCB cap and thread creation with the same initial state and registers): S-08, S-09, DEC-STATIC-17 "initially issue one TCB cap" and DEC-DYNAMIC-05 "One InitializeCell message per profile field". Part 3 (cap refers only to the new thread, no rights): DEC-STATIC-03 "A TCB cap carries a thread identity" and DEC-DYNAMIC-13 "empty rights set". Part 4 (records thread and advances number by one): DEC-DYNAMIC-05 "increment it by one" and DEC-STATIC-01 "tracks its live identities".'
+  - id: N-56
+    evidence: [DEC-DYNAMIC-05, DEC-DYNAMIC-10, DEC-STATIC-17, DEC-STATIC-09]
+    supported: true
+    reason: 'DEC-DYNAMIC-05 "One InitializeCell message per profile field creates the zero-valued cell and inserts its identity in the new thread", DEC-DYNAMIC-10 "InitializeCell for allocating one cell" and DEC-STATIC-17 "Allocate zero-valued register cells" support creating a zero cell and adding it to its owner; the condition that the cell belongs to that owner and is not yet in the bank follows from DEC-STATIC-09 "one register cell per TCB and zero-based user-context field".'
+  - id: N-57
+    evidence: [DEC-DYNAMIC-14, DEC-STATIC-20, DEC-STATIC-03]
+    supported: true
+    reason: 'Part 1 (remove slot from target cap set): DEC-DYNAMIC-14 "Remove its identity from the target TCB cap set". Part 2 (clear kind, references and rights to null): DEC-DYNAMIC-14 "Keep the slot and clear its kind, both target references and its rights" and DEC-STATIC-20 "Deletion clears the slot target and rights". Part 3 (when not the last cap, no other effect): DEC-DYNAMIC-14 suspends only "If that set held only this slot".'
+  - id: N-58
+    evidence: [DEC-DYNAMIC-14, DEC-STATIC-20, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'The effect is the same as N-57 and is supported by DEC-DYNAMIC-14 "clear its kind, both target references and its rights. Remove its identity from the target TCB cap set" and DEC-STATIC-20. The caller-equals-target alias is allowed by DEC-DYNAMIC-17 "Allow aliases when a capability and its referent have the required types".'
+  - id: N-59
+    evidence: [S-20, DEC-DYNAMIC-14, DEC-STATIC-20, DEC-STATIC-06]
+    supported: true
+    reason: 'Part 1 (clear slot to null with no targets or rights, remove from TCB): DEC-DYNAMIC-14 "clear its kind, both target references and its rights. Remove its identity from the target TCB cap set". Part 2 (suspend the thread): S-20 "Threads will be automatically suspended when the last capability to their TCB is deleted" and DEC-DYNAMIC-14 "If that set held only this slot, suspend the target". Part 3 (clear pending fault and refresh core): DEC-DYNAMIC-14 "discard any pending fault and dispatch its CPU".'
+  - id: N-60
+    evidence: [S-20, DEC-DYNAMIC-14, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-59, supported by S-20 "automatically suspended when the last capability to their TCB is deleted" and DEC-DYNAMIC-14 "suspend the target, discard any pending fault and dispatch its CPU"; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-61
+    evidence: [DEC-DYNAMIC-14, DEC-STATIC-20, DEC-STATIC-03]
+    supported: true
+    reason: 'DEC-DYNAMIC-14 "Keep the slot and clear its kind, both target references and its rights ... Clearing another cap has no thread-state effect" and DEC-STATIC-20 "Deletion clears the slot target and rights" support clearing any non-TCB cap to a null slot; clearing a null slot yields the same null slot (DEC-STATIC-03 "A null slot has no target").'
+  - id: N-62
+    evidence: [S-154, S-149]
+    supported: true
+    reason: 'S-154 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Resume, with S-149 identifying _service as the TCB cap.'
+  - id: N-63
+    evidence: [S-148, S-11, S-12, S-13, S-150, DEC-DYNAMIC-15, DEC-STATIC-05]
+    supported: true
+    reason: 'Part 1 (target becomes runnable): S-148 "Resume a thread", S-11 "separately calling the seL4_TCB_Resume() method" and S-12 "place the thread in a runnable state". Part 2 (clears pending fault): DEC-DYNAMIC-15 "Explicit Suspend and Resume clear the pending fault, apply their requested state even when already in that state". Part 3 (refresh eligibility and dispatch on its core): S-13 "added to the scheduler", DEC-DYNAMIC-15 "dispatch the thread core" and DEC-STATIC-05 eligibility buckets. Part 4 (returns success): S-150 "A return value of 0 indicates success".'
+  - id: N-64
+    evidence: [S-148, S-12, S-150, DEC-DYNAMIC-15, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-63, supported by S-148, S-12 "place the thread in a runnable state", DEC-DYNAMIC-15 "clear the pending fault ... and dispatch the thread core" and S-150; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-65
+    evidence: [S-247, S-242]
+    supported: true
+    reason: 'S-247 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Suspend.'
+  - id: N-66
+    evidence: [S-16, S-241, S-243, DEC-DYNAMIC-15, DEC-STATIC-06, DEC-STATIC-05]
+    supported: true
+    reason: 'Part 1 (suspend target): S-16 "The seL4_TCB_Suspend() method deactivates a thread", S-241 and DEC-STATIC-06 "suspended for explicit suspension". Part 2 (clear pending fault, redispatch core): DEC-DYNAMIC-15 "Explicit Suspend and Resume clear the pending fault ... and dispatch the thread core". Part 3 (removed from ready buckets): DEC-STATIC-05 buckets hold only runnable TCBs. Part 4 (success): S-243 "A return value of 0 indicates success".'
+  - id: N-67
+    evidence: [S-16, S-243, DEC-DYNAMIC-15, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-66 supported by S-16, DEC-DYNAMIC-15 and S-243; self-suspension (caller is target) is allowed by DEC-DYNAMIC-17 "Allow aliases when a capability and its referent have the required types".'
+  - id: N-68
+    evidence: [S-174, S-166, S-167]
+    supported: true
+    reason: 'S-174 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for SetFlags; S-166/S-167 give clear and set as "Type: seL4_Word", i.e. machine words.'
+  - id: N-69
+    evidence: [S-164, S-166, S-167, S-168, S-171, S-172, DEC-DYNAMIC-04, DEC-STATIC-15]
+    supported: true
+    reason: 'Part 1 (apply clear and set masks to the old low bit with set winning): S-164 "Set or clear seL4_TCBFlag feature flags", S-171 "when a flag is both cleared and set, it will be set" and DEC-DYNAMIC-04 "Represent fpuDisabled by bit zero, apply the clear mask before the set mask and discard higher bits" (with S-172 "Unknown flags are ignored"). Part 2 (store and return the mask in message register zero): S-168 "The resulting TCB flags value is returned in the first message register" and DEC-STATIC-15 "Return the resulting mask in the dedicated flags reply".'
+  - id: N-70
+    evidence: [S-164, S-168, S-171, DEC-DYNAMIC-04, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-69 supported by S-164, S-171, S-168 and DEC-DYNAMIC-04; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-71
+    evidence: [S-240, S-232]
+    supported: true
+    reason: 'S-240 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for SetTLSBase; S-232 "Type: seL4_Word | Name: tls_base".'
+  - id: N-72
+    evidence: [S-230, S-236, S-238, S-239, S-233, DEC-DYNAMIC-03, DEC-STATIC-09]
+    supported: true
+    reason: 'Part 1 (sanitize at the TLSBase index): S-238 "The value is subject to the same architecture-specific sanitisation as seL4_TCB_WriteRegisters", S-239 and DEC-DYNAMIC-03 "For the x86_64 TLS field only ... Other fields use the profile masks". Part 2 (write to the target TLSBase cell): S-230 "Set the TLS base of the target TCB" and DEC-STATIC-09 "distinct stack, PC and TLS positions" in the register cells. Part 3 (success): S-233 "A return value of 0 indicates success".'
+  - id: N-73
+    evidence: [S-230, S-238, S-233, DEC-DYNAMIC-03, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-72 supported by S-230, S-238, DEC-DYNAMIC-03 and S-233; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-74
+    evidence: [S-255]
+    supported: true
+    reason: 'S-255 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for UnbindNotification.'
+  - id: N-75
+    evidence: [S-254]
+    supported: true
+    reason: 'S-254 "Error Code: seL4_IllegalOperation | Possible Cause: _service is not bound to a notification", which is the same as the target having no bound notification.'
+  - id: N-76
+    evidence: [S-254, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-254 "_service is not bound to a notification" gives IllegalOperation regardless of caller; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-77
+    evidence: [S-248, S-250, DEC-STATIC-02]
+    supported: true
+    reason: 'Part 1 (clear the binding): S-248 "Unbinds any notification object from a TCB". Part 2 (clear the notification back reference): DEC-STATIC-02 "Use boundThread on notifications", which must also be cleared when the binding is removed. Part 3 (success): S-250 "A return value of 0 indicates success".'
+  - id: N-78
+    evidence: [S-248, S-250, DEC-STATIC-02, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-77 supported by S-248, DEC-STATIC-02 and S-250; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-79
+    evidence: [S-104]
+    supported: true
+    reason: 'S-104 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for BindNotification.'
+  - id: N-80
+    evidence: [S-103, DEC-DYNAMIC-11, DEC-STATIC-04]
+    supported: true
+    reason: 'S-103 "The notification is a CPtr to a capability of the wrong type" gives IllegalOperation, and DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" maps an absent notification address to the same IllegalOperation; DEC-STATIC-04 "Interpret additional CPtrs in the caller CSpace" fixes the caller CSpace.'
+  - id: N-81
+    evidence: [S-103]
+    supported: true
+    reason: 'S-103 "The notification is a CPtr to a capability of the wrong type ... Or, notification does not have Read rights to the Notification" gives seL4_IllegalOperation for a non-notification kind or missing read rights.'
+  - id: N-82
+    evidence: [S-103, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-103 "The notification is a CPtr to a capability of the wrong type ... Or, notification does not have Read rights" gives IllegalOperation; when the service slot is the notification slot it holds a TCB cap, a wrong type for the notification argument, and DEC-DYNAMIC-17 "Allow aliases when a capability and its referent have the required types" permits evaluating this alias.'
+  - id: N-83
+    evidence: [S-103]
+    supported: true
+    reason: 'S-103 "Or, _service or notification is already bound" gives seL4_IllegalOperation when the target TCB already has a bound notification.'
+  - id: N-84
+    evidence: [S-103, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-103 "_service ... is already bound" gives IllegalOperation independent of caller identity; DEC-DYNAMIC-17 "Allow aliases" covers the caller-equals-target case.'
+  - id: N-85
+    evidence: [S-103, DEC-STATIC-02]
+    supported: true
+    reason: 'S-103 "Or, _service or notification is already bound. Or, notification does not have Read rights to the Notification" gives IllegalOperation for a notification already bound (DEC-STATIC-02 "boundThread on notifications") or lacking read rights.'
+  - id: N-86
+    evidence: [S-103, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same conditions as N-85 from S-103 "notification is already bound. Or, notification does not have Read rights"; the service-slot-equals-notification-slot alias is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-87
+    evidence: [S-96, S-99, S-103, DEC-STATIC-02]
+    supported: true
+    reason: 'Part 1 (binds through TCB cap and readable notification cap when both unbound): S-96 "Binds a notification object to a TCB" with the S-103 conditions (right type, read rights, neither already bound) excluded. Part 2 (link in both directions): DEC-STATIC-02 "Use boundThread on notifications" together with the TCB binding (DEC-STATIC-17 "binding"). Part 3 (success): S-99 "A return value of 0 indicates success".'
+  - id: N-88
+    evidence: [S-96, S-99, S-103, DEC-STATIC-02, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-87 supported by S-96, S-103, DEC-STATIC-02 and S-99; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-89
+    evidence: [S-163]
+    supported: true
+    reason: 'S-163 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Set CPU Affinity.'
+  - id: N-90
+    evidence: [S-162, DEC-STATIC-05]
+    supported: true
+    reason: 'S-162 "Error Code: seL4_IllegalOperation | Possible Cause: affinity is not a valid CPU number" and DEC-STATIC-05 "Give each platform CPU its own affinity number", so a number not identifying a configured core is invalid.'
+  - id: N-91
+    evidence: [DEC-DYNAMIC-16, S-158]
+    supported: true
+    reason: 'DEC-DYNAMIC-16 "A request for the current valid affinity succeeds without changing its core" and S-158 "A return value of 0 indicates success".'
+  - id: N-92
+    evidence: [DEC-DYNAMIC-16, S-158, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same as N-91 from DEC-DYNAMIC-16 "succeeds without changing its core" and S-158; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-93
+    evidence: [S-155, S-157, S-158, S-14, DEC-DYNAMIC-16, DEC-STATIC-05]
+    supported: true
+    reason: 'Part 1 (move to the requested different core): S-155 "Change a thread’s current CPU in multicore machine" and S-157 "The thread’s new CPU to run". Part 2 (remove from old buckets, refresh eligibility on new core): DEC-DYNAMIC-16 "remove the thread from the old buckets, insert it in the new buckets if runnable and eligible". Part 3 (redispatch both for the active domain): DEC-DYNAMIC-16 "choose both running threads in the migration rule" with DEC-STATIC-05 "for the active domain". Part 4 (success): S-158.'
+  - id: N-94
+    evidence: [S-155, S-158, DEC-DYNAMIC-16, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-93 supported by S-155, DEC-DYNAMIC-16 and S-158; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-95
+    evidence: [S-119]
+    supported: true
+    reason: 'S-119 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Configure.'
+  - id: N-96
+    evidence: [S-118, DEC-DYNAMIC-11, DEC-DYNAMIC-19]
+    supported: true
+    reason: 'S-118 "The bufferFrame, cspace_root, or vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation, and DEC-DYNAMIC-19 "Resolve each root and frame CPtr in the caller CSpace. An absent address ... fails its applicable check" together with DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" map an absent slot to IllegalOperation.'
+  - id: N-97
+    evidence: [S-118, S-108]
+    supported: true
+    reason: 'S-118 "The bufferFrame, cspace_root, or vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation; S-108 types cspace_root as seL4_CNode, so a non-CNode cap is the wrong type.'
+  - id: N-98
+    evidence: [S-118, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-118 "cspace_root ... is a CPtr to a capability of the wrong type" gives IllegalOperation; when the service slot is the CSpace root slot it holds a TCB cap rather than a CNode cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this alias.'
+  - id: N-99
+    evidence: [S-118, DEC-STATIC-08, DEC-DYNAMIC-01, DEC-DYNAMIC-19]
+    supported: true
+    reason: 'S-118 "Or, cspace_root_data is invalid" gives IllegalOperation; DEC-STATIC-08 "A guard must fit its size, and guard size plus root radix must fit one word", DEC-DYNAMIC-01 and DEC-DYNAMIC-19 "invalid CNode guard ... fails its applicable check" define the guard size, radix and value check for the selected CNode.'
+  - id: N-100
+    evidence: [S-118, DEC-STATIC-08, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same condition as N-99 from S-118 "cspace_root_data is invalid" and DEC-STATIC-08; the service-slot-equals-CSpace-root-slot alias is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-101
+    evidence: [S-118, S-110]
+    supported: true
+    reason: 'S-118 "vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation; S-110 identifies vspace_root as the new VSpace root, so a non-VSpace cap is the wrong type.'
+  - id: N-102
+    evidence: [S-118, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-118 "vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation; the aliased service slot holds a TCB cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this case.'
+  - id: N-103
+    evidence: [S-118, DEC-STATIC-02]
+    supported: true
+    reason: 'S-118 "Or, vspace_root is not assigned to an ASID pool" gives IllegalOperation; DEC-STATIC-02 "assignedASID on VSpaces" records the assignment.'
+  - id: N-104
+    evidence: [S-118, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same condition as N-103 from S-118 "vspace_root is not assigned to an ASID pool"; the alias case is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-105
+    evidence: [S-118, S-113]
+    supported: true
+    reason: 'S-118 "The bufferFrame ... is a CPtr to a capability of the wrong type" gives IllegalOperation; S-113 bufferFrame is a "Capability to a page", so a non-frame cap is the wrong type.'
+  - id: N-106
+    evidence: [S-118, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-118 "bufferFrame ... is a CPtr to a capability of the wrong type" gives IllegalOperation; the aliased service slot holds a TCB cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this case.'
+  - id: N-107
+    evidence: [S-118, DEC-STATIC-02]
+    supported: true
+    reason: 'S-118 "Or, bufferFrame is retyped from a device untyped" gives IllegalOperation; DEC-STATIC-02 "deviceFrame on frames" records it.'
+  - id: N-108
+    evidence: [S-118, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-118 "bufferFrame is retyped from a device untyped" gives IllegalOperation; the alias is permitted by DEC-DYNAMIC-17 "Allow aliases". Under the alias the slot holds a TCB cap, so the condition is only reachable through the alias rule, but the stated outcome agrees with S-118.'
+  - id: N-109
+    evidence: [S-118, S-112, DEC-DYNAMIC-19, DEC-DYNAMIC-01]
+    supported: true
+    reason: 'S-118 "Or, buffer is not aligned" gives IllegalOperation, S-112 "Must be aligned to seL4_IPCBufferSizeBits. The IPC buffer may not cross a page boundary", and DEC-DYNAMIC-19 "Treat a page-crossing buffer as invalid alignment. Configure maps this failure to IllegalOperation"; DEC-DYNAMIC-01 defines the checks.'
+  - id: N-110
+    evidence: [S-105, S-107, S-108, S-110, S-112, S-113, S-109, S-111, S-114, S-118, DEC-DYNAMIC-19, DEC-STATIC-08]
+    supported: true
+    reason: 'Part 1 (installs CSpace and VSpace roots, fault endpoint CPtr, buffer frame and address together): S-105 "Set the parameters of a TCB" with S-107, S-108, S-110, S-112, S-113, and DEC-DYNAMIC-19 "Apply all validated fields together". Part 2 (conditions valid guard, ASID-assigned VSpace, non-device frame, aligned single-page buffer): absence of the S-118 causes. Part 3 (zero CSpace data preserves guard, nonzero replaces): S-109 "If set to zero, this parameter has no effect" and DEC-DYNAMIC-19 "Retain the old effective guard on zero data". Part 4 (RISC-V uses supplied VSpace data, others retain): S-111 "Has no effect on x86 or ARM processors", DEC-STATIC-08 "For RISC-V store VSpace root data and for x86 and ARM ignore it" and DEC-DYNAMIC-19 "retain effective VSpace root data on x86 or ARM. Store supplied VSpace data on RISC-V". Part 5 (success): S-114.'
+  - id: N-111
+    evidence: [S-105, S-109, S-111, S-114, S-118, DEC-DYNAMIC-19, DEC-STATIC-08, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-110 supported by S-105, S-109, S-111, S-114, DEC-DYNAMIC-19 "Apply all validated fields together" and DEC-STATIC-08; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-112
+    evidence: [S-229]
+    supported: true
+    reason: 'S-229 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for SetSpace.'
+  - id: N-113
+    evidence: [S-228, DEC-DYNAMIC-19, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'S-228 "The cspace_root or vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation, and DEC-DYNAMIC-19 "An absent address ... fails its applicable check" with DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" map an absent root slot to the same error.'
+  - id: N-114
+    evidence: [S-228, S-220]
+    supported: true
+    reason: 'S-228 "The cspace_root ... is a CPtr to a capability of the wrong type" gives IllegalOperation; S-220 types cspace_root as seL4_CNode.'
+  - id: N-115
+    evidence: [S-228, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-228 "cspace_root ... wrong type" gives IllegalOperation; the aliased service slot holds a TCB cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this case.'
+  - id: N-116
+    evidence: [S-228, DEC-STATIC-08, DEC-DYNAMIC-19]
+    supported: true
+    reason: 'S-228 "Or, cspace_root_data is invalid" gives IllegalOperation, with DEC-STATIC-08 "A guard must fit its size, and guard size plus root radix must fit one word" and DEC-DYNAMIC-19 "invalid CNode guard" defining the check.'
+  - id: N-117
+    evidence: [S-228, DEC-STATIC-08, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same condition as N-116 from S-228 "cspace_root_data is invalid" and DEC-STATIC-08; the alias case is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-118
+    evidence: [S-228, S-222]
+    supported: true
+    reason: 'S-228 "vspace_root is a CPtr to a capability of the wrong type" gives IllegalOperation; S-222 identifies the new VSpace root.'
+  - id: N-119
+    evidence: [S-228, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-228 "vspace_root ... wrong type" gives IllegalOperation; the aliased service slot holds a TCB cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this case.'
+  - id: N-120
+    evidence: [S-228, DEC-STATIC-02]
+    supported: true
+    reason: 'S-228 "Or, vspace_root is not assigned to an ASID pool" gives IllegalOperation; DEC-STATIC-02 "assignedASID on VSpaces".'
+  - id: N-121
+    evidence: [S-228, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same condition as N-120 from S-228 "vspace_root is not assigned to an ASID pool"; the alias case is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-122
+    evidence: [S-217, S-219, S-220, S-221, S-222, S-223, S-224, S-228, DEC-DYNAMIC-19, DEC-STATIC-08]
+    supported: true
+    reason: 'Part 1 (installs CNode and VSpace roots and fault endpoint CPtr): S-217 "Set the fault endpoint, CSpace and VSpace of a thread" with S-219, S-220, S-222. Part 2 (conditions valid guard and ASID assignment): absence of the S-228 causes. Part 3 (zero data preserves guard, nonzero replaces): S-221 "If set to zero, this parameter has no effect" and DEC-DYNAMIC-19 "Retain the old effective guard on zero data". Part 4 (RISC-V stores VSpace data, others retain): S-223 "Has no effect on x86 or ARM processors" and DEC-STATIC-08 "For RISC-V store VSpace root data and for x86 and ARM ignore it". Part 5 (success): S-224.'
+  - id: N-123
+    evidence: [S-217, S-221, S-223, S-224, DEC-DYNAMIC-19, DEC-STATIC-08, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-122 supported by S-217, S-221, S-223, S-224, DEC-DYNAMIC-19 and DEC-STATIC-08; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-124
+    evidence: [S-185]
+    supported: true
+    reason: 'S-185 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for SetIPCBuffer.'
+  - id: N-125
+    evidence: [S-184, DEC-DYNAMIC-11, DEC-DYNAMIC-19]
+    supported: true
+    reason: 'S-184 "The bufferFrame is a CPtr to a capability of the wrong type" gives IllegalOperation; DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" and DEC-DYNAMIC-19 "An absent address ... fails its applicable check" map an absent frame slot to IllegalOperation.'
+  - id: N-126
+    evidence: [S-184, S-178]
+    supported: true
+    reason: 'S-184 "The bufferFrame is a CPtr to a capability of the wrong type" gives IllegalOperation; S-178 bufferFrame is a "Capability to a page".'
+  - id: N-127
+    evidence: [S-184, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-184 "bufferFrame is a CPtr to a capability of the wrong type" gives IllegalOperation; the aliased service slot holds a TCB cap, and DEC-DYNAMIC-17 "Allow aliases" permits evaluating this case.'
+  - id: N-128
+    evidence: [S-184, DEC-STATIC-02]
+    supported: true
+    reason: 'S-184 "Or, bufferFrame is retyped from a device untyped" gives IllegalOperation; DEC-STATIC-02 "deviceFrame on frames".'
+  - id: N-129
+    evidence: [S-184, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same condition as N-128 from S-184 "bufferFrame is retyped from a device untyped"; the alias case is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-130
+    evidence: [S-183, S-177, DEC-DYNAMIC-19, DEC-DYNAMIC-01]
+    supported: true
+    reason: 'S-183 "Error Code: seL4_AlignmentError | Possible Cause: The buffer is not aligned", S-177 "The IPC buffer may not cross a page boundary" and DEC-DYNAMIC-19 "Treat a page-crossing buffer as invalid alignment ... SetIPCBuffer to AlignmentError"; DEC-DYNAMIC-01 defines the checks.'
+  - id: N-131
+    evidence: [S-175, S-177, S-178, S-179, S-183, S-184, DEC-STATIC-10]
+    supported: true
+    reason: 'Part 1 (installs frame and virtual byte address): S-175 "Set a thread’s IPC buffer", S-177, S-178, and DEC-STATIC-10 "Store the configured virtual address and frame on the target TCB". Part 2 (conditions non-device frame, aligned within one page): absence of S-183 and S-184 causes and S-177. Part 3 (success): S-179.'
+  - id: N-132
+    evidence: [S-175, S-179, DEC-STATIC-10, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-131 supported by S-175, DEC-STATIC-10 and S-179; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-133
+    evidence: [S-194]
+    supported: true
+    reason: 'S-194 "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type" covers a non-TCB service.'
+  - id: N-134
+    evidence: [S-194, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'S-194 "The _service or authority is a CPtr to a capability of the wrong type" gives InvalidCapability, and DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" maps an absent authority slot to InvalidCapability.'
+  - id: N-135
+    evidence: [S-194, S-188]
+    supported: true
+    reason: 'S-194 "The _service or authority is a CPtr to a capability of the wrong type" with S-188 typing authority as seL4_TCB.'
+  - id: N-136
+    evidence: [S-194, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-194 gives InvalidCapability when service or authority is the wrong type; the shared-slot alias is permitted by DEC-DYNAMIC-17 "Allow aliases when a capability and its referent have the required types".'
+  - id: N-137
+    evidence: [S-195, S-28, S-188]
+    supported: true
+    reason: 'S-195 "Error Code: seL4_RangeError | Possible Cause: The mcp is greater than the maximum controlled priority of authority", consistent with S-28 and S-188.'
+  - id: N-138
+    evidence: [S-195, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-195 gives RangeError for mcp greater than the authority MCP; DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" covers the caller being the authority thread.'
+  - id: N-139
+    evidence: [S-195, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-195 gives RangeError; the shared service and authority slot is permitted by DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority".'
+  - id: N-140
+    evidence: [S-195, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-195 gives RangeError; DEC-DYNAMIC-17 "Allow aliases" and "Treat a caller modifying its own priority or MCP like any other caller" cover the combined alias.'
+  - id: N-141
+    evidence: [S-186, S-28, S-189, S-190, S-195, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Part 1 (sets target MCP): S-186 "Change a thread’s maximum controlled priority" and S-189. Part 2 (only if at or below authority MCP): S-28 "Threads can only set priorities and MCPs to be less than or equal to the provided thread’s MCP" and DEC-DYNAMIC-17 "Use the authority MCP before the update". Part 3 (success): S-190.'
+  - id: N-142
+    evidence: [S-186, S-28, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141 from S-186, S-28 and S-190; DEC-DYNAMIC-17 "Use the authority MCP before the update, including when the target supplies its own authority" covers the authority-equals-target case.'
+  - id: N-143
+    evidence: [S-186, S-28, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141 from S-186, S-28 and S-190; the caller-equals-authority case is covered by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-144
+    evidence: [S-186, S-28, S-27, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141; S-27 "When a thread modifies another thread’s priority (including itself)" and DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" cover the caller-equals-target case.'
+  - id: N-145
+    evidence: [S-186, S-28, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141; DEC-DYNAMIC-17 "including when the target supplies its own authority" and "Allow aliases" cover the authority-equals-target and caller-equals-authority combination.'
+  - id: N-146
+    evidence: [S-186, S-28, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141; the shared slot with authority equal to target is covered by DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority".'
+  - id: N-147
+    evidence: [S-186, S-28, S-27, S-190, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effect as N-141; the full alias (shared slot, authority equals target, caller equals authority) is covered by S-27 "(including itself)" and DEC-DYNAMIC-17 "Allow aliases ... Use the authority MCP before the update, including when the target supplies its own authority".'
+  - id: N-148
+    evidence: [S-204]
+    supported: true
+    reason: 'S-204 "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type" covers a non-TCB service.'
+  - id: N-149
+    evidence: [S-204, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'S-204 gives InvalidCapability for a wrong-type service or authority; DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" maps an absent authority slot to InvalidCapability.'
+  - id: N-150
+    evidence: [S-204, S-198]
+    supported: true
+    reason: 'S-204 "The _service or authority is a CPtr to a capability of the wrong type" with S-198 typing authority as seL4_TCB.'
+  - id: N-151
+    evidence: [S-204, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-204 gives InvalidCapability; the shared-slot alias is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-152
+    evidence: [S-205, S-28]
+    supported: true
+    reason: 'S-205 "Error Code: seL4_RangeError | Possible Cause: The priority is greater than the maximum controlled priority of authority", consistent with S-28.'
+  - id: N-153
+    evidence: [S-205, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-205 gives RangeError; DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" covers the caller being the authority thread.'
+  - id: N-154
+    evidence: [S-205, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-205 gives RangeError; the shared service and authority slot is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-155
+    evidence: [S-205, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-205 gives RangeError; the combined alias is permitted by DEC-DYNAMIC-17 "Allow aliases" and "Treat a caller modifying its own priority or MCP like any other caller".'
+  - id: N-156
+    evidence: [S-196, S-28, S-199, S-200, S-205, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Part 1 (sets target priority if at or below authority MCP): S-196 "Change a thread’s priority", S-28 "less than or equal to the provided thread’s MCP" and S-205. Part 2 (success): S-200. Part 3 (core updates ready membership for the new priority and dispatches for the active domain): DEC-STATIC-05 "Keep per-core sets of runnable eligible TCB identities indexed by 256 times domain plus priority" and "choose any member tied at the highest priority for the active domain", so a priority change moves the bucket and reselects; S-31 is the SRS basis.'
+  - id: N-157
+    evidence: [S-196, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156 from S-196, S-28, S-200 and DEC-STATIC-05; DEC-DYNAMIC-17 "including when the target supplies its own authority" covers authority equal to target.'
+  - id: N-158
+    evidence: [S-196, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156; the caller-equals-authority case is covered by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-159
+    evidence: [S-196, S-27, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156; S-27 "(including itself)" and DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" cover the caller-equals-target case.'
+  - id: N-160
+    evidence: [S-196, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156; DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority" covers authority equals target with caller equals authority.'
+  - id: N-161
+    evidence: [S-196, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156; the shared slot with authority equal to target is covered by DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority".'
+  - id: N-162
+    evidence: [S-196, S-27, S-28, S-200, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-156; the full alias is covered by S-27 "(including itself)" and DEC-DYNAMIC-17 "Allow aliases ... Use the authority MCP before the update, including when the target supplies its own authority".'
+  - id: N-163
+    evidence: [S-215]
+    supported: true
+    reason: 'S-215 "Error Code: seL4_InvalidCapability | Possible Cause: The _service or authority is a CPtr to a capability of the wrong type" covers a non-TCB service.'
+  - id: N-164
+    evidence: [S-215, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'S-215 gives InvalidCapability for a wrong-type service or authority; DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" maps an absent authority slot to InvalidCapability.'
+  - id: N-165
+    evidence: [S-215, S-208]
+    supported: true
+    reason: 'S-215 "The _service or authority is a CPtr to a capability of the wrong type" with S-208 typing authority as seL4_TCB.'
+  - id: N-166
+    evidence: [S-215, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-215 gives InvalidCapability; the shared-slot alias is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-167
+    evidence: [S-216, S-28]
+    supported: true
+    reason: 'S-216 "Error Code: seL4_RangeError | Possible Cause: The mcp is greater than the maximum controlled priority of authority. Or, priority is greater than the maximum controlled priority of authority" covers either value exceeding the authority MCP.'
+  - id: N-168
+    evidence: [S-216, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-216 gives RangeError; DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" covers the caller being the authority thread.'
+  - id: N-169
+    evidence: [S-216, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-216 gives RangeError; the shared service and authority slot is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-170
+    evidence: [S-216, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-216 gives RangeError; the combined alias is permitted by DEC-DYNAMIC-17 "Allow aliases" and "Treat a caller modifying its own priority or MCP like any other caller".'
+  - id: N-171
+    evidence: [S-206, S-28, S-209, S-210, S-211, S-216, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Part 1 (sets MCP and priority if both at or below authority MCP): S-206 "Change a thread’s priority and maximum controlled priority", S-28 "less than or equal to the provided thread’s MCP" and S-216. Part 2 (success): S-211. Part 3 (core updates ready membership and dispatches for the active domain): DEC-STATIC-05 buckets "indexed by 256 times domain plus priority" and selection "for the active domain". DEC-DYNAMIC-17 "Use the authority MCP before the update" fixes the comparison value.'
+  - id: N-172
+    evidence: [S-206, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171 from S-206, S-28, S-211 and DEC-STATIC-05; DEC-DYNAMIC-17 "Use the authority MCP before the update, including when the target supplies its own authority" covers authority equal to target.'
+  - id: N-173
+    evidence: [S-206, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171; the caller-equals-authority case is covered by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-174
+    evidence: [S-206, S-27, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171; S-27 "(including itself)" and DEC-DYNAMIC-17 "Treat a caller modifying its own priority or MCP like any other caller" cover the caller-equals-target case.'
+  - id: N-175
+    evidence: [S-206, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171; DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority" covers authority equals target with caller equals authority.'
+  - id: N-176
+    evidence: [S-206, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171; the shared slot with authority equal to target is covered by DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority".'
+  - id: N-177
+    evidence: [S-206, S-27, S-28, S-211, DEC-STATIC-05, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-171; the full alias is covered by S-27 "(including itself)" and DEC-DYNAMIC-17 "Allow aliases ... including when the target supplies its own authority".'
+  - id: N-178
+    evidence: [S-92, S-93, S-89, DEC-DYNAMIC-20, DEC-DYNAMIC-10, DEC-STATIC-05, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'Part 1 (through a domain-control cap, assigns the TCB selected by the thread cap to the requested domain): S-92 "The seL4_DomainSet_Set() method changes the domain of a thread" and S-93 "The caller must possess a Domain cap and the thread’s TCB cap". Part 2 (domain below the configured count): S-89 KernelNumDomains and DEC-DYNAMIC-20 "Disable an unsupported domain". Part 3 (refresh ready membership and dispatch its core): DEC-DYNAMIC-10 "RefreshDispatch for reselecting a CPU on domain changes" and DEC-STATIC-05 buckets indexed by "256 times domain plus priority". DEC-DYNAMIC-11 lists SetDomain among IPC-buffer requests and DEC-DYNAMIC-20 "Consume successful events without an additional invocation reply" explains the absence of a result.'
+  - id: N-179
+    evidence: [S-92, S-93, DEC-DYNAMIC-20, DEC-DYNAMIC-10, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-178 from S-92, S-93, DEC-DYNAMIC-20 and DEC-DYNAMIC-10; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-180
+    evidence: [S-95, S-90, DEC-STATIC-07, DEC-DYNAMIC-06, DEC-DYNAMIC-20]
+    supported: true
+    reason: 'Part 1 (replace domain and duration of an existing entry through a domain-control cap): S-95 "The domain schedule is configured with seL4_DomainSet_ScheduleConfigure()" and DEC-STATIC-07 "ScheduleConfigure replaces the indexed entry". Part 2 (index within capacity, domain below count, positive duration): DEC-DYNAMIC-06 "Configure accepts positive durations at indices below capacity and domains below the boot count" and DEC-DYNAMIC-20 "Disable ... inappropriate cap". Part 3 (preserve remaining ticks and refresh all cores if active): DEC-DYNAMIC-06 "Replacing the current entry preserves its remaining ticks and refreshes the cores" and DEC-STATIC-07 "An edit leaves the remaining time of the already-started slice unchanged".'
+  - id: N-181
+    evidence: [S-95, DEC-DYNAMIC-06, DEC-STATIC-07]
+    supported: true
+    reason: 'Part 1 (creates an absent entry within capacity with valid domain and positive duration): DEC-DYNAMIC-06 "Configure accepts positive durations at indices below capacity and domains below the boot count. It can install an unused entry", with S-95. Part 2 (preserve remaining ticks and refresh all cores if that index is active): DEC-DYNAMIC-06 "Replacing the current entry preserves its remaining ticks and refreshes the cores" and DEC-STATIC-07 "An edit leaves the remaining time of the already-started slice unchanged".'
+  - id: N-182
+    evidence: [S-95, DEC-STATIC-07, DEC-DYNAMIC-06, DEC-DYNAMIC-20]
+    supported: true
+    reason: 'Part 1 (select existing positive-duration entry within capacity through a domain-control cap): S-95 "seL4_DomainSet_ScheduleSetStart()" and DEC-DYNAMIC-20 "Disable ... missing start entry, zero schedule duration, out-of-capacity index, inappropriate cap". Part 2 (sets cycle start and active index, loads full duration): DEC-STATIC-07 "ScheduleSetStart selects the entry and reloads its duration", DEC-DYNAMIC-06 "SetStart activates its entry immediately" and "wrapping to scheduleStart". Part 3 (refresh dispatch on every core): DEC-DYNAMIC-06 "RefreshDispatch always reads the active entry on receipt, including after a later schedule change".'
+  - id: N-183
+    evidence: [DEC-STATIC-07, S-88]
+    supported: true
+    reason: 'DEC-STATIC-07 "A tick consumes one unit" with S-88 "time-triggered schedule" supports decrementing the countdown by one when more than one tick remains.'
+  - id: N-184
+    evidence: [DEC-STATIC-07, DEC-DYNAMIC-06, S-88]
+    supported: true
+    reason: 'Part 1 (on expiration activate the next configured entry, wrapping to cycle start): DEC-STATIC-07 "moves cyclically through configured entries on expiration" and DEC-DYNAMIC-06 "At expiration scan increasing configured indices, wrapping to scheduleStart". Part 2 (load its positive duration): DEC-STATIC-07 "positive integer tick duration per entry". Part 3 (refresh dispatch on all cores): S-88 "The kernel switches between domains" and DEC-DYNAMIC-06 "RefreshDispatch always reads the active entry on receipt".'
+  - id: N-185
+    evidence: [DEC-DYNAMIC-02, DEC-DYNAMIC-06, DEC-DYNAMIC-10]
+    supported: true
+    reason: 'DEC-DYNAMIC-10 "RefreshDispatch for reselecting a CPU on domain changes", DEC-DYNAMIC-06 "RefreshDispatch always reads the active entry on receipt" and DEC-DYNAMIC-02 "Inspect priority 255 down through zero within the active domain" support recomputing the running thread from current buckets for the active entry domain from priority 255.'
+  - id: N-186
+    evidence: [S-146]
+    supported: true
+    reason: 'S-146 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Read Registers.'
+  - id: N-187
+    evidence: [S-145, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-145 "Error Code: seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB" and DEC-DYNAMIC-17 "Preserve the explicit self-read and self-write IllegalOperation cases".'
+  - id: N-188
+    evidence: [S-147, DEC-DYNAMIC-12, DEC-STATIC-18]
+    supported: true
+    reason: 'S-147 "Error Code: seL4_RangeError | Possible Cause: The count requested too few or too many registers", made concrete by DEC-DYNAMIC-12 "Read counts outside one through profile length return RangeError" and DEC-STATIC-18 "one through the number of implemented fields".'
+  - id: N-189
+    evidence: [S-135, S-137, S-139, S-141, S-52, S-18, DEC-STATIC-10, DEC-DYNAMIC-07, DEC-DYNAMIC-12, DEC-DYNAMIC-18]
+    supported: true
+    reason: 'Part 1 (another thread, count one through context length, full bank): S-145 exclusion, DEC-DYNAMIC-12 "Read counts outside one through profile length return RangeError" and DEC-DYNAMIC-18 "An invocation accepts a complete register bank". Part 2 (suspend source if requested, refresh readiness and dispatch): S-137 "The invocation should also suspend the source thread" and DEC-DYNAMIC-18 "sends its per-cell notices in the same transition as its thread scheduling change". Part 3 (collect leading fields in index order and return through the caller IPC buffer): S-135 "Read a thread’s registers into the first count fields", S-52, DEC-DYNAMIC-07 "CollectRegister walks the supplied field order ... emits one complete ordered reply" and DEC-STATIC-10 "successful read reply list as ordered words transported through the caller''s configured IPC buffer". S-141 gives success.'
+  - id: N-190
+    evidence: [S-145, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-145 "seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB" and DEC-DYNAMIC-17 "Preserve the explicit self-read ... IllegalOperation cases" mean a self-read always fails, so a successful self-read cannot occur; the statement is a direct consequence of these entries.'
+  - id: N-191
+    evidence: [S-267]
+    supported: true
+    reason: 'S-267 "Error Code: seL4_InvalidCapability | Possible Cause: The _service is a CPtr to a capability of the wrong type" for Write Registers.'
+  - id: N-192
+    evidence: [S-266, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-266 "Error Code: seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB" and DEC-DYNAMIC-17 "Preserve the explicit ... self-write IllegalOperation cases".'
+  - id: N-193
+    evidence: [S-256, S-258, S-260, S-261, S-262, S-51, S-52, S-11, DEC-DYNAMIC-12, DEC-STATIC-18, DEC-STATIC-09, DEC-STATIC-10, DEC-DYNAMIC-18]
+    supported: true
+    reason: 'Part 1 (full bank, positive count bounded by context length and supplied words): DEC-DYNAMIC-12 "For writes, require an implemented positive prefix, enough supplied words and a fully allocated bank" and DEC-STATIC-18 "A successful prefix write requires at least count input words". Part 2 (apply ordered input words from caller IPC buffer to leading fields with sanitization): S-256 "Set a thread’s registers to the first count fields", S-52 "transferred via the IPC buffer", DEC-STATIC-10 "request register list ... ordered words transported through the caller''s configured IPC buffer", S-51 and DEC-STATIC-09 "input AND keep-mask OR force-bits". Part 3 (resume if requested, refresh eligibility and dispatch): S-258 "The invocation should also resume the destination thread", S-11/S-12 and DEC-DYNAMIC-18 "in the same transition as its thread scheduling change". S-262 gives success.'
+  - id: N-194
+    evidence: [S-266, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-266 "seL4_IllegalOperation | Possible Cause: _service is the current thread’s TCB" and DEC-DYNAMIC-17 "Preserve the explicit ... self-write IllegalOperation cases" mean a self-write always fails, so a successful self-write cannot occur.'
+  - id: N-195
+    evidence: [DEC-DYNAMIC-07, DEC-STATIC-09, S-51]
+    supported: true
+    reason: 'DEC-DYNAMIC-07 "StoreRegister updates one selected cell using the profile masks" and DEC-STATIC-09 "Compute each writable word as input AND keep-mask OR force-bits, truncated to word width", grounded in S-51 masking, support storing a sanitized word into a cell of its owner bank.'
+  - id: N-196
+    evidence: [S-134, DEC-DYNAMIC-11]
+    supported: true
+    reason: 'S-134 "Error Code: seL4_InvalidCapability | Possible Cause: The _service or source is a CPtr to a capability of the wrong type" and DEC-DYNAMIC-11 "Missing additional CPtrs have the same error as the wrong required capability type" for an absent source address.'
+  - id: N-197
+    evidence: [S-134, S-122]
+    supported: true
+    reason: 'S-134 "The _service or source is a CPtr to a capability of the wrong type" with S-122 typing source as seL4_TCB.'
+  - id: N-198
+    evidence: [S-134, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'S-134 gives InvalidCapability; the shared service and source slot is permitted by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-199
+    evidence: [S-134]
+    supported: true
+    reason: 'S-134 "The _service ... is a CPtr to a capability of the wrong type" gives seL4_InvalidCapability.'
+  - id: N-200
+    evidence: [S-120, S-123, S-124, S-128, DEC-DYNAMIC-07, DEC-DYNAMIC-17, DEC-DYNAMIC-18]
+    supported: true
+    reason: 'Part 1 (two TCB caps to the same thread succeed with a full bank): S-120 "Copy the registers from one thread to another", DEC-DYNAMIC-17 "Allow aliases" and DEC-DYNAMIC-18 "An invocation accepts a complete register bank". Part 2 (register values stay in place): DEC-DYNAMIC-07 "A self-copy only changes scheduling state". Part 3 (resume takes precedence over suspend): S-123/S-124 and DEC-DYNAMIC-07 "with resume applied after suspend". Part 4 (core refreshes readiness and dispatch): DEC-DYNAMIC-18 "in the same transition as its thread scheduling change". S-128 gives success.'
+  - id: N-201
+    evidence: [S-120, S-128, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-200 from DEC-DYNAMIC-07 "A self-copy only changes scheduling state, with resume applied after suspend" and S-128; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-202
+    evidence: [S-120, S-128, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-200 from DEC-DYNAMIC-07 "A self-copy only changes scheduling state, with resume applied after suspend"; the shared service and source slot is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-203
+    evidence: [S-120, S-128, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-200 from DEC-DYNAMIC-07; the combined alias (shared slot and caller equals target) is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-204
+    evidence: [S-120, S-121, S-122, S-123, S-124, S-125, S-126, S-131, S-128, DEC-STATIC-09, DEC-STATIC-18, DEC-DYNAMIC-07, DEC-DYNAMIC-18]
+    supported: true
+    reason: 'Part 1 (different TCBs, full banks, success): S-120, S-121 destination, S-122 source, S-128, and DEC-DYNAMIC-18 "accepts a complete register bank". Part 2 (suspend source if requested, destination runnable if requested): S-123 "suspend the source thread" and S-124 "resume the destination thread". Part 3 (common core refreshes both and dispatches): DEC-DYNAMIC-18 "in the same transition as its thread scheduling change". Part 4 (copy selected frame and non-frame integer fields to corresponding indices): S-125, S-126, S-131 "frame registers are those that are read, modified or preserved by a system call and integer registers are those that are not", DEC-STATIC-09 "Integer indices are the complement of frame indices", DEC-STATIC-18 "Copy may select either, both or neither" and DEC-DYNAMIC-07 "CopyRegister reads a selected source cell and updates its corresponding destination".'
+  - id: N-205
+    evidence: [S-120, S-123, S-124, S-131, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-204 from S-120, S-123, S-124, S-131 and DEC-DYNAMIC-07; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-206
+    evidence: [S-120, S-123, S-124, S-131, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-204; the caller-equals-source case is allowed by DEC-DYNAMIC-17 "Allow aliases", and S-123 permits suspending the source even when it is the caller.'
+  - id: N-207
+    evidence: [S-120, S-123, S-124, S-125, S-126, S-131, DEC-STATIC-09, DEC-STATIC-18, DEC-DYNAMIC-07, DEC-DYNAMIC-18, DEC-STATIC-05]
+    supported: true
+    reason: 'Part 1 (full banks on different cores succeed): S-120 and DEC-DYNAMIC-18 "accepts a complete register bank". Part 2 (requested suspension and resumption update statuses, ready memberships and dispatch on respective cores): S-123, S-124, DEC-STATIC-05 per-core buckets and DEC-DYNAMIC-18 "in the same transition as its thread scheduling change". Part 3 (copy selected frame and integer fields): S-125, S-126, S-131, DEC-STATIC-09, DEC-STATIC-18 and DEC-DYNAMIC-07 "CopyRegister reads a selected source cell and updates its corresponding destination".'
+  - id: N-208
+    evidence: [S-120, S-123, S-124, S-131, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-207 from S-120, S-123, S-124, S-131 and DEC-DYNAMIC-07; the caller-equals-target case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-209
+    evidence: [S-120, S-123, S-124, S-131, DEC-DYNAMIC-07, DEC-DYNAMIC-17]
+    supported: true
+    reason: 'Same effects as N-207; the caller-equals-source case is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-210
+    evidence: [DEC-DYNAMIC-07, DEC-STATIC-09, S-51]
+    supported: true
+    reason: 'Part 1 (both source and destination cells in their banks): DEC-DYNAMIC-07 "CopyRegister reads a selected source cell and updates its corresponding destination in one transition" with DEC-STATIC-09 cells per TCB and field. Part 2 (destination stores the source value sanitized for that field): DEC-STATIC-09 "Compute each writable word as input AND keep-mask OR force-bits" applies to every written register word and S-51 "For some registers, the kernel will silently mask certain bits"; since source values are already sanitized by the same per-index masks, the stored value equals the copied value under those masks.'
+  - id: N-211
+    evidence: [DEC-DYNAMIC-07, DEC-DYNAMIC-18]
+    supported: true
+    reason: 'DEC-DYNAMIC-07 "CollectRegister walks the supplied field order, accumulates one word at a time and emits one complete ordered reply. Each cell access observes its value at that transition" and DEC-DYNAMIC-18 "A read emits the final result after collecting its entire prefix" support appending the current value and continuing with the next index; retaining the label, destination and detail words is needed to emit the final reply or fault message described in DEC-DYNAMIC-09.'
+  - id: N-212
+    evidence: [DEC-DYNAMIC-07, DEC-STATIC-10, DEC-STATIC-15, S-141]
+    supported: true
+    reason: 'DEC-DYNAMIC-07 "emits one complete ordered reply", DEC-STATIC-10 "successful read reply list as ordered words transported through the caller''s configured IPC buffer", DEC-STATIC-15 "Return register data in the dedicated successful read reply" and S-141 success support returning the assembled list with success. The null-fault label with no destination distinguishes a read from fault delivery, consistent with DEC-STATIC-19 using NullFault for non-fault messages.'
+  - id: N-213
+    evidence: [DEC-DYNAMIC-09, DEC-STATIC-19, DEC-STATIC-12, S-70, DEC-DYNAMIC-07]
+    supported: true
+    reason: 'DEC-DYNAMIC-09 "Unknown-syscall payloads follow the boot register order, and user-exception payloads append supplied detail words", DEC-STATIC-19 "A user-exception fault conveys the profile''s ordered register words and supplied exception detail words" and S-70 "The register set of the faulting thread is passed to the thread’s exception handler" support delivering the collected words followed by details; DEC-STATIC-12 "A delivered IPC carries endpoint and sender identities" supports identifying the owner as sender.'
+  - id: N-214
+    evidence: [DEC-DYNAMIC-08, DEC-DYNAMIC-21, DEC-STATIC-10, DEC-DYNAMIC-12, DEC-DYNAMIC-10, S-61]
+    supported: true
+    reason: 'Part 1 (executing thread): DEC-DYNAMIC-21 "Execute a processor-originated event only for a runnable TCB selected by its own core in the currently active domain". Part 2 (check invoked cap then ordered extras): DEC-DYNAMIC-08 "Check the invoked address first. Check send and call extra CPtrs from left to right" and DEC-DYNAMIC-10 "CheckIPC for ordered capability lookup", with S-61 extra caps in the IPC buffer. Part 3 (payload words fit the machine width): DEC-DYNAMIC-12 "payload words range from zero to 2^wordBits minus one". Part 4 (extras require an IPC buffer frame): DEC-STATIC-10 "Extra transferred CPtrs in invocations likewise require a caller IPC buffer".'
+  - id: N-215
+    evidence: [S-60, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60 "(seL4_NBSend() calls on invalid capabilities silently fail)" and DEC-DYNAMIC-08 "Invalid nonblocking sends complete silently"; with no CSpace the invoked capability cannot be resolved and is invalid.'
+  - id: N-216
+    evidence: [S-60, S-62, S-67, DEC-DYNAMIC-08, DEC-STATIC-13]
+    supported: true
+    reason: 'Part 1 (capability fault for other IPC operations when lookup fails): S-60 "a capability fault can occur when lookup of a capability referenced by a seL4_Call() or seL4_Send() system call failed" and S-62 for seL4_Recv/seL4_NBRecv "on a capability that does not exist". Part 2 (invoked CPtr, receive-phase flag one for receive and zero otherwise): S-66 "Capability address", S-67 "In receive phase (1 if the fault happened during a receive system call, 0 otherwise)". Part 3 (lookup code one): DEC-DYNAMIC-08 "using 1 for missing or null" and DEC-STATIC-13.'
+  - id: N-217
+    evidence: [S-60, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60 "seL4_NBSend() calls on invalid capabilities silently fail" and DEC-DYNAMIC-08 "Invalid nonblocking sends complete silently" cover an invoked address missing from the CSpace (DEC-STATIC-03 "Addresses absent from the CSpace slot set fail lookup").'
+  - id: N-218
+    evidence: [S-60, S-62, S-66, S-67, DEC-STATIC-03, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'DEC-STATIC-03 "Addresses absent from the CSpace slot set fail lookup", S-60/S-62 make a failed lookup a capability fault for call, send, receive and nonblocking receive, S-66/S-67 give the CPtr and receive-phase flag, and DEC-DYNAMIC-08 "using 1 for missing or null" gives lookup code one.'
+  - id: N-219
+    evidence: [S-60, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60 "seL4_NBSend() calls on invalid capabilities silently fail" and DEC-DYNAMIC-08 "Invalid nonblocking sends complete silently"; a null cap is invalid (DEC-DYNAMIC-08 "missing or null").'
+  - id: N-220
+    evidence: [S-60, S-62, S-66, S-67, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60/S-62 make an invalid invoked capability a capability fault for non-NBSend IPC, S-66/S-67 give the CPtr and receive-phase flag, and DEC-DYNAMIC-08 "using 1 for missing or null" gives lookup code one for a null cap.'
+  - id: N-221
+    evidence: [S-62, S-67, DEC-DYNAMIC-08, DEC-STATIC-13]
+    supported: true
+    reason: 'S-62 "seL4_Recv() or seL4_NBRecv() is called on a capability that ... is not an endpoint or notification capability" causes a capability fault; S-67 receive-phase flag 1 for receive; DEC-DYNAMIC-08 "2 for an unsuitable receive capability" and DEC-STATIC-13 "2 for incorrect kind" give lookup code two.'
+  - id: N-222
+    evidence: [S-62, S-67, DEC-DYNAMIC-08, DEC-STATIC-12]
+    supported: true
+    reason: 'S-62 "or does not have receive permissions" causes a capability fault on receive; DEC-STATIC-12 represents rights by read, write, grant and grantReply, so receive permission is read; DEC-DYNAMIC-08 "3 for missing receive rights" gives lookup code three, with S-67 flag one.'
+  - id: N-223
+    evidence: [DEC-DYNAMIC-08, DEC-STATIC-19]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Model recognized syscalls and permitted receives at the event boundary" and DEC-STATIC-19 "Ordinary IPC blocking, rendezvous queues and individual handler implementations lie beyond the modeled fault delivery boundary" support completing a valid receive check without a fault or generated payload.'
+  - id: N-224
+    evidence: [S-60, S-61, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-61 "the capability on which the fault occurred may be ... an extra capability passed in the caps field" applies lookup to extras, and S-60 "seL4_NBSend() calls on invalid capabilities silently fail" with DEC-DYNAMIC-08 "Invalid nonblocking sends complete silently" make an absent extra CPtr on NBSend silent.'
+  - id: N-225
+    evidence: [S-60, S-61, S-66, S-67, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60 "lookup of a capability referenced by a seL4_Call() or seL4_Send() system call failed" and S-61 "or an extra capability passed in the caps field" give a capability fault; S-66 the faulting capability address (the extra CPtr), S-67 receive-phase 0 for a send, and DEC-DYNAMIC-08 "Report the first failure using 1 for missing" give the values zero and one.'
+  - id: N-226
+    evidence: [S-60, S-61, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-61 extra caps are looked up, and S-60 with DEC-DYNAMIC-08 "Invalid nonblocking sends complete silently" make a null extra cap on NBSend silent.'
+  - id: N-227
+    evidence: [DEC-STATIC-03]
+    supported: true
+    reason: 'DEC-STATIC-03 "Represent addressable slots by a CSpace resource and a local natural-number address. A null slot has no target" gives each slot one capability, so one slot cannot be both non-null (as invoked) and null (as extra); the statement is a direct consequence of this representation.'
+  - id: N-228
+    evidence: [S-60, S-61, S-66, S-67, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'S-60/S-61 give a capability fault on a failed extra cap lookup for call or send, S-66/S-67 the extra CPtr and receive-phase 0, and DEC-DYNAMIC-08 "1 for missing or null" the lookup code one.'
+  - id: N-229
+    evidence: [DEC-STATIC-03]
+    supported: true
+    reason: 'As in N-227, DEC-STATIC-03 gives each slot a single capability, so the same slot cannot be non-null as invoked cap and null as extra cap; the statement follows directly.'
+  - id: N-230
+    evidence: [DEC-DYNAMIC-08, S-61, DEC-DYNAMIC-10]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Check send and call extra CPtrs from left to right. Report the first failure" and DEC-DYNAMIC-10 "CheckIPC for ordered capability lookup" support passing a non-null extra and continuing with the remaining CPtrs in IPC buffer order (S-61 "caps field in the IPC buffer") while keeping the operation, invoked address and payload.'
+  - id: N-231
+    evidence: [DEC-DYNAMIC-08, DEC-DYNAMIC-17, S-61]
+    supported: true
+    reason: 'Same behavior as N-230 from DEC-DYNAMIC-08 "Check send and call extra CPtrs from left to right"; the invoked and extra CPtr naming the same slot is allowed by DEC-DYNAMIC-17 "Allow aliases".'
+  - id: N-232
+    evidence: [DEC-DYNAMIC-08, DEC-STATIC-19, DEC-STATIC-12, S-55, S-57]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Ordinary successful resource sends carry NullFault and the supplied words", DEC-STATIC-19 "Expose ordinary delivered IPC using the NullFault label and its supplied payload", S-55 "seL4_Fault_NullFault (indicating no fault occurred and this is a normal IPC message)" and DEC-STATIC-12 "A delivered IPC carries endpoint and sender identities" support delivery with the issuing thread as sender; the endpoint write requirement agrees with S-57 "to send ... the fault endpoint must have Write".'
+  - id: N-233
+    evidence: [DEC-DYNAMIC-08, DEC-STATIC-13, S-69]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Model recognized syscalls ... at the event boundary" and DEC-STATIC-13 "a boot-supplied set of known syscall numbers"; S-69 restricts the fault to unknown numbers, so a known number raises no fault.'
+  - id: N-234
+    evidence: [S-69, DEC-STATIC-13, DEC-DYNAMIC-09, S-70]
+    supported: true
+    reason: 'S-69 "This fault occurs when a thread executes a system call with a syscall number that is unknown to seL4" with DEC-STATIC-13 known set; the empty initial detail list matches DEC-DYNAMIC-09 "Unknown-syscall payloads follow the boot register order" and S-70 "The register set of the faulting thread is passed", i.e. the payload is registers only.'
+  - id: N-235
+    evidence: [S-75, DEC-STATIC-13, DEC-STATIC-19, DEC-DYNAMIC-12]
+    supported: true
+    reason: 'S-75 "User exceptions are used to deliver architecture-defined exceptions", DEC-STATIC-13 "Hardware supplies user-exception detail words", DEC-STATIC-19 "supplied exception detail words" and DEC-DYNAMIC-12 "payload words range from zero to 2^wordBits minus one".'
+  - id: N-236
+    evidence: [S-80, S-46, S-84, S-85, S-86, DEC-STATIC-11, DEC-STATIC-13]
+    supported: true
+    reason: 'Part 1 (page fault on unmapped page raises a VM fault): S-80 "The thread caused a page fault" and S-46 "a fault due to an unmapped virtual memory page". Part 2 (address, instruction-fetch bit, fault status): S-84 "Address that caused the fault", S-85 "Instruction fault (1 if the fault was caused by an instruction fetch)", S-86 "Fault status register (FSR)", and DEC-STATIC-11 "A reported page fault supplies the address, instruction-fetch indicator and fault status". Part 3 (page number is address divided by page size): DEC-STATIC-11 "virtual page number" with DEC-STATIC-08 page exponent.'
+  - id: N-237
+    evidence: [S-80, DEC-DYNAMIC-08, DEC-STATIC-11, DEC-STATIC-13]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Treat PageFault as an actual hardware-reported fault" means any reported page fault, including one without a VSpace, raises a VM fault; DEC-STATIC-13 "Represent a VM fault payload as restart PC, fault address, instruction-fetch bit and status word" and DEC-STATIC-11 give the details in that order.'
+  - id: N-238
+    evidence: [DEC-DYNAMIC-08, S-80, S-86, DEC-STATIC-13]
+    supported: true
+    reason: 'DEC-DYNAMIC-08 "Treat PageFault as an actual hardware-reported fault, including one on a mapped page" supports raising a VM fault on a mapped page (S-86 "Contains information about the cause of the fault" covers protection causes), and DEC-STATIC-13 gives the detail order address, instruction-fetch bit and status.'
+  - id: N-239
+    evidence: [DEC-STATIC-11, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'DEC-STATIC-11 "MapPage is an external pager event which installs or replaces one mapping" and DEC-DYNAMIC-08 "MapPage adds a mapping or replaces its frame" support recording a new mapping when none exists.'
+  - id: N-240
+    evidence: [DEC-STATIC-11, DEC-DYNAMIC-08]
+    supported: true
+    reason: 'DEC-STATIC-11 "installs or replaces one mapping" and DEC-DYNAMIC-08 "MapPage adds a mapping or replaces its frame" support replacing the backing frame of an existing mapping.'
+  - id: N-241
+    evidence: [S-47, S-39, DEC-STATIC-06, DEC-STATIC-12, DEC-DYNAMIC-09]
+    supported: true
+    reason: 'Part 1 (handler CPtr zero pauses): S-47 "while it is set to a null capability, the kernel will pause the thread and it will not run again", DEC-STATIC-12 "Reserve fault-handler address zero for null" and DEC-DYNAMIC-09 "Handler address zero pauses it", with DEC-STATIC-06 "paused for an unrecoverable null-handler fault". Part 2 (clears pending fault): DEC-DYNAMIC-09 "RaiseFault processes one pending fault event", consuming it. Part 3 (leaves ready buckets, core redispatches): DEC-STATIC-05 buckets contain only runnable TCBs, so a paused thread is removed and its core reselects.'
+  - id: N-242
+    evidence: [S-58, DEC-DYNAMIC-09, DEC-STATIC-06]
+    supported: true
+    reason: 'S-58 "If this is not the case, a double fault happens (generally the thread is simply suspended)", DEC-DYNAMIC-09 "any other resolution or rights failure suspends it" (no CSpace means the handler cannot be resolved) and DEC-STATIC-06 "suspended for explicit suspension or a double fault"; clearing the processed fault and redispatch follow from DEC-DYNAMIC-09 "RaiseFault processes one pending fault event" and DEC-STATIC-05 runnable-only buckets.'
+  - id: N-243
+    evidence: [S-58, S-40, DEC-DYNAMIC-09, DEC-STATIC-06]
+    supported: true
+    reason: 'S-40 "Before raising an exception the handler capability is validated", S-58 double fault suspends, and DEC-DYNAMIC-09 "any other resolution or rights failure suspends it" cover a handler CPtr with no slot; clearing the fault and redispatch follow DEC-DYNAMIC-09 and DEC-STATIC-05.'
+  - id: N-244
+    evidence: [S-41, S-57, S-58, DEC-DYNAMIC-09, DEC-STATIC-06]
+    supported: true
+    reason: 'S-41/S-57 require "Write and either Grant or GrantReply" on the endpoint, S-58 "If this is not the case, a double fault happens (generally the thread is simply suspended)" and DEC-DYNAMIC-09 "any other resolution or rights failure suspends it" support suspension for a non-endpoint or insufficient-rights handler; clearing and redispatch follow DEC-DYNAMIC-09 and DEC-STATIC-05.'
+  - id: N-245
+    evidence: [S-56, S-65, S-66, S-83, S-84, DEC-DYNAMIC-09, DEC-STATIC-06, DEC-STATIC-13, DEC-STATIC-09]
+    supported: true
+    reason: 'Part 1 (valid handler: record pending fault, await reply, leave buckets, redispatch): DEC-DYNAMIC-09 "A valid handler blocks the thread while its message is delivered", DEC-STATIC-06 "awaitingReply for a delivered fault ... Keep the delivered fault label until a reply is processed" and S-56 "imitate a Call from the faulting thread". Part 2 (instruction-pointer cell in bank): DEC-STATIC-09 "distinct stack, PC and TLS positions". Part 3 (endpoint receives label and restart PC followed by details): DEC-DYNAMIC-09 "Cap and VM payloads prepend the PC", DEC-STATIC-13 "restart PC, offending CPtr ..." and S-65/S-83 "Address at which to restart execution" / "Program counter to restart execution at".'
+  - id: N-246
+    evidence: [S-70, DEC-DYNAMIC-09, DEC-STATIC-13, DEC-STATIC-06, DEC-DYNAMIC-07]
+    supported: true
+    reason: 'Part 1 (valid handler: record pending fault, await reply, leave buckets, redispatch): DEC-DYNAMIC-09 "A valid handler blocks the thread" and DEC-STATIC-06 "awaitingReply". Part 2 (collect prescribed registers before appending details): S-70 "The register set of the faulting thread is passed to the thread’s exception handler", DEC-STATIC-13 "two ordered lists of register indices for unknown-syscall ... transfers", DEC-DYNAMIC-09 "Unknown-syscall payloads follow the boot register order" and DEC-DYNAMIC-07 CollectRegister. The nonempty-order and first-cell-in-bank conditions select this collection path.'
+  - id: N-247
+    evidence: [DEC-DYNAMIC-09, DEC-STATIC-13, DEC-STATIC-06]
+    supported: true
+    reason: 'With an empty unknown-syscall register order (DEC-STATIC-13 boot-supplied list), DEC-DYNAMIC-09 "Unknown-syscall payloads follow the boot register order" yields no register words, so the endpoint receives the label and detail words directly; the blocking, pending fault and redispatch follow DEC-DYNAMIC-09 "A valid handler blocks the thread" and DEC-STATIC-06 "awaitingReply".'
+  - id: N-248
+    evidence: [S-75, DEC-DYNAMIC-09, DEC-STATIC-13, DEC-STATIC-19, DEC-STATIC-06]
+    supported: true
+    reason: 'Part 1 (pending fault, await reply, leave buckets, redispatch): DEC-DYNAMIC-09 "A valid handler blocks the thread" and DEC-STATIC-06 "awaitingReply". Part 2 (collect prescribed registers then append details): DEC-STATIC-19 "A user-exception fault conveys the profile''s ordered register words and supplied exception detail words", DEC-DYNAMIC-09 "user-exception payloads append supplied detail words" and DEC-STATIC-13 ordered user-exception list; S-75 is the SRS basis.'
+  - id: N-249
+    evidence: [DEC-DYNAMIC-09, DEC-STATIC-19, DEC-STATIC-13, DEC-STATIC-06]
+    supported: true
+    reason: 'With an empty user-exception register order, DEC-STATIC-19 "ordered register words and supplied exception detail words" reduces to the detail words alone, so the endpoint receives the label and details directly; blocking and redispatch follow DEC-DYNAMIC-09 and DEC-STATIC-06 "awaitingReply".'
+  - id: N-250
+    evidence: [S-63, S-81, S-42, S-43, DEC-DYNAMIC-09, DEC-DYNAMIC-12, DEC-STATIC-06]
+    supported: true
+    reason: 'Part 1 (resume regardless of label or length): S-63 "Replying to the fault IPC will restart the faulting thread", S-81 "Replying to the fault IPC will restart the thread" and DEC-DYNAMIC-09 "Cap and VM replies always restart". Part 2 (clear pending fault): DEC-STATIC-06 "Keep the delivered fault label until a reply is processed". Part 3 (registers retain values): S-43 "For certain exception types, the contents of the reply message may be used to set the values in the registers" limits register updates to other types (S-71/S-76), and DEC-DYNAMIC-09 applies register writes only to other faults. Part 4 (words fit machine width): DEC-DYNAMIC-12. Part 5 (refresh readiness and dispatch): DEC-STATIC-05 runnable buckets.'
+  - id: N-251
+    evidence: [S-71, S-72, S-73, S-74, S-51, DEC-STATIC-14, DEC-DYNAMIC-09, DEC-DYNAMIC-18, DEC-DYNAMIC-12, DEC-STATIC-06]
+    supported: true
+    reason: 'Part 1 (runnable for label zero, suspended otherwise, pending fault cleared): S-72 "If the reply has a label of zero, the thread will be restarted", DEC-STATIC-14 "Restart only on a zero label. With a nonzero label leave the thread suspended after consuming the reply" and DEC-DYNAMIC-09 "A nonzero reply consumes the fault and suspends the thread". Part 2 (write sanitized words in unknown-syscall order bounded by order, declared length and supplied list): S-73 "if the message length is non-zero, the faulting thread’s register set will be updated", S-74 "the number of registers updated is controlled with the length field", DEC-DYNAMIC-09 "write at most the minimum of declared length, supplied words and supported indices", DEC-DYNAMIC-18 "updates the indices in its boot fault order" and S-51 masking. Part 3 (words fit width, refresh dispatch): DEC-DYNAMIC-12 and DEC-STATIC-05.'
+  - id: N-252
+    evidence: [S-76, S-77, S-78, S-79, S-51, DEC-STATIC-14, DEC-DYNAMIC-09, DEC-DYNAMIC-18, DEC-DYNAMIC-12]
+    supported: true
+    reason: 'Part 1 (runnable for label zero, suspended otherwise, pending fault cleared): S-77 "If the reply has a label of zero, the thread will be restarted", DEC-STATIC-14 "Restart only on a zero label. With a nonzero label leave the thread suspended" and DEC-DYNAMIC-09 "A nonzero reply consumes the fault and suspends the thread". Part 2 (write sanitized words in user-exception order bounded by order, length and supplied list): S-78, S-79 "controlled with the length field of the message tag", DEC-DYNAMIC-09 "write at most the minimum of declared length, supplied words and supported indices", DEC-DYNAMIC-18 "boot fault order" and S-51 masking. Part 3 (words fit width, refresh dispatch): DEC-DYNAMIC-12 and DEC-STATIC-05.'

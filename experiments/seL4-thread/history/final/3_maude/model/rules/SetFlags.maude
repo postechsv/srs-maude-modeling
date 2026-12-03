@@ -1,0 +1,45 @@
+omod RULES-SetFlags is
+  protecting CLASSES .
+
+  var serviceKind : CapabilityKind .
+  vars clear oldFlags set wordWidth : Nat .
+  vars caller service serviceSpace targetThread : Oid .
+
+  crl [RULE-15] :
+     SetFlags(service, caller, clear, set)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (clear < powerTwo(wordWidth))) and (set < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-16] :
+     SetFlags(service, caller, clear, set)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | flags : oldFlags >
+     < caller : TCB | cspace : serviceSpace >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     FlagsResult(flagValue(oldFlags, clear, set))
+     < service : CapabilitySlot | >
+     < targetThread : TCB | flags : flagValue(oldFlags, clear, set) >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((errors(false, false, false, false) == emptyResultCodeSet) and (clear < powerTwo(wordWidth))) and (set < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-17] :
+     SetFlags(service, caller, clear, set)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < targetThread : TCB | flags : oldFlags, cspace : serviceSpace >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     FlagsResult(flagValue(oldFlags, clear, set))
+     < service : CapabilitySlot | >
+     < targetThread : TCB | flags : flagValue(oldFlags, clear, set) >
+     < kernel : Kernel | >
+   if ((((errors(false, false, false, false) == emptyResultCodeSet) and (clear < powerTwo(wordWidth))) and (set < powerTwo(wordWidth))) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

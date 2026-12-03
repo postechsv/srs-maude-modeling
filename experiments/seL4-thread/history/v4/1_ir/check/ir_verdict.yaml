@@ -1,0 +1,10 @@
+pass: false
+findings:
+  - id: S-71
+    evidence: [N-229, N-230, N-231]
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply "to a thread awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 states "matching target fields receive sanitized words from the supplied prefix", with length from N-231. Part "and/or": the sentence allows the register set to be modified without the thread being restarted (with S-72 making restart depend on a zero label), but N-229 makes the thread runnable on "A reply with any tag label", so no statement supports a reply that modifies registers without restarting the thread. This alternative is stated differently.'
+    source: ir
+  - id: S-76
+    evidence: [N-229, N-230, N-231]
+    reason: 'Part "replying allows the thread to be restarted": N-229 states a reply to a thread "awaiting an unknown-syscall or user-exception reply also clears its pending fault, makes it runnable". Part "the register set to be modified": N-230 and N-231 update matching fields from the reply prefix. Part "and/or": the sentence allows the register set to be modified without restarting the thread (restart depending on a zero label per S-77), but N-229 makes the thread runnable for "A reply with any tag label", so no statement supports modifying registers without restarting. This alternative is stated differently.'
+    source: ir

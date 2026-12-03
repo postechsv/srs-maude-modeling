@@ -1,0 +1,267 @@
+omod RULES-Configure is
+  protecting CLASSES .
+
+  var machine : Architecture .
+  vars assigned device : Bool .
+  vars argumentKind serviceKind : CapabilityKind .
+  var callerBuffer : MaybeOid .
+  vars buffer bufferBits bufferFrame cspaceRootData existingGuard existingVData faultEndpoint fieldBits pageBits rootRadix vspaceRootData wordWidth : Nat .
+  vars caller newCSpace newFrame newVSpace service serviceSpace targetThread : Oid .
+  var callerSlots : OidSet .
+
+  crl [RULE-42] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4InvalidCapability)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), false, false, false), seL4InvalidCapability) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-43] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < serviceSpace : Resource | slots : callerSlots >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < serviceSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (((not contains(callerSlots, capabilitySlot(slotSpace(service), cspaceRoot:Nat))) or (not contains(callerSlots, capabilitySlot(slotSpace(service), vspaceRoot:Nat)))) or (not contains(callerSlots, capabilitySlot(slotSpace(service), bufferFrame)))), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-44] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (argumentKind =/= cnodeCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-45] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= cnodeCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), cspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-46] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < kernel : Kernel | guardSizeBits : fieldBits, wordBits : wordWidth >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < newCSpace : Resource | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if (((contains(errors((serviceKind =/= tcbCap), (not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-47] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < kernel : Kernel | guardSizeBits : fieldBits, wordBits : wordWidth >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newCSpace : Resource | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if ((((contains(errors((cnodeCap =/= tcbCap), (not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), cspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-48] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (argumentKind =/= vspaceCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-49] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= vspaceCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), vspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-50] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < newVSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (not assigned), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-51] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newVSpace : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((vspaceCap =/= tcbCap), (not assigned), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), vspaceRoot:Nat))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-52] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : argumentKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), (argumentKind =/= frameCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-53] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((serviceKind =/= tcbCap), (serviceKind =/= frameCap), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), bufferFrame))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-54] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < newFrame : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if (((contains(errors((serviceKind =/= tcbCap), device, false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-55] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | wordBits : wordWidth >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < newFrame : Resource | >
+     < caller : TCB | >
+     < kernel : Kernel | >
+   if ((((contains(errors((frameCap =/= tcbCap), device, false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (service == capabilitySlot(slotSpace(service), bufferFrame))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-56] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : serviceKind >
+     < kernel : Kernel | bufferSizeBits : bufferBits, pageBits : pageBits, wordBits : wordWidth >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+   =>
+     InvocationResult(seL4IllegalOperation)
+     < service : CapabilitySlot | >
+     < kernel : Kernel | >
+     < caller : TCB | >
+   if (((contains(errors((serviceKind =/= tcbCap), (not aligned(buffer, bufferBits, pageBits)), false, false), seL4IllegalOperation) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-57] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < targetThread : TCB | guardData : existingGuard, vspaceData : existingVData >
+     < caller : TCB | cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | architecture : machine, guardSizeBits : fieldBits, wordBits : wordWidth, bufferSizeBits : bufferBits, pageBits : pageBits >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < targetThread : TCB | cspace : newCSpace, vspace : newVSpace, handlerAddress : faultEndpoint, guardData : (if (cspaceRootData == 0) then existingGuard else cspaceRootData fi), vspaceData : (if (machine == riscv) then vspaceRootData else existingVData fi), bufferFrame : newFrame, bufferAddress : buffer >
+     < caller : TCB | >
+     < kernel : Kernel | >
+     < newCSpace : Resource | >
+     < newVSpace : Resource | >
+     < newFrame : Resource | >
+   if ((((errors(false, ((((not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)) or (not assigned)) or device) or (not aligned(buffer, bufferBits, pageBits))), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (serviceSpace == slotSpace(service)) .
+
+  crl [RULE-58] :
+     Configure(service, caller, faultEndpoint, cspaceRoot:Nat, cspaceRootData, vspaceRoot:Nat, vspaceRootData, buffer, bufferFrame)
+     < service : CapabilitySlot | kind : tcbCap, thread : targetThread >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | kind : cnodeCap, resource : newCSpace >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | kind : vspaceCap, resource : newVSpace >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | kind : frameCap, resource : newFrame >
+     < targetThread : TCB | guardData : existingGuard, vspaceData : existingVData, cspace : serviceSpace, bufferFrame : callerBuffer >
+     < kernel : Kernel | architecture : machine, guardSizeBits : fieldBits, wordBits : wordWidth, bufferSizeBits : bufferBits, pageBits : pageBits >
+     < newCSpace : Resource | kind : cspaceRoot, rootRadix : rootRadix >
+     < newVSpace : Resource | kind : vspaceRoot, assignedASID : assigned >
+     < newFrame : Resource | kind : frame, deviceFrame : device >
+   =>
+     InvocationResult(success)
+     < service : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, cspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, vspaceRoot:Nat) : CapabilitySlot | >
+     < capabilitySlot(serviceSpace, bufferFrame) : CapabilitySlot | >
+     < targetThread : TCB | cspace : newCSpace, vspace : newVSpace, handlerAddress : faultEndpoint, guardData : (if (cspaceRootData == 0) then existingGuard else cspaceRootData fi), vspaceData : (if (machine == riscv) then vspaceRootData else existingVData fi), bufferFrame : newFrame, bufferAddress : buffer >
+     < kernel : Kernel | >
+     < newCSpace : Resource | >
+     < newVSpace : Resource | >
+     < newFrame : Resource | >
+   if (((((errors(false, ((((not guardValid(cspaceRootData, rootRadix, fieldBits, wordWidth)) or (not assigned)) or device) or (not aligned(buffer, bufferBits, pageBits))), false, false) == emptyResultCodeSet) and (callerBuffer =/= noOid)) and (cspaceRootData < powerTwo(wordWidth))) and (vspaceRootData < powerTwo(wordWidth))) and (targetThread == caller)) and (serviceSpace == slotSpace(service)) .
+endom

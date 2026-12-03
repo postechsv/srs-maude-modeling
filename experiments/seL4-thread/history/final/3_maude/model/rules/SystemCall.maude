@@ -1,0 +1,34 @@
+omod RULES-SystemCall is
+  protecting CLASSES .
+
+  vars activeDomain activeIndex number : Nat .
+  var knownNumbers : NatSet .
+  vars executingCore target : Oid .
+
+  crl [RULE-180] :
+     SystemCall(target, number)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, knownSyscalls : knownNumbers >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if contains(knownNumbers, number) .
+
+  crl [RULE-181] :
+     SystemCall(target, number)
+     < target : TCB | status : runnable, core : executingCore, domain : activeDomain >
+     < executingCore : Core | running : target >
+     < kernel : Kernel | currentEntry : activeIndex, knownSyscalls : knownNumbers >
+     < scheduleEntry(activeIndex) : ScheduleEntry | domain : activeDomain >
+   =>
+     RaiseFault(target, seL4FaultUnknownSyscall, emptyNatList)
+     < target : TCB | >
+     < executingCore : Core | >
+     < kernel : Kernel | >
+     < scheduleEntry(activeIndex) : ScheduleEntry | >
+   if (not contains(knownNumbers, number)) .
+endom
